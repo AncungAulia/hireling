@@ -22,9 +22,34 @@ The interface is `/docs/interface.md`. If a function you need is missing, open a
 ## Stack
 
 - TypeScript, **bun**.
-- Gno client library: to be decided in week 0 (candidate: `@gnolang/gno-js-client`). Record the choice and version here.
+- Gno client library: `@gnolang/gno-js-client` 3.1.0 with `@gnolang/tm2-js-client` 3.3.0 (checked on Onyx in #3). Use `await GnoJSONRPCProvider.create(url)`; the constructor does not work in v3.
 - LLM: **OpenRouter** (OpenAI-compatible), model **`z-ai/glm-5.3-flash`**, pinned. Never use `~latest` aliases or `:batch` variants.
 - Request settings: `reasoning: { effort: LLM_REASONING_EFFORT, exclude: true }`, `max_tokens: 6000`. Reasoning text is never stored or delivered; only the final answer.
+
+## Commands
+
+Run from `engine/`:
+
+- `bun install`
+- `bun test`
+- `bun run typecheck`
+- `bun run start`: needs `src/main.ts`.
+
+## Modules
+
+- `src/config.ts`: env to `Config`.
+- `src/chain.ts`: `HirelingChain` interface and Job types.
+- `src/qeval.ts`: `vm/qeval` output parsing.
+- `src/llm.ts`: OpenAI-compatible `Reviewer`, UTF-8 byte cap 4096, request timeout default 120 s.
+- `src/runner.ts`: poll loop.
+
+## qeval wire format
+
+`("<Go strconv.Quote-escaped string>" string)`, confirmed on Onyx 2026-11-25 (fixtures in `test/fixtures`). `\x` and octal escapes are raw bytes.
+
+## Idempotency design
+
+Chain state is the only durable state. An in-memory result cache avoids paying the LLM twice when a deliver is retried.
 
 ## Env vars (`engine/.env`, never committed; names in `.env.example`)
 
