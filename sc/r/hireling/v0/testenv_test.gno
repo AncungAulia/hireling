@@ -134,3 +134,5 @@ func registerActiveAgent(cur realm, stake int64) {
 	asUser(cur, alice)
 	noPay()
 }
+
+func testAddr(name string) address { return testutils.TestAddress(name) }
