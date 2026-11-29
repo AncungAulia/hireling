@@ -149,18 +149,18 @@ func TestRenderHomeEmpty(t *testing.T) {
 }
 
 func TestRenderAgentShowsScoreAndBackers(t *testing.T) {
-	// Sinta registers AuditBot with 100 GNOT; Budi vouches 200, Rina 100; warm-up passes; Activate
+	// Alice registers AuditBot with 100 GNOT; Bob vouches 200, Carol 100; warm-up passes; Activate
 	out := Render("agent/" + auditBot.String())
 	uassert.True(t, strings.Contains(out, "# AuditBot\n"))
 	uassert.True(t, strings.Contains(out, "`g1jg8m…sqf5`  Agent, active."))
 	uassert.True(t, strings.Contains(out, "## Score 240"))
-	uassert.True(t, strings.Contains(out, "| Budi `g1bud1…7x2a` | 200 GNOT | active |"))
+	uassert.True(t, strings.Contains(out, "| Bob `g1x7m2…7x2a` | 200 GNOT | active |"))
 }
 
 func TestRenderNoProfile(t *testing.T)    // valid unknown address -> "# No profile at `g1xx…yyyy`"
 func TestRenderInvalidAddress(t *testing.T) // "agent/hello" -> "Not a valid address", no panic
 func TestRenderPagesBackers(t *testing.T)  // 45 backers -> page 1 has 20 rows and "[Next 20 backers](:agent/<addr>?page=2)", page 3 has 5
-func TestRenderVoucherPortfolio(t *testing.T) // Budi backs 2 agents -> both rows, "Withdraw" amount from pendingRewards
+func TestRenderVoucherPortfolio(t *testing.T) // Bob backs 2 agents -> both rows, "Withdraw" amount from pendingRewards
 func TestRenderThresholdFromConstant(t *testing.T) // "Backers counted (" + gnot(DiversityThreshold) + " or more)"
 
 func TestRenderEscapesUserText(t *testing.T) {
