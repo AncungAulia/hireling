@@ -59,7 +59,7 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 - `gno.land/r/<ns>/hireling/v0`
 - `gno.land/r/<ns>/tavernboard/v0`
 
-Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
+Packages are immutable: a fix ships as a new version path (`v1`, â€¦), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
 
 The three packages currently compile `docs/interface.md` as stubs (bodies panic with `hireling: not implemented`).
 
