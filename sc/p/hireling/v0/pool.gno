@@ -12,6 +12,23 @@ const rewardPrecision int64 = 1_000_000
 // intermediate so the product cannot overflow (NFR-04). It panics if the
 // result does not fit in int64.
 func mulDiv(a, b, c int64) int64 {
+	q, _ := mulDivRem(a, b, c)
+	return q
+}
+
+// mulDivCeil is mulDiv rounded up. Only RewardDebt uses it.
+func mulDivCeil(a, b, c int64) int64 {
+	q, r := mulDivRem(a, b, c)
+	if r != 0 {
+		if q == math.MaxInt64 {
+			panic("hireling: pool overflow")
+		}
+		q++
+	}
+	return q
+}
+
+func mulDivRem(a, b, c int64) (int64, uint64) {
 	if a < 0 || b < 0 || c <= 0 {
 		panic("hireling: invalid pool arithmetic")
 	}
@@ -19,11 +36,11 @@ func mulDiv(a, b, c int64) int64 {
 	if hi >= uint64(c) {
 		panic("hireling: pool overflow")
 	}
-	q, _ := bits.Div64(hi, lo, uint64(c))
+	q, r := bits.Div64(hi, lo, uint64(c))
 	if q > uint64(math.MaxInt64) {
 		panic("hireling: pool overflow")
 	}
-	return int64(q)
+	return int64(q), r
 }
 
 // Pool is a share-based pool (PRD section 9.3). The realm owns the instances.
@@ -105,15 +122,17 @@ func (p *Pool) AddReward(amount int64) {
 }
 
 // RewardDebt returns the reward debt to record for shares at the current
-// AccRewardPerShare (issue #19 U6).
+// AccRewardPerShare (issue #19 U6). It rounds up, so a later PendingReward
+// never exceeds the holder's true share and total payouts never exceed the
+// rewards added.
 func (p *Pool) RewardDebt(shares int64) int64 {
-	return mulDiv(shares, p.AccRewardPerShare, rewardPrecision)
+	return mulDivCeil(shares, p.AccRewardPerShare, rewardPrecision)
 }
 
 // PendingReward returns the reward earned by shares since rewardDebt was
 // recorded.
 func (p *Pool) PendingReward(shares, rewardDebt int64) int64 {
-	acc := p.RewardDebt(shares)
+	acc := mulDiv(shares, p.AccRewardPerShare, rewardPrecision)
 	if acc < rewardDebt {
 		return 0
 	}

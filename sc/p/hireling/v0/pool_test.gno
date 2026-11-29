@@ -185,3 +185,96 @@ func TestPoolPanics(t *testing.T) {
 	var empty Pool
 	wantAbort(t, "AddReward empty", func() { empty.AddReward(1) })
 }
+
+// Reviewer repro: floored reward debt let ten holders be paid 10 for a reward of 1.
+func TestRewardDebtRoundsUpNoOverpay(t *testing.T) {
+	p := &Pool{}
+	p.Deposit(10)
+	p.AddReward(9)
+	p.Withdraw(10)
+	var debts [10]int64
+	for i := 0; i < 10; i++ {
+		p.Deposit(1)
+		debts[i] = p.RewardDebt(1)
+	}
+	p.AddReward(1)
+	var sum int64
+	for i := 0; i < 10; i++ {
+		sum += p.PendingReward(1, debts[i])
+	}
+	if sum > 1 {
+		t.Fatalf("paid %d for a reward of 1", sum)
+	}
+}
+
+type position struct {
+	shares, debt, rewardsAtEntry int64
+}
+
+// Deterministic mix of deposits, withdrawals, slashes and rewards. After each
+// step: sum of ValueOf <= TotalAmount, every holder's pending <= rewards added
+// since its debt was recorded, and claimed + pending <= all rewards added.
+func TestPoolInvariantsMixedOps(t *testing.T) {
+	var p Pool
+	var held []position
+	var totalRewards, claimed int64
+	seed := uint64(12345)
+	next := func(n uint64) int64 {
+		seed = seed*6364136223846793005 + 1442695040888963407
+		return int64((seed >> 33) % n)
+	}
+	check := func(step int) {
+		var vals, pend int64
+		for _, h := range held {
+			vals += p.ValueOf(h.shares)
+			pe := p.PendingReward(h.shares, h.debt)
+			if pe > totalRewards-h.rewardsAtEntry {
+				t.Fatalf("step %d: pending %d > rewards since entry %d", step, pe, totalRewards-h.rewardsAtEntry)
+			}
+			pend += pe
+		}
+		if vals > p.TotalAmount {
+			t.Fatalf("step %d: values %d > pool %d", step, vals, p.TotalAmount)
+		}
+		if claimed+pend > totalRewards {
+			t.Fatalf("step %d: paid %d > rewards %d", step, claimed+pend, totalRewards)
+		}
+	}
+	for step := 0; step < 600; step++ {
+		switch op := next(10); {
+		case op < 4:
+			amt := 1 + next(50)
+			if next(3) == 0 {
+				amt = 1 + next(5_000_000)
+			}
+			if p.TotalShares > 0 && p.TotalAmount > 0 && amt*p.TotalShares/p.TotalAmount == 0 {
+				break // would mint 0 shares and panic
+			}
+			if p.TotalShares > 0 && p.TotalAmount == 0 {
+				break
+			}
+			s := p.Deposit(amt)
+			held = append(held, position{s, p.RewardDebt(s), totalRewards})
+		case op < 6:
+			if len(held) > 0 {
+				i := int(next(uint64(len(held))))
+				h := held[i]
+				claimed += p.PendingReward(h.shares, h.debt)
+				p.Withdraw(h.shares)
+				held = append(held[:i], held[i+1:]...)
+			}
+		case op < 7:
+			p.Slash(1 + next(2000))
+		default:
+			if p.TotalShares > 0 {
+				r := 1 + next(40)
+				if next(4) == 0 {
+					r = 1 + next(3_000_000)
+				}
+				p.AddReward(r)
+				totalRewards += r
+			}
+		}
+		check(step)
+	}
+}

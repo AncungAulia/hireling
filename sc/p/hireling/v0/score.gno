@@ -2,8 +2,6 @@ package hireling
 
 import "math"
 
-const notImplemented = "hireling: not implemented"
-
 // ISqrt returns floor(sqrt(x)) with the integer Newton method. It panics on a
 // negative input.
 func ISqrt(x int64) int64 {
@@ -37,8 +35,9 @@ func TrustScore(totalStakeUgnot int64, diverseVouchers int, strikes int) int64 {
 	if strikes >= StrikeLimit {
 		return 0
 	}
-	// TODO(#12): awaiting Ancung: a negative totalStakeUgnot is undecided
-	// (today it reaches ISqrt and panics).
+	// TODO(#12): awaiting Ancung: a negative totalStakeUgnot is undecided.
+	// Today a stake above -1_000_000 truncates to 0 (score 0); only a stake at
+	// or below -1_000_000 reaches ISqrt and panics.
 	g := totalStakeUgnot / 1_000_000
 	n := diverseVouchers
 	if n > DiversityCap {
