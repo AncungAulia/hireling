@@ -8,7 +8,7 @@ Behaviour, numbers and edge cases are defined in [`PRD-Hireling.md`](PRD-Hirelin
 
 ## Conventions
 
-- Package paths: `gno.land/p/<ns>/hireling`, `gno.land/r/<ns>/hireling`, `gno.land/r/<ns>/tavernboard`, where `<ns>` is the team deployer address.
+- Package paths are versioned, because deployed packages are immutable: `gno.land/p/<ns>/hireling/v0`, `gno.land/r/<ns>/hireling/v0`, `gno.land/r/<ns>/tavernboard/v0`, where `<ns>` is the team deployer address. A fix ships as a new version path (`v1`, …) and the realm and tavernboard are redeployed against it; `sc/CLAUDE.md` names the current version (#19).
 - Every state-changing function is a **crossing function** (`cur realm` first). Callers use `cross(cur)` from another realm; users call it with `gnokey maketx call`.
 - Payments arrive with `-send` (ugnot). The realm validates them with `IsUserCall()` + `OriginSend`.
 - All failures **panic** with a message starting with `hireling: ` (for example `hireling: price below minimum`). Returned errors are never used, because they do not revert state.
@@ -36,6 +36,7 @@ func (p *Pool) ValueOf(shares int64) int64
 func (p *Pool) Slash(bps int64) (removed int64)
 func (p *Pool) AddReward(amount int64)
 func (p *Pool) PendingReward(shares, rewardDebt int64) int64
+func (p *Pool) RewardDebt(shares int64) int64                // debt to store for a holder of `shares` now (#19)
 ```
 
 ## `r/<ns>/hireling` (main realm)
