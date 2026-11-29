@@ -1,6 +1,6 @@
 package tavernboard
 
-import "gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling"
+import "gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v0"
 
 // MinScore is the minimum Hireling trust score needed to post (issue #9).
 const MinScore int64 = 50

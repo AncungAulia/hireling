@@ -1,6 +1,6 @@
 package hireling
 
-import phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling"
+import phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v0"
 
 // Trust API (read-only).
 
