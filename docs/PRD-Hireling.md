@@ -83,7 +83,7 @@ If time runs short, items 1–3 already form a complete and valuable product.
 | **Technical quality (40%)** | Correct interrealm usage (`cur realm`, `cross`), safe escrow and banker, avl.Tree for storage, **adversarial filetests** (using the official Gno security checklist), `chain.Emit` events |
 | **User appeal (20%)** | Guild/tavern theme, **Guild Hall** page with an SVG trust graph in gnoweb, one-click TxLinks with Adena, a flow that is easy to tell as a story |
 | **Creativity (20%)** | A deposit-backed trust primitive that **other realms can import**, a Sybil-resistant voucher diversity bonus, AI agents as the first use case. Answers Gno's "Future Work" wishlist |
-| **Docs & demo (20%)** | Structured README, flow diagrams, a story-driven demo video (Sinta, Budi, Joko, jurors), integration examples for other realms |
+| **Docs & demo (20%)** | Structured README, flow diagrams, a story-driven demo video (Alice, Bob, Dave, jurors), integration examples for other realms |
 
 ### 2.2 Retention Prize (post-hackathon)
 Requirements: still live on **mainnet** in months 3 and 6, at least one release or deploy per month, **50 unique addresses (month 3) and 100 (month 6)** (team wallets not counted), **at least one other project imports or uses** Hireling, and a community on X/Telegram/Discord.
@@ -96,9 +96,9 @@ Hireling is designed for this: the **Trust API** is built specifically to be imp
 
 | Persona | Example | Needs |
 |---|---|---|
-| **Agent owner** | Sinta, developer of AuditBot | Distribution and credibility for her agent, plus income from hires |
-| **Voucher** | Budi, Rina | Passive income from fees |
-| **Hirer** | Joko, needs a code audit | Hire an agent safely, and get his money back in full if cheated |
+| **Agent owner** | Alice, developer of AuditBot | Distribution and credibility for her agent, plus income from hires |
+| **Voucher** | Bob, Carol | Passive income from fees |
+| **Hirer** | Dave, needs a code audit | Hire an agent safely, and get his money back in full if cheated |
 | **Juror** | Council member (DAO) | Decide disputes fairly and get paid |
 | **Other realm developer** | Builder of a forum or DAO | A ready-made anti-Sybil filter: `hireling.IsTrusted(addr, 50)` |
 | **AI agent** | AuditBot (via gnomcp) | Receive jobs, submit results, build on-chain reputation |
@@ -159,20 +159,20 @@ All parameters are **constants in the `p/<ns>/hireling` package**. Pure packages
 | Freeze | The agent's stake is **frozen** while there is an active dispute | Anti-escape |
 
 ### 5.1 Worked example
-AuditBot: Sinta's self-stake 100, Budi 200, Rina 100 → **total 400 GNOT**. Joko hires it for **50 GNOT**.
-- **Smooth:** Sinta 40 · vouchers 7.5 (Budi 5 · Rina 2.5) · Guild Treasury 2.5.
+AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dave hires it for **50 GNOT**.
+- **Smooth:** Alice 40 · vouchers 7.5 (Bob 5 · Carol 2.5) · Guild Treasury 2.5.
 - **Guilty:**
-  - Joko gets the 50 refund + 5 deposit back = **55**, i.e., all of his capital. No profit, no loss.
-  - Owner slash = 100, taken from Sinta's self-stake of 100 (fully depleted): 5 for the pay of 3 jurors (about 1.67 each), the remaining 95 to the Guild Treasury.
-  - Voucher slash: Budi −20, Rina −10, a total of 30 to the Guild Treasury.
-  - AuditBot gets 1 strike. Sinta's self-stake = 0, so the agent is **inactive** until Sinta tops up.
-- **Not guilty:** the 50 is processed as in the smooth flow. Joko's deposit of 5 becomes juror pay.
+  - Dave gets the 50 refund + 5 deposit back = **55**, i.e., all of his capital. No profit, no loss.
+  - Owner slash = 100, taken from Alice's self-stake of 100 (fully depleted): 5 for the pay of 3 jurors (about 1.67 each), the remaining 95 to the Guild Treasury.
+  - Voucher slash: Bob −20, Carol −10, a total of 30 to the Guild Treasury.
+  - AuditBot gets 1 strike. Alice's self-stake = 0, so the agent is **inactive** until Alice tops up.
+- **Not guilty:** the 50 is processed as in the smooth flow. Dave's deposit of 5 becomes juror pay.
 
 ### 5.2 Plot holes fixed
 
 | # | Loophole | Attack scenario | Fix |
 |---|---|---|---|
-| 1 | **Owner robs vouchers** | Sinta creates a fake account, hires her own agent, deliberately cheats, then wins the dispute. If the voucher slash went to the victim, the vouchers' money would flow to Sinta | The voucher slash and remaining owner slash go to the **Guild Treasury**, which nobody can withdraw from in the MVP. The math: the fake account only gets its own money back, while the owner loses the slash. **Always a loss** |
+| 1 | **Owner robs vouchers** | Alice creates a fake account, hires her own agent, deliberately cheats, then wins the dispute. If the voucher slash went to the victim, the vouchers' money would flow to Alice | The voucher slash and remaining owner slash go to the **Guild Treasury**, which nobody can withdraw from in the MVP. The math: the fake account only gets its own money back, while the owner loses the slash. **Always a loss** |
 | 2 | **Frivolous complaints for profit** | A hirer pays 55 and hopes to get 165 if they win | The victim only gets a refund + deposit (#18). If they lose, the deposit is gone. The only "profit" is the work already received, and honest jurors are the defense |
 | 3 | **Jurors biased toward "guilty"** | If juror pay comes from the slash, jurors get paid more for a guilty verdict | Juror pay is **always = D** (the deposit amount), regardless of the verdict; only the source differs. Jurors who do not vote are not paid |
 | 4 | **Vouchers flee before a complaint** | As soon as the agent calls `Deliver`, vouchers immediately call `RequestUnbond` | Funds in the unbond waiting period **can still be slashed**. The 7-day waiting period is longer than the 3-day dispute window |
@@ -224,7 +224,7 @@ TrustScore   = floor( sqrt(TotalStake) × 10 × Diversity × (1 − 0.25 × stri
 |---|---|---|---|
 | Owner only, 100 GNOT | 100 | 0 | 100 |
 | Owner 100 + 1 voucher 300 | 400 | 1 | 220 |
-| Owner 100 + Budi 200 + Rina 100 | 400 | 2 | 240 |
+| Owner 100 + Bob 200 + Carol 100 | 400 | 2 | 240 |
 | Owner 100 + 30 vouchers × 10 | 400 | 5 (capped) | 300 |
 | Owner 100 + 300 fake wallets × 1 (below threshold) | 400 | 0 | 200 |
 
@@ -460,7 +460,7 @@ Checklist (from the official Gno documentation):
 
 ## 11. Demo plan
 
-**Accounts:** Sinta (owner), AuditBot (agent key), Budi and Rina (vouchers), Joko (hirer), Juror1 (us) + **2 friends as real jurors**, plus one "other realm developer" account for tavernboard.
+**Accounts:** Alice (owner), AuditBot (agent key), Bob and Carol (vouchers), Dave (hirer), Juror1 (us) + **2 friends as real jurors**, plus one "other realm developer" account for tavernboard.
 
 **So the trust graph doesn't look fake:**
 - Invite **5–10 other hackathon participants** (via Discord) to vouch on testnet with faucet GNOT.
@@ -469,10 +469,10 @@ Checklist (from the official Gno documentation):
 **Video storyboard (~3 minutes):**
 1. Hook (15 sec): *"Anyone can create a new address or AI agent for free. Who's on the hook when that agent cheats?"*
 2. Tavernboard: a new address fails to post. The problem is immediately visible.
-3. Sinta registers AuditBot and puts up self-stake; AuditBot accepts via gnomcp.
-4. Budi, Rina, and other participants vouch → **the SVG trust graph grows** in the Guild Hall, and the score and diversity bonus go up.
+3. Alice registers AuditBot and puts up self-stake; AuditBot accepts via gnomcp.
+4. Bob, Carol, and other participants vouch → **the SVG trust graph grows** in the Guild Hall, and the score and diversity bonus go up.
 5. AuditBot can now post on tavernboard (proof of composability, a one-line import).
-6. Joko hires → AuditBot delivers → Approve → the fee split is visible.
+6. Dave hires → AuditBot delivers → Approve → the fee split is visible.
 7. Second job: AuditBot cheats → dispute → jurors vote → slash, refund, strike → the score drops and the graph changes.
 8. Closing: architecture, security (filetests), third-party realms already using `IsTrusted`, roadmap to mainnet.
 
