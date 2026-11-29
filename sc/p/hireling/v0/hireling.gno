@@ -33,8 +33,8 @@ const (
 	MaxBrief    int = 2048
 	MaxResult   int = 4096
 	MaxEvidence int = 2048
-	MaxName     int = 64
-	MaxDesc     int = 280
+	MaxName     int = 32  // PRD §5.2 #21, NFR-06
+	MaxDesc     int = 280 // PRD §5.2 #21, NFR-06
 )
 
 const notImplemented = "hireling: not implemented"
