@@ -117,6 +117,7 @@ func RegisterAgent(cur realm, agent address, name, desc, tags string) {
 // AcceptRegistration is called by the agent key. It moves the caller's Pending
 // agent profile to Active, which proves the key holder agreed to be owned.
 func AcceptRegistration(cur realm) {
+	rejectSend()
 	caller := cur.Previous().Address()
 	p := getProfile(caller)
 	if p == nil || p.Kind != KindAgent {
@@ -247,4 +248,12 @@ func parseTags(s string) []string {
 		}
 	}
 	return parts
+}
+
+// rejectSend aborts when coins are attached to a call that takes none, so
+// nobody loses coins by mistake.
+func rejectSend() {
+	if !unsafe.OriginSend().IsZero() {
+		panic("hireling: unexpected send")
+	}
 }

@@ -11,6 +11,10 @@ import (
 	phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v0"
 )
 
+// maxActivatePerCall bounds the work of one Activate call. The call keeps the
+// frozen signature, so callers repeat it until nothing is left to move.
+const maxActivatePerCall = 50
+
 // Position is a voucher's position in the Active pool of one target. The
 // voucher holds shares; the reward debt follows the MasterChef pattern.
 type Position struct {
@@ -125,7 +129,7 @@ func Vouch(cur realm, target address) {
 	if p.Status != StatusActive {
 		panic("hireling: profile is not active")
 	}
-	if p.Owner == caller {
+	if p.Owner == caller || target == caller {
 		panic("hireling: owner cannot vouch own profile")
 	}
 
@@ -146,7 +150,9 @@ func Vouch(cur realm, target address) {
 // Activate moves every vouch of target that has passed VouchWarmup into the
 // Active pool. Anyone may call it; it only ever moves a voucher's own value
 // into that voucher's own position.
+// At most maxActivatePerCall vouches move per call; call again for the rest.
 func Activate(cur realm, target address) {
+	rejectSend()
 	if getProfile(target) == nil {
 		panic("hireling: unknown profile")
 	}
@@ -155,14 +161,14 @@ func Activate(cur realm, target address) {
 		return
 	}
 
-	// Entries are in time order, so the first one still warming up ends the
-	// scan. Collect first: the tree must not change while it is iterated.
+	// Entries are in time order, so the first one still warming up (or the cap)
+	// ends the scan. Collect first: the tree must not change while it is iterated.
 	now := time.Now().Unix()
 	var keys []string
 	var matured []*PendingVouch
 	st.pending.Iterate("", "", func(key string, value any) bool {
 		pv := value.(*PendingVouch)
-		if now < pv.Since+phl.VouchWarmup {
+		if now < pv.Since+phl.VouchWarmup || len(keys) >= maxActivatePerCall {
 			return true
 		}
 		keys = append(keys, key)

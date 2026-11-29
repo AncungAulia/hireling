@@ -70,6 +70,7 @@ func ProfileJSON(addr address) string {
 	b.WriteString(jsonString(p.Status.String()))
 	writeNum(&b, "selfStake", p.SelfStake)
 	writeNum(&b, "activeVouched", activeVouchedOf(addr))
+	// diverseVouchers is capped at DiversityCap, the most the score uses.
 	writeNum(&b, "diverseVouchers", int64(diverseVouchersOf(addr)))
 	writeNum(&b, "strikes", int64(p.Strikes))
 	writeNum(&b, "score", TrustScore(addr))

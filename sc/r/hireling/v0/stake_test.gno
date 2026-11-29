@@ -314,3 +314,36 @@ func TestCreditBalanceAndTreasury(cur realm, t *testing.T) {
 	eq(t, "unchanged", 7, treasury)
 	eq(t, "bob unchanged", 12, balanceOf(bob))
 }
+
+func TestActivateIsBoundedPerCall(cur realm, t *testing.T) {
+	reset(cur)
+	registerActiveAgent(cur, phl.MinSelfStake)
+	total := maxActivatePerCall + 10
+	for i := 0; i < total; i++ {
+		vouchAs(cur, bob, auditbot, phl.MinVouch)
+	}
+	days(3)
+	activateAs(cur, mallory, auditbot)
+	eq(t, "first call moves exactly the cap", int64(maxActivatePerCall)*phl.MinVouch, activeVouchedOf(auditbot))
+	eq(t, "rest still warming", 10, int64(getStake(auditbot).pending.Size()))
+	activateAs(cur, mallory, auditbot)
+	eq(t, "second call moves the rest", int64(total)*phl.MinVouch, activeVouchedOf(auditbot))
+	eq(t, "nothing pending", 0, int64(getStake(auditbot).pending.Size()))
+	eq(t, "one position", 1, int64(getStake(auditbot).positions.Size()))
+}
+
+func TestVouchSelfAborts(cur realm, t *testing.T) {
+	reset(cur)
+	registerActiveAgent(cur, phl.MinSelfStake)
+	asUser(cur, auditbot)
+	pay(phl.MinVouch)
+	mustAbort(t, cur, "agent vouches itself", func(cur realm) { Vouch(cur, auditbot) })
+}
+
+func TestActivateWithSendAborts(cur realm, t *testing.T) {
+	reset(cur)
+	registerActiveAgent(cur, phl.MinSelfStake)
+	asUser(cur, mallory)
+	pay(1)
+	mustAbort(t, cur, "send", func(cur realm) { Activate(cur, auditbot) })
+}

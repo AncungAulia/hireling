@@ -287,3 +287,38 @@ func TestBannedOwnerPaysMore(cur realm, t *testing.T) {
 	pay(phl.RequiredSelfStake(1))
 	mustPass(t, cur, "2x", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", "code") })
 }
+
+func TestAcceptRegistrationWithSendAborts(cur realm, t *testing.T) {
+	reset(cur)
+	pay(phl.RequiredSelfStake(0))
+	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
+	asUser(cur, auditbot)
+	pay(1)
+	mustAbort(t, cur, "send", func(cur realm) { AcceptRegistration(cur) })
+	if mustProfile(t, auditbot).Status != StatusPending {
+		t.Fatal("must stay Pending")
+	}
+}
+
+func TestAcceptRegistrationInactiveOrBannedAborts(cur realm, t *testing.T) {
+	reset(cur)
+	registerActiveAgent(cur, phl.RequiredSelfStake(0))
+	asUser(cur, auditbot)
+	noPay()
+	seamSetStatus(auditbot, StatusInactive)
+	mustAbort(t, cur, "inactive", func(cur realm) { AcceptRegistration(cur) })
+	seamSetStatus(auditbot, StatusBanned)
+	mustAbort(t, cur, "banned", func(cur realm) { AcceptRegistration(cur) })
+	if mustProfile(t, auditbot).Status != StatusBanned {
+		t.Fatal("status must not change")
+	}
+}
+
+func TestTopUpFromCodeRealmAborts(cur realm, t *testing.T) {
+	reset(cur)
+	registerActiveAgent(cur, phl.RequiredSelfStake(0))
+	asCode(cur)
+	pay(phl.MinVouch)
+	mustAbort(t, cur, "code realm", func(cur realm) { TopUpSelfStake(cur, auditbot) })
+	eq(t, "unchanged", phl.RequiredSelfStake(0), mustProfile(t, auditbot).SelfStake)
+}
