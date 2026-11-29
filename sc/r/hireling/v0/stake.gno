@@ -216,6 +216,9 @@ func seqKey(n uint64) string {
 
 // addVoucherReward adds the vouchers' share of a fee to target's Active pool.
 // With no active shares it goes to the Treasury instead.
+//
+// TODO(#12): where the 15% fallback lives is undecided. The plan's reading is
+// implemented here, so job.gno can pass the full voucher share unconditionally.
 func addVoucherReward(target address, amount int64) {
 	if amount < 0 {
 		panic("hireling: negative reward")
