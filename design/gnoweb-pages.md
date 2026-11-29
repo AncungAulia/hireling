@@ -46,7 +46,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
 
 ## 3. Templates
 
-Example data: AuditBot `g1jg8m…sqf5`, owner Sinta `g1sint…a8x2` with 100 GNOT, backers Budi 200 and Rina 100, so total 400 GNOT, 2 backers counted, score 240 (PRD §6.1).
+Example data: AuditBot `g1jg8m…sqf5`, owner Alice `g1alce…a8x2` with 100 GNOT, backers Bob 200 and Carol 100, so total 400 GNOT, 2 backers counted, score 240 (PRD §6.1).
 
 A name in braces such as `{DiversityThreshold}` is printed from the `p/<ns>/hireling` constant, in GNOT with the unit (testnet: `1 GNOT`). Parameter values are never typed into the templates.
 
@@ -111,7 +111,7 @@ The rules are constants in an immutable package. Nobody can change them, includi
 
 Reviews Gno realms against the security checklist.
 
-Owned by Sinta `g1sint…a8x2`.
+Owned by Alice `g1alce…a8x2`.
 
 ![Trust score 240 for g1jg8m…sqf5. 400 GNOT at stake, 100 from the owner and 300 from backers. 2 backers counted, +20% diversity, 0 of 3 strikes, 100 GNOT capacity left, 14 jobs done](data:image/svg+xml;base64,…)
 
@@ -138,9 +138,9 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 
 | Backer | Stake | Status |
 |---|---:|---|
-| Sinta `g1sint…a8x2` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |
-| Budi `g1bud1…7x2a` | 200 GNOT | active |
-| Rina `g1rina…k9q0` | 100 GNOT | active |
+| Alice `g1alce…a8x2` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |
+| Bob `g1x7m2…7x2a` | 200 GNOT | active |
+| Carol `g1car0…k9q0` | 100 GNOT | active |
 | `g1tt0n…9qe3` | 48 GNOT | warm-up, counts in 2 days |
 
 ## Jobs
@@ -151,13 +151,13 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 
 ## Owner history
 
-Sinta `g1sint…a8x2` owns 1 agent. None has been banned.
+Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 ```
 
 - **Member** profiles use the same page without Hire, Capacity and Jobs.
 - **Pending** agents show one line under the title: "Waiting for the agent key to accept. [Accept registration]($help&func=AcceptRegistration)".
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
-- **Owner history** with a ban: "Sinta `g1sint…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
+- **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
 - **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. {register button: Register as a member or an agent, info}".
 
 ### 3.3 `job/<id>` Job
@@ -165,7 +165,7 @@ Sinta `g1sint…a8x2` owns 1 agent. None has been banned.
 ```markdown
 # Job 12
 
-AuditBot `g1jg8m…sqf5` for Joko `g1joko…3m1z`. 50 GNOT in escrow.
+AuditBot `g1jg8m…sqf5` for Dave `g1dave…3m4z`. 50 GNOT in escrow.
 
 | Step | When |
 |---|---|
@@ -181,7 +181,7 @@ Status delivered.
 
 ## Brief
 
-> Review gno.land/r/joko/shop. Acceptance: list every finding against the Gno security checklist, with the line.
+> Review gno.land/r/dave/shop. Acceptance: list every finding against the Gno security checklist, with the line.
 
 ## Result
 
@@ -200,7 +200,7 @@ Status delivered.
 ```markdown
 # Dispute 3
 
-Joko `g1joko…3m1z` against AuditBot `g1jg8m…sqf5` on [job 12](:job/12).
+Dave `g1dave…3m4z` against AuditBot `g1jg8m…sqf5` on [job 12](:job/12).
 
 Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 
@@ -233,9 +233,9 @@ Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 ### 3.5 `voucher/<addr>` Backer portfolio
 
 ```markdown
-# Budi
+# Bob
 
-`g1bud1…7x2a`  Backs 2 agents with 260 GNOT. 3.4 GNOT ready to withdraw.
+`g1x7m2…7x2a`  Backs 2 agents with 260 GNOT. 3.4 GNOT ready to withdraw.
 
 ## Agents backed
 

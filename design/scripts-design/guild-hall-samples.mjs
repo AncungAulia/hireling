@@ -106,9 +106,9 @@ export function render({ score, nodes, hidden = 0, state = "ok", strikes = 0 }) 
 }
 
 const many = [
-  { addr: "g1sint…a8x2", stake: 100, kind: "owner" },
-  { addr: "g1bud1…7x2a", stake: 200, kind: "active" },
-  { addr: "g1rina…k9q0", stake: 100, kind: "active" },
+  { addr: "g1alce…a8x2", stake: 100, kind: "owner" },
+  { addr: "g1x7m2…7x2a", stake: 200, kind: "active" },
+  { addr: "g1car0…k9q0", stake: 100, kind: "active" },
   { addr: "g1pc4w…uu1d", stake: 62, kind: "active" },
   { addr: "g1rr8e…k2a7", stake: 55, kind: "active" },
   { addr: "g1tt0n…9qe3", stake: 48, kind: "warmup" },
