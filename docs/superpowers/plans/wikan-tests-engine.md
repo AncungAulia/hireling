@@ -59,7 +59,7 @@ Start with Task 0 and Task 1.
 - Interface is frozen. A missing function means an `interface-change` issue, never a workaround.
 - Every realm failure panics with a message that starts with `hireling: ` (tavernboard: `tavernboard: `).
 - Amounts are `int64` ugnot; times are Unix seconds; `1 GNOT = 1_000_000 ugnot`.
-- Limits: brief ≤ 2 KB (`MaxBrief`), result ≤ 4 KB (`MaxResult`), evidence ≤ 2 KB (`MaxEvidence`), name `MaxName` and desc `MaxDesc`. The stubs (PR #21) use `MaxName = 64` and `MaxDesc = 280` as **placeholders awaiting Ancung**; the PRD says name ≤ 32 (see the open conflicts in Task 0). Tests use the constant names, never the literals, except the pinned row in `params_test.gno`.
+- Limits: brief ≤ 2 KB (`MaxBrief`), result ≤ 4 KB (`MaxResult`), evidence ≤ 2 KB (`MaxEvidence`), name `MaxName` and desc `MaxDesc`. Values from the PRD (§5.2 #21, NFR-06): `MaxName = 32`, `MaxDesc = 280`; the PRD says characters, the stubs count bytes (ASCII names are the same). Tests use the constant names, never the literals, except the pinned row in `params_test.gno`.
 - Time windows (PRD §5): accept 2 days, default deadline 7 days (max 30), dispute window `T = DeliveredAt + 3 days` (dispute only `now < T`, release only `now ≥ T`), vote 5 days, unbond 7 days, vouch warm-up 3 days, council timelock 3 days.
 - Filetests reference parameters **by constant name** (`phl.MinSelfStake`, …), never by literal, because testnet and mainnet values differ (PRD §5). Only the unit tests inside `p/hireling` pin the literal testnet values.
 - Only import packages that are deployed on Onyx (`docs/gno-notes.md` §12).
@@ -115,7 +115,7 @@ Decided in #19 (Ancung's answers to U1–U13; these are decisions, not open ques
 Interface change from #19 (additive, PR #22): package paths gain `/v0`; `func (p *Pool) RewardDebt(shares int64) int64`.
 
 Open conflicts to confirm with Ancung (not resolved in code or tests):
-- `MaxName`: the PRD (§5.2 #21, NFR-06) says name ≤ 32; the stubs use the placeholder `64`. `MaxName` and `MaxDesc` values await Ancung.
+- `MaxName = 32`, `MaxDesc = 280` (PRD §5.2 #21, NFR-06), measured in bytes.
 - `TrustScore` for a negative stake, `DisputeDeposit` for `price <= 0`, `Pool` behaviour when `TotalAmount == 0` but shares exist (fully slashed), and empty tags or an empty tag in the list: not decided in #19. No tests until Ancung answers.
 
 - [ ] **Step 1: Post Wikan's testnet address in #19** (the council seed needs it; Dilly posts hers too). Never paste a mnemonic or key.
@@ -249,7 +249,7 @@ Testnet values from PRD §5 (these literals appear **only** in `params_test.gno`
 | `StrikeLimit` | `3` |
 | `CouncilTimelock` | `259200` (3 days) |
 | `MaxBrief` / `MaxResult` / `MaxEvidence` | `2048` / `4096` / `2048` |
-| `MaxName` / `MaxDesc` | `64` / `280` (**placeholders awaiting Ancung**; the PRD says name 32; update this row when Ancung confirms) |
+| `MaxName` / `MaxDesc` | `32` / `280` (PRD §5.2 #21, NFR-06) |
 
 - [ ] **Step 1: Failing tests.**
   - `params_test.gno`: `TestTestnetValues` asserts each row of the table. `TestFeeSplitSumsTo10000`: `FeeOwnerBps + FeeVoucherBps + FeeTreasuryBps == 10000` (by name). `TestDiversityThresholdAtLeastMinVouch`: `DiversityThreshold >= MinVouch`. `TestConstantTypes` (decided in #19, U2): compile-time checks that amounts, `Bps` and times are `int64` and counts and sizes are `int` (for example `var _ int64 = MinSelfStake`, `var _ int = MaxBrief`).
@@ -376,7 +376,7 @@ Behaviour stated by the PRD (F1, F1b, §5, §5.2 #6, #21, #22) and by #19 (U7):
   - `TestRegisterAgentPendingThenActive`: alice registers auditbot with `pay(RequiredSelfStake(0))` → profile `Pending`, `selfStake == RequiredSelfStake(0)`, owner is alice; `auditbot` `AcceptRegistration` → `Active`.
   - `TestRegisterAgentBelowStakeAborts`: `pay(RequiredSelfStake(0) − 1)` aborts. No send aborts.
   - `TestRegisterAgentFromCodeRealmAborts`: `NewCodeRealm` caller with a send aborts (guard uses `IsUserCall`).
-  - `TestRegisterAgentLengths`: name of `MaxName + 1` bytes aborts, name of `MaxName` passes; desc of `MaxDesc + 1` aborts, `MaxDesc` passes (constants are placeholders until Ancung confirms, see Task 0).
+  - `TestRegisterAgentLengths`: name of `MaxName + 1` bytes aborts, name of `MaxName` passes; desc of `MaxDesc + 1` aborts, `MaxDesc` passes.
   - `TestRegisterAgentTags`: `"code,review"` passes; five tags pass; six tags abort; a tag of 20 chars passes and 21 aborts; `"Code"`, `"a_b"` and `"a b"` abort; `"a-1"` passes.
   - `TestRegisterAgentSelfOwnedAborts`: `alice` registering `alice` as `agent` aborts.
   - `TestRegisterAgentExistingProfileAborts`: registering an address that already has a `Pending`, `Active` or member profile aborts, and the existing profile is unchanged.
