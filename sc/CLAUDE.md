@@ -46,7 +46,7 @@ gno version          # v1.8.0-rc.1
 gno fmt -diff ./...  # no output when formatted
 gno lint ./...
 gno test ./... -v
-gnodev local -no-watch .   # local chain, gnoweb on http://127.0.0.1:8888 (verified to start and serve r/<ns>/hireling)
+gnodev local -no-watch .   # local chain, gnoweb on http://127.0.0.1:8888 (verified to start and serve r/<ns>/hireling/v0)
 ```
 
 Deploy: Ancung only, with the team key.
@@ -55,9 +55,11 @@ Deploy: Ancung only, with the team key.
 
 Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 
-- `gno.land/p/<ns>/hireling`
-- `gno.land/r/<ns>/hireling`
-- `gno.land/r/<ns>/tavernboard`
+- `gno.land/p/<ns>/hireling/v0`
+- `gno.land/r/<ns>/hireling/v0`
+- `gno.land/r/<ns>/tavernboard/v0`
+
+Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
 
 The three packages currently compile `docs/interface.md` as stubs (bodies panic with `hireling: not implemented`).
 
