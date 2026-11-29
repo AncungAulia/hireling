@@ -36,6 +36,8 @@ Ancung holds the deployer key, reviews PRs and makes product decisions (ownershi
 ## Network
 
 - **Testnet only** during the hackathon: Onyx, chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`, gnoweb `https://latest.testnets.gno.land`, faucet `https://faucet.gno.land`.
+- Team deployer address: `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
+- Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f`, matches Onyx); details in `sc/CLAUDE.md`.
 - Namespace: `gno.land/{p,r}/<deployer-g1-address>/...`. There is **one team deployer key**, held by Ancung. Nobody else deploys to the team namespace.
 - Deployed packages and addresses: recorded in `sc/CLAUDE.md` once they exist.
 
