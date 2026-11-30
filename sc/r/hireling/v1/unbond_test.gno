@@ -3,6 +3,7 @@ package hireling
 import (
 	"chain"
 	"chain/banker"
+	"strconv"
 	"testing"
 
 	phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
@@ -491,4 +492,27 @@ func TestUnbondFromCodeRealmStillAuthenticatesCaller(cur realm, t *testing.T) {
 	activeAgentWithVouch(cur, 3)
 	asCode(cur)
 	mustAbort(t, cur, "code realm has no position", func(cur realm) { RequestUnbond(cur, auditbot, phl.MinVouch) })
+}
+
+func TestHarvestCursorCoversMoreThanOneCall(cur realm, t *testing.T) {
+	reset(cur)
+	n := maxWithdrawPerCall + 2
+	reward := int64(1000)
+	for i := 0; i < n; i++ {
+		agent := testAddr("agent" + strconv.Itoa(i))
+		registerSecondAgent(cur, carol, agent)
+		vouchAs(cur, bob, agent, phl.MinVouch)
+	}
+	days(3)
+	for i := 0; i < n; i++ {
+		agent := testAddr("agent" + strconv.Itoa(i))
+		activateAs(cur, mallory, agent)
+		addVoucherReward(agent, reward)
+	}
+	pay(int64(n) * reward)
+	first := withdrawAs(cur, bob)
+	eq(t, "first call settles the cap", int64(maxWithdrawPerCall)*reward, first)
+	second := withdrawAs(cur, bob)
+	eq(t, "second call settles the rest", 2*reward, second)
+	eq(t, "third call has nothing", 0, withdrawAs(cur, bob))
 }

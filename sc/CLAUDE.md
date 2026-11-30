@@ -58,22 +58,30 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 - `gno.land/p/<ns>/hireling/v0`
 - `gno.land/p/<ns>/hireling/v1`
 - `gno.land/r/<ns>/hireling/v0`
+- `gno.land/r/<ns>/hireling/v1` (not deployed)
 - `gno.land/r/<ns>/tavernboard/v0`
 
 Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0` (v1 is not deployed).
 
-`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`. `r/hireling` is not ported to it yet. `p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). In `r/hireling/v0` the registry (`registry.gno`), `Vouch` and `Activate` (`stake.gno`), the Trust API, `ProfileJSON` and `TreasuryBalance` (`trust.gno`) are implemented. `job.gno`, `dispute.gno`, `render.gno`, `RequestUnbond`, `Withdraw`, `OpenJobIDs` and `JobJSON` are still stubs (bodies panic with `hireling: not implemented`), and so is `r/tavernboard/v0`. `Activate` moves at most `maxActivatePerCall` (50) vouches per call; call it again for the rest.
+`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`. `r/hireling/v1` (issue #26) is ported to it: registry with claims (`RegisterAgent`, `AcceptRegistration(owner)`, `CancelRegistration`), `RequestUnbond` (voucher watermark, owner free stake only, freeze via `ActiveDisputes`), `Withdraw` (balance, rewards of up to 50 positions, ready entries; bounded per call), `hasStakeIn`, `refreshStatus`, and `ProfileJSON` with `lockedStake`. `job.gno`, `dispute.gno`, `render.gno`, `OpenJobIDs` and `JobJSON` are still stubs in v1. `p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). In `r/hireling/v0` the registry (`registry.gno`), `Vouch` and `Activate` (`stake.gno`), the Trust API, `ProfileJSON` and `TreasuryBalance` (`trust.gno`) are implemented. `job.gno`, `dispute.gno`, `render.gno`, `RequestUnbond`, `Withdraw`, `OpenJobIDs` and `JobJSON` are still stubs (bodies panic with `hireling: not implemented`), and so is `r/tavernboard/v0`. `Activate` moves at most `maxActivatePerCall` (50) vouches per call; call it again for the rest.
 
 ## Seams
 
 Private functions that job and dispute code call (#19 U9). None is crossing: the caller has already authenticated.
 
-- `stake.gno` (Wikan): `addVoucherReward(agent, amount)` adds the voucher share to the Active pool, and sends it to the Treasury when the pool has no shares. `slashVouchers(agent) (removed int64)` cuts both pools (warm-up vouches and queued unbonds included) by `VoucherSlashBps` and returns the total; it does not touch the Treasury, so the caller must pass `removed` to `addTreasury`. `creditBalance(who, amount)` adds to the pull ledger that `Withdraw` (v1) pays. `addTreasury(amount)` is the only way the Treasury grows, and nothing reduces it.
-- `seam_stubs.gno` (stubs until Ancung's files land): `isFrozen(agent) bool` (moves to `dispute.gno`) and `activeJobValue(agent) int64` (moves to `job.gno`). Delete each stub when the real function arrives.
+- `stake.gno` (Wikan): `addVoucherReward(agent, amount)` adds the voucher share to the Active pool, and sends it to the Treasury when the pool has no shares. `slashVouchers(agent) (removed int64)` (v0) cuts both pools (warm-up vouches and queued unbonds included) by `VoucherSlashBps` and returns the total (v1 takes `price` too, see below); it does not touch the Treasury, so the caller must pass `removed` to `addTreasury`. `creditBalance(who, amount)` adds to the pull ledger that `Withdraw` (v1) pays. `addTreasury(amount)` is the only way the Treasury grows, and nothing reduces it.
+- v1 `stake.gno`: `slashVouchers(agent, price) (removed int64)` calls `phl.SlashVouchers` (min of 10% and `JobCollateral(price)`, split pro rata; the caller still routes `removed` to `addTreasury`). `hasStakeIn(target, voucher) bool` is O(1): it counts warm-up vouches, the position and unbond entries until they are paid, so `OpenDispute` can exclude jurors.
+- `registry.gno`: `refreshStatus(p *Profile)` sets Active to Inactive when `p.Self.Stake < requiredStakeOf(p)` (`RequiredSelfStake(bans)` for an agent, `MinSelfStake` for a member), never touches Banned, never reactivates (`TopUpSelfStake` does). Call it after an owner slash.
+- `seam_stubs.gno` is gone in v1. `isFrozen` is `Profile.ActiveDisputes > 0` and `activeJobValue` no longer exists.
+
+Who maintains which `Profile` field in v1 (`registry.gno` declares it):
+
+- Wikan: `Self.Stake` (top-up, owner unbond), `Status` except the ban.
+- Ancung (`job.gno`): `AcceptSeq` (starts at 0; the first accepted job gets 1), `OpenJobs` (key `seqKey(AcceptSeq)`, 20-digit zero-padded, value is the job; the first key is read as the oldest open job; keep a disputed job in it until `Resolve` closes it), `Self.Locked` (only through `Self.Lock`, `Unlock`, `SlashLocked`). Ancung (`dispute.gno`): `ActiveDisputes` (+1 on `OpenDispute`, -1 on `Resolve`), `Strikes`, `Status = StatusBanned`, `owners` ban count.
 
 ## Realm tests
 
-Unit tests in `sc/r/hireling/v0` share helpers in `testenv_test.gno`.
+Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `testenv_test.gno`. v1 adds test seams for what job and dispute code will do: `seamAcceptJob(agent, price)`, `seamCloseJob(agent, seq, price)`, `ActiveDisputes` set directly, and `acceptAs(cur, agent, owner)`.
 
 - Start every test with `reset(cur)` (package state persists between tests) and switch caller with `asUser(cur, addr)` or `asCode(cur)`. `testing.SetRealm` only works from a frame that has `cur`, so every helper that calls it takes `cur` first; `SetOriginCaller` does not change `IsUserCall`.
 - `pay(amt)` attaches ugnot like `-send`. `testing.SkipHeights` (5 s per height, `days(n)`) clears the origin send, so call `pay` again after `days()`.
