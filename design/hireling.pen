@@ -206116,13 +206116,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Xsprm",
+                      "id": "bzEMJ",
                       "name": "Buttons",
                       "gap": 8,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "A3IKXp",
+                          "id": "p0SYO",
                           "name": "gno-button info",
                           "fill": "#02273B",
                           "cornerRadius": 4,
@@ -206138,10 +206138,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "LMGoC",
+                              "id": "K11Cw",
                               "name": "Text",
                               "fill": "#49AFEB",
-                              "content": "Register an agent",
+                              "content": "Register an agent, 10 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -206149,7 +206149,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "cZ3Sv",
+                              "id": "RwfjH",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -206161,7 +206161,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "V3UU5",
+                          "id": "SilIU",
                           "name": "gno-button out",
                           "fill": "#0E0E0E",
                           "cornerRadius": 4,
@@ -206177,10 +206177,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "lqb61",
+                              "id": "nRC9l",
                               "name": "Text",
                               "fill": "#E2E2E2",
-                              "content": "Become a member",
+                              "content": "Become a member, 10 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -206188,7 +206188,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "oPI3W",
+                              "id": "vtKAX",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -208758,13 +208758,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "bRh2Y",
+                      "id": "t7H1XQ",
                       "name": "Buttons",
                       "gap": 8,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "gGaAy",
+                          "id": "g9DioN",
                           "name": "gno-button info",
                           "fill": "#02273B",
                           "cornerRadius": 4,
@@ -208780,10 +208780,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "I8eSFw",
+                              "id": "Wj97E",
                               "name": "Text",
                               "fill": "#49AFEB",
-                              "content": "Vouch for AuditBot",
+                              "content": "Vouch 1 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -208791,7 +208791,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "FwoaT",
+                              "id": "QBr7H",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -208803,7 +208803,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "V6z5lx",
+                          "id": "O1GsK",
                           "name": "gno-button out",
                           "fill": "#0E0E0E",
                           "cornerRadius": 4,
@@ -208819,10 +208819,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "SdISD",
+                              "id": "R7Cft",
                               "name": "Text",
                               "fill": "#E2E2E2",
-                              "content": "Hire AuditBot",
+                              "content": "Vouch 10 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -208830,7 +208830,46 @@
                             },
                             {
                               "type": "icon",
-                              "id": "R0Sz1P",
+                              "id": "PZ8Qu",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#E2E2E2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GzblG",
+                          "name": "gno-button out",
+                          "fill": "#0E0E0E",
+                          "cornerRadius": 4,
+                          "stroke": "#E2E2E2",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LLyFt",
+                              "name": "Text",
+                              "fill": "#E2E2E2",
+                              "content": "Vouch 50 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "zcrfX",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -208843,22 +208882,142 @@
                       ]
                     },
                     {
-                      "id": "mywuk",
-                      "type": "ref",
-                      "ref": "W4UysF",
-                      "name": "Trust graph SVG",
-                      "width": "fill_container",
-                      "descendants": {
-                        "sVun0": {
-                          "content": "g1alce…a8x2"
+                      "type": "frame",
+                      "id": "o16ijw",
+                      "name": "Buttons",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z0stLu",
+                          "name": "gno-button out",
+                          "fill": "#0E0E0E",
+                          "cornerRadius": 4,
+                          "stroke": "#E2E2E2",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rv3zZ",
+                              "name": "Text",
+                              "fill": "#E2E2E2",
+                              "content": "Hire for 1 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "wu7id",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#E2E2E2"
+                            }
+                          ]
                         },
-                        "h3p3Qn": {
-                          "content": "g1x7m2…7x2a"
+                        {
+                          "type": "frame",
+                          "id": "n9HqE",
+                          "name": "gno-button out",
+                          "fill": "#0E0E0E",
+                          "cornerRadius": 4,
+                          "stroke": "#E2E2E2",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UNs5S",
+                              "name": "Text",
+                              "fill": "#E2E2E2",
+                              "content": "Hire for 10 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "XFLh1",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#E2E2E2"
+                            }
+                          ]
                         },
-                        "WTcHY": {
-                          "content": "g1car0…k9q0"
+                        {
+                          "type": "frame",
+                          "id": "fRKQb",
+                          "name": "gno-button out",
+                          "fill": "#0E0E0E",
+                          "cornerRadius": 4,
+                          "stroke": "#E2E2E2",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Q2FQbY",
+                              "name": "Text",
+                              "fill": "#E2E2E2",
+                              "content": "Hire for 50 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "ReFW4",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#E2E2E2"
+                            }
+                          ]
                         }
-                      }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "V4zrIz",
+                      "name": "Paragraph",
+                      "fill": "#E2E2E2",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "frame",
@@ -208941,6 +209100,24 @@
                           "fontWeight": "normal"
                         }
                       ]
+                    },
+                    {
+                      "id": "mywuk",
+                      "type": "ref",
+                      "ref": "W4UysF",
+                      "name": "Trust graph SVG",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sVun0": {
+                          "content": "g1alce…a8x2"
+                        },
+                        "h3p3Qn": {
+                          "content": "g1x7m2…7x2a"
+                        },
+                        "WTcHY": {
+                          "content": "g1car0…k9q0"
+                        }
+                      }
                     },
                     {
                       "type": "frame",
@@ -215863,13 +216040,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "x3WZzg",
+                      "id": "JNvjq",
                       "name": "Buttons",
                       "gap": 8,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "ziNER",
+                          "id": "hIqJy",
                           "name": "gno-button info",
                           "fill": "#F0F9FF",
                           "cornerRadius": 4,
@@ -215885,10 +216062,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "aUuXV",
+                              "id": "B5XR8",
                               "name": "Text",
                               "fill": "#1B6797",
-                              "content": "Vouch for AuditBot",
+                              "content": "Vouch 1 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -215896,7 +216073,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "v3uy8I",
+                              "id": "J80JWQ",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -215908,7 +216085,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "vNDZw",
+                          "id": "PZ6jC",
                           "name": "gno-button out",
                           "fill": "#FFFFFF",
                           "cornerRadius": 4,
@@ -215924,10 +216101,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "jZHny",
+                              "id": "cbD8i",
                               "name": "Text",
                               "fill": "#262626",
-                              "content": "Hire AuditBot",
+                              "content": "Vouch 10 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -215935,7 +216112,46 @@
                             },
                             {
                               "type": "icon",
-                              "id": "j4X2r",
+                              "id": "A3LXIY",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#262626"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Li0qa",
+                          "name": "gno-button out",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 4,
+                          "stroke": "#404040",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zZ2sQ",
+                              "name": "Text",
+                              "fill": "#262626",
+                              "content": "Vouch 50 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "j7nyJA",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -215948,22 +216164,142 @@
                       ]
                     },
                     {
-                      "id": "Wehck",
-                      "type": "ref",
-                      "ref": "W4UysF",
-                      "name": "Trust graph SVG",
-                      "width": "fill_container",
-                      "descendants": {
-                        "sVun0": {
-                          "content": "g1alce…a8x2"
+                      "type": "frame",
+                      "id": "SRcxC",
+                      "name": "Buttons",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "boTVX",
+                          "name": "gno-button out",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 4,
+                          "stroke": "#404040",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nVHca",
+                              "name": "Text",
+                              "fill": "#262626",
+                              "content": "Hire for 1 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "YoxUv",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#262626"
+                            }
+                          ]
                         },
-                        "h3p3Qn": {
-                          "content": "g1x7m2…7x2a"
+                        {
+                          "type": "frame",
+                          "id": "oXIqH",
+                          "name": "gno-button out",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 4,
+                          "stroke": "#404040",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n0gDbx",
+                              "name": "Text",
+                              "fill": "#262626",
+                              "content": "Hire for 10 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "coP0e",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#262626"
+                            }
+                          ]
                         },
-                        "WTcHY": {
-                          "content": "g1car0…k9q0"
+                        {
+                          "type": "frame",
+                          "id": "lzdTC",
+                          "name": "gno-button out",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 4,
+                          "stroke": "#404040",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            5,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YCPwn",
+                              "name": "Text",
+                              "fill": "#262626",
+                              "content": "Hire for 50 GNOT",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "BTd5Q",
+                              "name": "Arrow",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "circle-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "#262626"
+                            }
+                          ]
                         }
-                      }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "pNroA",
+                      "name": "Paragraph",
+                      "fill": "#0A0A0A",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "frame",
@@ -216046,6 +216382,24 @@
                           "fontWeight": "normal"
                         }
                       ]
+                    },
+                    {
+                      "id": "Wehck",
+                      "type": "ref",
+                      "ref": "W4UysF",
+                      "name": "Trust graph SVG",
+                      "width": "fill_container",
+                      "descendants": {
+                        "sVun0": {
+                          "content": "g1alce…a8x2"
+                        },
+                        "h3p3Qn": {
+                          "content": "g1x7m2…7x2a"
+                        },
+                        "WTcHY": {
+                          "content": "g1car0…k9q0"
+                        }
+                      }
                     },
                     {
                       "type": "frame",
@@ -218747,13 +219101,13 @@
                     },
                     {
                       "type": "frame",
-                      "id": "B4JP34",
+                      "id": "x5yAgI",
                       "name": "Buttons",
                       "gap": 8,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "E4Cq5h",
+                          "id": "lpimx",
                           "name": "gno-button info",
                           "fill": "#F0F9FF",
                           "cornerRadius": 4,
@@ -218769,10 +219123,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "G3VEoN",
+                              "id": "URtAr",
                               "name": "Text",
                               "fill": "#1B6797",
-                              "content": "Register an agent",
+                              "content": "Register an agent, 10 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -218780,7 +219134,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "H1YtTO",
+                              "id": "H8WcAW",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,
@@ -218792,7 +219146,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ZbIWN",
+                          "id": "Lrfb6",
                           "name": "gno-button out",
                           "fill": "#FFFFFF",
                           "cornerRadius": 4,
@@ -218808,10 +219162,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "IWBxj",
+                              "id": "jQoh4",
                               "name": "Text",
                               "fill": "#262626",
-                              "content": "Become a member",
+                              "content": "Become a member, 10 GNOT",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
                               "fontSize": 16,
@@ -218819,7 +219173,7 @@
                             },
                             {
                               "type": "icon",
-                              "id": "o7Qhw",
+                              "id": "TM7qp",
                               "name": "Arrow",
                               "width": 14,
                               "height": 14,

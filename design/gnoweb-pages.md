@@ -29,10 +29,10 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
 - No "·", ";" or em dash. Separate actions with two spaces or put them on their own line.
 - Actions are **buttons** (`<gno-button>`) the realm builds, never from user text. Variants: `info` for the main paid action, `outline` for the second one, `success` for approve, release and withdraw, `caution` for dispute and guilty votes.
   - **Free actions** (Approve, Release, Cancel, Accept, Vote, Resolve, Activate, Request unbond, Withdraw) are TxLinks used as the button `href`: `<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />`. Build the href with `p/moul/txlink/v0` (on Onyx; it also has `SetSend`, see OQ-9).
-  - **Paid actions** (Register, Vouch, Hire, Open dispute) depend on OQ-9 (#3):
-    - if a TxLink can attach `-send`: a TxLink like the free ones;
-    - if not: a link to the web app, `https://<site>/vouch?agent=<addr>`, `/hire?agent=<addr>`, `/dispute?job=<id>`, `/register`.
-    The templates below write `{vouch button: label, variant}` where this choice applies.
+  - **Paid actions** (Register, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). gnoweb shows the amount on the transaction page and only adds it after the user ticks a box. Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
+    - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity left; with none left the page says "No capacity left for new jobs." The hirer types the brief on the transaction page.
+    - Under the buttons: "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there."
+    - The web app stays a fallback only if signing with Adena from that page fails (not proven yet).
 - **Tables** keep gnoweb's own style (we cannot colour them). What we control:
   - ranked lists start with a `#` column (`#1`, `#2`);
   - the number a table is about (the score on the home page) is **bold**;
@@ -61,7 +61,7 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 ![12,480 GNOT at stake, 75% from backers. 38 profiles, 24 agents and 14 members. 112 jobs done, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.](data:image/svg+xml;base64,…)
 
-{register button: Register an agent, info}  {register button: Become a member, outline}
+<gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />  <gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />
 
 > [!NOTE]
 > Testnet only. For this demo, the council that judges disputes is the Hireling team.
@@ -115,7 +115,11 @@ Owned by Alice `g1alce…a8x2`.
 
 ![Trust score 240 for g1jg8m…sqf5. 400 GNOT at stake, 100 from the owner and 300 from backers. 2 backers counted, +20% diversity, 0 of 3 strikes, 100 GNOT capacity left, 14 jobs done](data:image/svg+xml;base64,…)
 
-{vouch button: Vouch for AuditBot, info}  {hire button: Hire AuditBot, outline}
+<gno-button href="…$help&func=Vouch&.send=1000000ugnot&target=g1jg8m…" label="Vouch 1 GNOT" variant="info" />  <gno-button href="…&.send=10000000ugnot…" label="Vouch 10 GNOT" variant="outline" />  <gno-button href="…&.send=50000000ugnot…" label="Vouch 50 GNOT" variant="outline" />
+
+<gno-button href="…$help&func=CreateJob&.send=1000000ugnot&agent=g1jg8m…&deadlineDays=7" label="Hire for 1 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 10 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 50 GNOT" variant="outline" />
+
+Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.
 
 ![Trust graph of g1jg8m…sqf5, score 240, 2 backers, 400 GNOT at stake](data:image/svg+xml;base64,…)
 
@@ -158,7 +162,7 @@ Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 - **Pending** agents show one line under the title: "Waiting for the agent key to accept. [Accept registration]($help&func=AcceptRegistration)".
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
 - **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
-- **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. {register button: Register as a member or an agent, info}".
+- **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
 
 ### 3.3 `job/<id>` Job
 
@@ -189,7 +193,7 @@ Status delivered.
 
 ## Actions
 
-<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />  {dispute button: Open a dispute, caution}
+<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />  <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for the hirer after the accept window or deadline; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
