@@ -54,10 +54,11 @@ func Post(cur realm, text string) {
 	if len(text) > MaxPost {
 		panic("tavernboard: post too long")
 	}
-	score := hireling.TrustScore(author)
-	if score < MinScore {
+	// The one-line gate this demo exists to show.
+	if !hireling.IsTrusted(author, MinScore) {
 		panic("tavernboard: trust score too low")
 	}
+	score := hireling.TrustScore(author) // stored for display only
 
 	id := nextID.Next().String()
 	posts.Set(id, &post{
