@@ -43,6 +43,7 @@ func reset(cur realm) {
 	owners = avl.Tree{}
 	stakes = avl.Tree{}
 	balances = avl.Tree{}
+	unbonds = avl.Tree{}
 	treasury = 0
 	asUser(cur, alice)
 	noPay()

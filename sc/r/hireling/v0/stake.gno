@@ -2,7 +2,9 @@ package hireling
 
 import (
 	"chain"
+	"chain/banker"
 	"math"
+	"math/bits"
 	"strconv"
 	"time"
 
@@ -281,12 +283,327 @@ func addTreasury(amount int64) {
 	treasury += amount
 }
 
-// RequestUnbond and Withdraw ship in v1 (issue #19 U13).
+// Unbond queue limits. maxWithdrawPerCall bounds the work of one Withdraw;
+// maxQueuePerUser bounds how many open entries one address can hold, so a
+// slash that walks an owner's queue (slashSelfStake) stays cheap.
+const (
+	maxWithdrawPerCall = 50
+	maxQueuePerUser    = 100
+)
 
-func RequestUnbond(cur realm, target address, amount int64) {
-	panic(notImplemented)
+// unbondEntry is one queued unbond. A voucher entry holds Shares of the
+// target's Inactive pool, so every voucher slash cuts it. An owner entry holds
+// Amount ugnot of the owner's own self-stake that left SelfStake at request
+// time; only the owner slash (slashSelfStake) touches it.
+type unbondEntry struct {
+	Target   address
+	Owner    bool  // true: owner self-stake; false: voucher funds
+	Shares   int64 // voucher entry: Inactive-pool shares
+	Amount   int64 // owner entry: ugnot
+	UnlockAt int64 // Unix seconds; payable when now >= UnlockAt
 }
 
+// unbondQueue is the open entries of one address in request order. The unlock
+// time is request time + UnbondDelay, so the order is also the unlock order.
+type unbondQueue struct {
+	entries avl.Tree // seqKey -> *unbondEntry
+	next    uint64
+}
+
+// unbonds holds every address's queue. Entries are kept apart from
+// Stake.pending so that Activate never moves them.
+var unbonds avl.Tree // address string -> *unbondQueue
+
+func getQueue(who address) *unbondQueue {
+	v := unbonds.Get(who.String())
+	if v == nil {
+		return nil
+	}
+	return v.(*unbondQueue)
+}
+
+// enqueueUnbond appends e to the queue of who, which must have room.
+func enqueueUnbond(who address, e *unbondEntry) {
+	q := getQueue(who)
+	if q == nil {
+		q = &unbondQueue{}
+		unbonds.Set(who.String(), q)
+	}
+	q.entries.Set(seqKey(q.next), e)
+	q.next++
+}
+
+func queueFull(who address) bool {
+	q := getQueue(who)
+	return q != nil && q.entries.Size() >= maxQueuePerUser
+}
+
+// RequestUnbond queues amount ugnot of the caller's stake in target for
+// withdrawal after UnbondDelay.
+//
+// A voucher moves value out of target's Active pool (the score drops at once)
+// into the Inactive pool, where it stays slashable until Withdraw pays it.
+// The owner of target (for a Member, the member itself) takes amount out of
+// its self-stake: it leaves SelfStake and capacity at once and is paid by
+// Withdraw after the delay, slashable only by the owner slash meanwhile.
+// Both abort while a dispute freezes target.
+func RequestUnbond(cur realm, target address, amount int64) {
+	rejectSend()
+	caller := cur.Previous().Address()
+
+	if amount <= 0 {
+		panic("hireling: unbond amount must be positive")
+	}
+	p := getProfile(target)
+	if p == nil {
+		panic("hireling: unknown profile")
+	}
+	if isFrozen(target) {
+		panic("hireling: stake frozen by dispute")
+	}
+	if queueFull(caller) {
+		panic("hireling: unbond queue full")
+	}
+	unlockAt := time.Now().Unix() + phl.UnbondDelay
+
+	if caller == p.Owner {
+		requestOwnerUnbond(p, amount, unlockAt)
+	} else {
+		requestVoucherUnbond(caller, p, amount, unlockAt)
+	}
+	chain.Emit("UnbondRequested",
+		"target", target.String(),
+		"who", caller.String(),
+		"amount", strconv.FormatInt(amount, 10),
+		"unlockAt", strconv.FormatInt(unlockAt, 10))
+}
+
+func requestVoucherUnbond(voucher address, p *Profile, amount, unlockAt int64) {
+	st := getStake(p.Addr)
+	if st == nil {
+		panic("hireling: no position to unbond")
+	}
+	v := st.positions.Get(voucher.String())
+	if v == nil {
+		panic("hireling: no position to unbond")
+	}
+	pos := v.(*Position)
+	if amount > st.Active.ValueOf(pos.Shares) {
+		panic("hireling: unbond exceeds position")
+	}
+
+	// Checks done. Credit what the position has earned first, because the share
+	// count is about to change.
+	if reward := st.Active.PendingReward(pos.Shares, pos.RewardDebt); reward > 0 {
+		creditBalance(voucher, reward)
+	}
+	// Burn shares rounded up so the pool never loses value to rounding.
+	burn := sharesCeil(amount, st.Active.TotalShares, st.Active.TotalAmount)
+	if burn > pos.Shares {
+		burn = pos.Shares
+	}
+	value := st.Active.Withdraw(burn)
+	pos.Shares -= burn
+	if pos.Shares == 0 {
+		st.positions.Remove(voucher.String())
+	} else {
+		pos.RewardDebt = st.Active.RewardDebt(pos.Shares)
+	}
+	shares := st.Inactive.Deposit(value)
+	enqueueUnbond(voucher, &unbondEntry{Target: p.Addr, Shares: shares, UnlockAt: unlockAt})
+}
+
+func requestOwnerUnbond(p *Profile, amount, unlockAt int64) {
+	if amount > p.SelfStake {
+		panic("hireling: unbond exceeds self-stake")
+	}
+	left := p.SelfStake - amount
+	required := phl.MinSelfStake
+	if p.Kind == KindAgent {
+		required = phl.RequiredSelfStake(bannedCountOf(p.Owner))
+	}
+	if left < required {
+		// TODO(#12): Pending is not in the decision of U8; it is refused here so
+		// AcceptRegistration cannot activate an under-staked agent.
+		if activeJobValue(p.Addr) > 0 || p.Status == StatusPending {
+			panic("hireling: self-stake would fall below the required minimum")
+		}
+	}
+
+	p.SelfStake = left
+	if left < required && p.Status == StatusActive {
+		p.Status = StatusInactive
+	}
+	enqueueUnbond(p.Owner, &unbondEntry{Target: p.Addr, Owner: true, Amount: amount, UnlockAt: unlockAt})
+}
+
+// Withdraw pays the caller everything credited to it (rewards, juror pay) and
+// every unbond whose delay has passed, in one send. At most maxWithdrawPerCall
+// queue entries are paid per call; call again for the rest. With nothing to
+// pay it returns without changing state. All state is updated before the send.
 func Withdraw(cur realm) {
-	panic(notImplemented)
+	rejectSend()
+	caller := cur.Previous().Address()
+
+	total := balanceOf(caller)
+	hadBalance := total > 0
+	now := time.Now().Unix()
+
+	// Entries are in unlock order, so the first one not yet matured (or the
+	// cap) ends the scan. Collect first: the tree must not change while it is
+	// iterated.
+	q := getQueue(caller)
+	var keys []string
+	var matured []*unbondEntry
+	if q != nil {
+		q.entries.Iterate("", "", func(key string, value any) bool {
+			e := value.(*unbondEntry)
+			if now < e.UnlockAt || len(keys) >= maxWithdrawPerCall {
+				return true
+			}
+			keys = append(keys, key)
+			matured = append(matured, e)
+			return false
+		})
+	}
+	if !hadBalance && len(keys) == 0 {
+		return
+	}
+
+	for i, e := range matured {
+		q.entries.Remove(keys[i])
+		var value int64
+		if e.Owner {
+			value = e.Amount
+		} else if st := getStake(e.Target); st != nil {
+			value = st.Inactive.Withdraw(e.Shares) // value after any slash
+		}
+		if total > math.MaxInt64-value {
+			panic("hireling: withdraw overflow")
+		}
+		total += value
+	}
+	if q != nil && q.entries.Size() == 0 {
+		unbonds.Remove(caller.String())
+	}
+	if hadBalance {
+		balances.Remove(caller.String())
+	}
+	if total == 0 {
+		return
+	}
+
+	chain.Emit("Withdrawn",
+		"who", caller.String(),
+		"amount", strconv.FormatInt(total, 10))
+	b := banker.NewBanker(banker.BankerTypeRealmSend, cur)
+	b.SendCoins(cur.Address(), caller, chain.NewCoins(chain.NewCoin("ugnot", total)))
+}
+
+// sharesCeil returns ceil(amount * totalShares / totalAmount) with a 128-bit
+// intermediate.
+func sharesCeil(amount, totalShares, totalAmount int64) int64 {
+	if amount < 0 || totalShares < 0 || totalAmount <= 0 {
+		panic("hireling: invalid pool arithmetic")
+	}
+	hi, lo := bits.Mul64(uint64(amount), uint64(totalShares))
+	if hi >= uint64(totalAmount) {
+		panic("hireling: pool overflow")
+	}
+	q, r := bits.Div64(hi, lo, uint64(totalAmount))
+	if r != 0 {
+		q++
+	}
+	if q > uint64(math.MaxInt64) {
+		panic("hireling: pool overflow")
+	}
+	return int64(q)
+}
+
+// queuedOwnerUnbond is the sum of the owner entries for agent in its owner's
+// queue.
+func queuedOwnerUnbond(agent address) int64 {
+	p := getProfile(agent)
+	if p == nil {
+		return 0
+	}
+	q := getQueue(p.Owner)
+	if q == nil {
+		return 0
+	}
+	var sum int64
+	q.entries.Iterate("", "", func(key string, value any) bool {
+		if e := value.(*unbondEntry); e.Owner && e.Target == agent {
+			sum += e.Amount
+		}
+		return false
+	})
+	return sum
+}
+
+// slashableSelfStake is what an owner slash of agent can reach: the live
+// self-stake plus the owner's queued unbonds for agent.
+//
+// TODO(#12): new seam, needs Ancung's OK.
+func slashableSelfStake(agent address) int64 {
+	p := getProfile(agent)
+	if p == nil {
+		return 0
+	}
+	return p.SelfStake + queuedOwnerUnbond(agent)
+}
+
+// slashSelfStake removes up to amount from the agent's self-stake, then from
+// the owner's queued unbonds for the agent (oldest first), and returns what it
+// removed. The caller routes the amount (Treasury, claimant, jurors). It does
+// not change the profile status.
+//
+// TODO(#12): new seam, needs Ancung's OK.
+func slashSelfStake(agent address, amount int64) (removed int64) {
+	if amount < 0 {
+		panic("hireling: negative slash")
+	}
+	p := getProfile(agent)
+	if p == nil || amount == 0 {
+		return 0
+	}
+	removed = amount
+	if removed > p.SelfStake {
+		removed = p.SelfStake
+	}
+	p.SelfStake -= removed
+	if removed == amount {
+		return removed
+	}
+
+	q := getQueue(p.Owner)
+	if q == nil {
+		return removed
+	}
+	var keys []string
+	q.entries.Iterate("", "", func(key string, value any) bool {
+		if e := value.(*unbondEntry); e.Owner && e.Target == agent {
+			keys = append(keys, key)
+		}
+		return false
+	})
+	for _, key := range keys {
+		e := q.entries.Get(key).(*unbondEntry)
+		take := amount - removed
+		if take > e.Amount {
+			take = e.Amount
+		}
+		e.Amount -= take
+		removed += take
+		if e.Amount == 0 {
+			q.entries.Remove(key)
+		}
+		if removed == amount {
+			break
+		}
+	}
+	if q.entries.Size() == 0 {
+		unbonds.Remove(p.Owner.String())
+	}
+	return removed
 }

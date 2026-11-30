@@ -61,13 +61,14 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 
 Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
 
-`p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). In `r/hireling/v0` the registry (`registry.gno`), `Vouch` and `Activate` (`stake.gno`), the Trust API, `ProfileJSON` and `TreasuryBalance` (`trust.gno`) are implemented. `job.gno`, `dispute.gno`, `render.gno`, `RequestUnbond`, `Withdraw`, `OpenJobIDs` and `JobJSON` are still stubs (bodies panic with `hireling: not implemented`), and so is `r/tavernboard/v0`. `Activate` moves at most `maxActivatePerCall` (50) vouches per call; call it again for the rest.
+`p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). In `r/hireling/v0` the registry (`registry.gno`), `Vouch`, `Activate`, `RequestUnbond` and `Withdraw` (`stake.gno`; the last two ship in `v1`, #19 U13), the Trust API, `ProfileJSON` and `TreasuryBalance` (`trust.gno`) are implemented. `job.gno`, `dispute.gno`, `render.gno`, `OpenJobIDs` and `JobJSON` are still stubs (bodies panic with `hireling: not implemented`), and so is `r/tavernboard/v0`. `Activate` moves at most `maxActivatePerCall` (50) vouches per call; call it again for the rest. `Withdraw` pays at most `maxWithdrawPerCall` (50) matured queue entries plus the whole credited balance in one send; one address holds at most `maxQueuePerUser` (100) open unbond entries. Unbond entries live in `unbonds` (per address), never in `Stake.pending`, so `Activate` cannot move them. A voucher entry holds Inactive-pool shares (every voucher slash cuts it); an owner self-stake entry holds plain ugnot and is cut only by `slashSelfStake`.
 
 ## Seams
 
 Private functions that job and dispute code call (#19 U9). None is crossing: the caller has already authenticated.
 
 - `stake.gno` (Wikan): `addVoucherReward(agent, amount)` adds the voucher share to the Active pool, and sends it to the Treasury when the pool has no shares. `slashVouchers(agent) (removed int64)` cuts both pools (warm-up vouches and queued unbonds included) by `VoucherSlashBps` and returns the total; it does not touch the Treasury, so the caller must pass `removed` to `addTreasury`. `creditBalance(who, amount)` adds to the pull ledger that `Withdraw` (v1) pays. `addTreasury(amount)` is the only way the Treasury grows, and nothing reduces it.
+- `stake.gno`, new seams awaiting Ancung's OK (`TODO(#12)`): `slashSelfStake(agent, amount) (removed int64)` takes up to `amount` from the agent's `SelfStake` first and then from the owner's queued unbonds for that agent, and returns what it removed (the caller routes it; it does not change the profile status); `slashableSelfStake(agent) int64` is `SelfStake` plus those queued unbonds.
 - `seam_stubs.gno` (stubs until Ancung's files land): `isFrozen(agent) bool` (moves to `dispute.gno`) and `activeJobValue(agent) int64` (moves to `job.gno`). Delete each stub when the real function arrives.
 
 ## Realm tests
