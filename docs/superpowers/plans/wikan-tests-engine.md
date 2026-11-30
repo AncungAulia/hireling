@@ -196,6 +196,7 @@ Filetests target **`v1`** (#26, interface in #27): `v0` is a deploy rehearsal wi
 | (h) | A filetest that calls a realm must start with `// PKGPATH: gno.land/r/test/<name>`, declare `package <name>` (same `<name>`), and define `func main(cur realm)`. Without the header gno aborts with "crossing function declared in non-realm package"; a different package name aborts with "package name main does not match path element" | #32 |
 | (i) | Calls into the realm pass `cross(cur)` using the **outer** `cur` of `main`. Helpers that call `testing.SetRealm` take `cur` first. A closure given to `revive` captures the outer `cur`; it must not declare its own `cur realm` parameter and cross again, or the caller becomes the filetest package instead of the user | #32 (a trusted post aborted until this was fixed) |
 | (j) | An in-test gas meter exists only as `gno test -print-runtime-metrics` (test-VM gas, not on-chain gas) | #34 `hasstake_test.gno` |
+| (k) | `gno test -run <pattern>` does not select filetests; run the whole package. `banker.GetCoin(addr, denom)` returns an `int64`, not a coin | probe of this helper block on #34 (30 Nov): `register: ok`, PASS |
 
 **Helper block** (copy verbatim into every filetest; filetests cannot share code):
 
@@ -227,7 +228,7 @@ func pay(amt int64) {
 	testing.SetOriginSend(c)
 }
 func days(n int)            { testing.SkipHeights(int64(n * day)) }
-func bal(a address) int64   { return banker.NewReadonlyBanker().GetCoin(a, "ugnot").Amount }
+func bal(a address) int64   { return banker.NewReadonlyBanker().GetCoin(a, "ugnot") }
 func u(name string) address { return testutils.TestAddress(name) }
 
 // mustAbort prints "<label>: ok" when fn aborts with a "hireling: " message.
