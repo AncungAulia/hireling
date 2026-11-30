@@ -20,12 +20,13 @@ const (
 	VouchWarmup     int64 = 3 * 86_400  // 3 days
 	CouncilTimelock int64 = 3 * 86_400  // 3 days
 
-	SlashJobMultiplier int64 = 2     // owner slash = 2 x job price
-	VoucherSlashBps    int64 = 1_000 // 10%
+	SlashJobMultiplier int64 = 2     // job collateral = 2 x job price
+	VoucherSlashBps    int64 = 1_000 // 10% limit of each voucher cut
 	FeeOwnerBps        int64 = 8_000 // 80%
 	FeeVoucherBps      int64 = 1_500 // 15%
 	FeeTreasuryBps     int64 = 500   // 5%
 	StrikeLimit        int   = 3
+	MinVotes           int   = 2 // PRD 9.5: matching votes needed for a verdict
 
 	MaxBrief    int = 2048
 	MaxResult   int = 4096

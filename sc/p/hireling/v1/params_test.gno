@@ -86,11 +86,18 @@ var (
 	_ int64 = FeeVoucherBps
 	_ int64 = FeeTreasuryBps
 	_ int   = StrikeLimit
+	_ int   = MinVotes
 	_ int   = MaxBrief
 	_ int   = MaxResult
 	_ int   = MaxEvidence
 	_ int   = MaxName
 	_ int   = MaxDesc
 )
+
+func TestMinVotes(t *testing.T) {
+	if MinVotes != 2 {
+		t.Fatalf("MinVotes = %d, want 2", MinVotes)
+	}
+}
 
 func TestConstantTypes(t *testing.T) {}

@@ -1,7 +1,5 @@
 package hireling
 
-import "math"
-
 // mulBps returns floor(x * bps / 10000) for x >= 0 without overflowing int64
 // (NFR-04): x = q*10000 + r, so x*bps/10000 = q*bps + r*bps/10000.
 func mulBps(x, bps int64) int64 {
@@ -34,20 +32,4 @@ func DisputeDeposit(price int64) int64 {
 		return MinDisputeDeposit
 	}
 	return d
-}
-
-// OwnerSlash is min(SlashJobMultiplier * price, selfStake). Negative input
-// panics.
-func OwnerSlash(price, selfStake int64) int64 {
-	if price < 0 || selfStake < 0 {
-		panic("hireling: negative input")
-	}
-	if price > math.MaxInt64/SlashJobMultiplier {
-		return selfStake
-	}
-	s := SlashJobMultiplier * price
-	if s > selfStake {
-		return selfStake
-	}
-	return s
 }

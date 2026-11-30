@@ -73,29 +73,3 @@ func TestDisputeDeposit(t *testing.T) {
 		}
 	}
 }
-
-func TestOwnerSlash(t *testing.T) {
-	cases := []struct{ price, stake, want int64 }{
-		{50 * gnot, 100 * gnot, 100 * gnot},
-		{10 * gnot, 100 * gnot, 20 * gnot},
-		{60 * gnot, 100 * gnot, 100 * gnot},
-		{5 * gnot, 3 * gnot, 3 * gnot},
-		{5 * gnot, 0, 0},
-	}
-	for _, c := range cases {
-		if got := OwnerSlash(c.price, c.stake); got != c.want {
-			t.Errorf("OwnerSlash(%d, %d) = %d, want %d", c.price, c.stake, got, c.want)
-		}
-	}
-}
-
-func TestOwnerSlashNegativePanics(t *testing.T) {
-	for _, m := range []string{
-		abortMsg(func() { OwnerSlash(-1, gnot) }),
-		abortMsg(func() { OwnerSlash(gnot, -1) }),
-	} {
-		if !strings.HasPrefix(m, "hireling: ") || strings.Contains(m, "not implemented") {
-			t.Errorf("panic = %q", m)
-		}
-	}
-}

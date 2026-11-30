@@ -6,6 +6,14 @@ import (
 	"testing"
 )
 
+// slashBps cuts bps of the pool's amount with the unexported cut, which is what
+// SlashVouchers uses. It stands in for the removed Pool.Slash in these tests.
+func slashBps(p *Pool, bps int64) int64 {
+	removed := mulDiv(p.TotalAmount, bps, 10_000)
+	p.cut(removed)
+	return removed
+}
+
 func wantAbort(t *testing.T, label string, fn func()) {
 	t.Helper()
 	m := abortMsg(fn)
@@ -60,9 +68,9 @@ func TestRoundingNeverCreatesValue(t *testing.T) {
 			held = append(held, p.Deposit(a))
 			check("deposit")
 		}
-		p.Slash(VoucherSlashBps)
+		slashBps(&p, VoucherSlashBps)
 		check("slash")
-		p.Slash(333)
+		slashBps(&p, 333)
 		check("slash 3.33%")
 	}
 }
@@ -71,7 +79,7 @@ func TestSlashTenPercent(t *testing.T) {
 	var p Pool
 	a := p.Deposit(500_000_000)
 	b := p.Deposit(500_000_000)
-	removed := p.Slash(VoucherSlashBps)
+	removed := slashBps(&p, VoucherSlashBps)
 	if removed != 100_000_000 || p.TotalAmount != 900_000_000 {
 		t.Fatalf("removed=%d amount=%d", removed, p.TotalAmount)
 	}
@@ -87,8 +95,8 @@ func TestSlashTwice(t *testing.T) {
 	var p Pool
 	p.Deposit(500_000_000)
 	p.Deposit(500_000_000)
-	r1 := p.Slash(VoucherSlashBps)
-	r2 := p.Slash(VoucherSlashBps)
+	r1 := slashBps(&p, VoucherSlashBps)
+	r2 := slashBps(&p, VoucherSlashBps)
 	if !near(p.TotalAmount, 810_000_000, 1) {
 		t.Fatalf("amount = %d", p.TotalAmount)
 	}
@@ -101,7 +109,7 @@ func TestDepositAfterSlash(t *testing.T) {
 	var p Pool
 	p.Deposit(500_000_000)
 	p.Deposit(500_000_000)
-	p.Slash(VoucherSlashBps)
+	slashBps(&p, VoucherSlashBps)
 	if s := p.Deposit(90_000_000); s != 100_000_000 {
 		t.Fatalf("minted %d, want 100000000", s)
 	}
@@ -264,7 +272,7 @@ func TestPoolInvariantsMixedOps(t *testing.T) {
 				held = append(held[:i], held[i+1:]...)
 			}
 		case op < 7:
-			p.Slash(1 + next(2000))
+			slashBps(&p, 1+next(2000))
 		default:
 			if p.TotalShares > 0 {
 				r := 1 + next(40)
@@ -276,5 +284,178 @@ func TestPoolInvariantsMixedOps(t *testing.T) {
 			}
 		}
 		check(step)
+	}
+}
+
+// Issue #26: a floored reward index lost 0.8% / 33% / 100% of 100 rewards of
+// 15,000 ugnot. With the carried remainder nothing is dropped: it is carried
+// and paid out by later rewards.
+func TestRewardRemainderNoLoss(t *testing.T) {
+	cases := []struct {
+		name     string
+		amount   int64
+		wantPaid int64 // exact paid to the single holder after 100 rewards
+	}{
+		{"310 GNOT", 310 * gnot, 1_499_780}, // 220 ugnot still carried
+		{"10000 GNOT", 10_000 * gnot, 1_500_000},
+		{"20000 GNOT", 20_000 * gnot, 1_500_000},
+	}
+	const rewards, each = 100, int64(15_000)
+	total := int64(rewards) * each
+	for _, c := range cases {
+		var p Pool
+		s := p.Deposit(c.amount)
+		debt := p.RewardDebt(s)
+		for k := 0; k < rewards; k++ {
+			p.AddReward(each)
+		}
+		// Exact identity: nothing is dropped, only carried.
+		if p.AccRewardPerShare*p.TotalShares+p.RewardRemainder != total*rewardPrecision {
+			t.Fatalf("%s: acc=%d rem=%d", c.name, p.AccRewardPerShare, p.RewardRemainder)
+		}
+		if p.RewardRemainder < 0 || p.RewardRemainder >= p.TotalShares {
+			t.Fatalf("%s: remainder %d out of range", c.name, p.RewardRemainder)
+		}
+		paid := p.PendingReward(s, debt)
+		if paid != c.wantPaid || paid > total {
+			t.Fatalf("%s: paid %d, want %d (added %d)", c.name, paid, c.wantPaid, total)
+		}
+		// What is not paid is the carried remainder plus under 1 ugnot of rounding.
+		if total-paid > p.RewardRemainder/rewardPrecision+1 {
+			t.Fatalf("%s: undistributed %d, remainder %d", c.name, total-paid, p.RewardRemainder)
+		}
+	}
+}
+
+func TestRewardRemainderValues(t *testing.T) {
+	var p Pool
+	p.Deposit(3)
+	p.AddReward(1) // num = 1_000_000 = 333_333*3 + 1
+	if p.AccRewardPerShare != 333_333 || p.RewardRemainder != 1 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	p.AddReward(1) // num = 1_000_001 = 333_333*3 + 2
+	if p.AccRewardPerShare != 666_666 || p.RewardRemainder != 2 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	p.AddReward(1) // num = 1_000_002 = 333_334*3 + 0
+	if p.AccRewardPerShare != 1_000_000 || p.RewardRemainder != 0 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+}
+
+func TestRewardRemainderZeroAmount(t *testing.T) {
+	var p Pool
+	p.Deposit(3)
+	p.AddReward(0)
+	if p.AccRewardPerShare != 0 || p.RewardRemainder != 0 {
+		t.Fatal("zero reward changed state")
+	}
+	p.AddReward(1)
+	p.AddReward(0)
+	if p.AccRewardPerShare*3+p.RewardRemainder != 1_000_000 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+}
+
+func TestRewardRemainderSharesChange(t *testing.T) {
+	var p Pool
+	a := p.Deposit(3)
+	debtA := p.RewardDebt(a)
+	p.AddReward(1) // acc 333_333, rem 1
+	b := p.Deposit(7)
+	debtB := p.RewardDebt(b)
+	p.AddReward(1) // num = 1_000_001 = 100_000*10 + 1
+	if p.AccRewardPerShare != 433_333 || p.RewardRemainder != 1 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	if paid := p.PendingReward(a, debtA) + p.PendingReward(b, debtB); paid > 2 {
+		t.Fatalf("paid %d of 2 added", paid)
+	}
+	// Shares shrink: the carried remainder is spread over the new count.
+	p.Withdraw(b)
+	p.AddReward(2) // num = 2_000_001 = 666_667*3 + 0
+	if p.RewardRemainder != 0 || p.AccRewardPerShare != 433_333+666_667 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	if got := p.PendingReward(a, debtA); got > 4 {
+		t.Fatalf("A paid %d of 4 added", got)
+	}
+}
+
+func TestRewardRemainderPoolEmptiesKeepsDust(t *testing.T) {
+	var p Pool
+	s := p.Deposit(3)
+	p.AddReward(1)
+	p.Withdraw(s)
+	if p.TotalShares != 0 || p.RewardRemainder != 1 {
+		t.Fatalf("pool=%+v", p)
+	}
+	wantAbort(t, "AddReward empty", func() { p.AddReward(1) })
+	if p.RewardRemainder != 1 {
+		t.Fatal("failed AddReward changed the remainder")
+	}
+	n := p.Deposit(5)
+	debt := p.RewardDebt(n)
+	p.AddReward(1)
+	if got := p.PendingReward(n, debt); got > 2 {
+		t.Fatalf("paid %d", got)
+	}
+}
+
+func TestRewardRemainderLargeNoOverflow(t *testing.T) {
+	p := Pool{TotalShares: math.MaxInt64 / 2, TotalAmount: math.MaxInt64 / 2}
+	p.AddReward(math.MaxInt64 / rewardPrecision)
+	if p.RewardRemainder < 0 || p.RewardRemainder >= p.TotalShares {
+		t.Fatalf("rem = %d", p.RewardRemainder)
+	}
+	wantAbort(t, "index overflow", func() {
+		q := Pool{TotalShares: 1, TotalAmount: 1}
+		q.AddReward(math.MaxInt64)
+	})
+}
+
+// Rewards across changing share counts never pay out more than was added.
+func TestRewardRemainderNeverOverpays(t *testing.T) {
+	var p Pool
+	type hold struct{ shares, debt int64 }
+	var held []hold
+	var added, claimed int64
+	seed := uint64(2024)
+	next := func(n uint64) int64 {
+		seed = seed*6364136223846793005 + 1442695040888963407
+		return int64((seed >> 33) % n)
+	}
+	for step := 0; step < 1500; step++ {
+		switch op := next(6); {
+		case op < 2:
+			s := p.Deposit(1 + next(300))
+			held = append(held, hold{s, p.RewardDebt(s)})
+		case op < 3:
+			if len(held) > 0 {
+				i := int(next(uint64(len(held))))
+				claimed += p.PendingReward(held[i].shares, held[i].debt)
+				p.Withdraw(held[i].shares)
+				held = append(held[:i], held[i+1:]...)
+			}
+		default:
+			if p.TotalShares > 0 {
+				r := 1 + next(50)
+				p.AddReward(r)
+				added += r
+			}
+		}
+		var pend int64
+		for _, x := range held {
+			pend += p.PendingReward(x.shares, x.debt)
+		}
+		if claimed+pend > added {
+			t.Fatalf("step %d: paid %d > added %d", step, claimed+pend, added)
+		}
+		// Right after AddReward the remainder is below TotalShares. A later
+		// Withdraw can leave it above; the next AddReward spreads it anyway.
+		if p.RewardRemainder < 0 {
+			t.Fatalf("step %d: remainder %d", step, p.RewardRemainder)
+		}
 	}
 }

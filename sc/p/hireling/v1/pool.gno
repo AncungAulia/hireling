@@ -50,6 +50,10 @@ type Pool struct {
 	TotalShares       int64
 	TotalAmount       int64
 	AccRewardPerShare int64
+	// RewardRemainder is the reward division remainder carried into the next
+	// AddReward, in units of 1e-6 ugnot. It is below TotalShares right after
+	// AddReward; a later Withdraw can leave it above, which is harmless.
+	RewardRemainder int64
 }
 
 // Deposit adds amount and returns the minted shares. The first share is 1:1.
@@ -94,19 +98,25 @@ func (p *Pool) ValueOf(shares int64) int64 {
 	return mulDiv(shares, p.TotalAmount, p.TotalShares)
 }
 
-// Slash removes floor(TotalAmount * bps / 10000) from the pool in one
-// operation and returns it. Shares are unchanged.
-func (p *Pool) Slash(bps int64) (removed int64) {
-	if bps < 0 || bps > 10_000 {
-		panic("hireling: invalid bps")
+// cut removes amount from the pool value and leaves shares unchanged. It is
+// used by SlashVouchers; the realm never slashes a pool on its own.
+func (p *Pool) cut(amount int64) {
+	if amount < 0 || amount > p.TotalAmount {
+		panic("hireling: invalid slash amount")
 	}
-	removed = mulDiv(p.TotalAmount, bps, 10_000)
-	p.TotalAmount -= removed
-	return removed
+	p.TotalAmount -= amount
 }
 
 // AddReward distributes amount pro rata to the current shares. It panics when
 // there are no shares; the realm sends that amount to the Treasury instead.
+//
+// The index step is floor((amount*1e6 + RewardRemainder) / TotalShares), and
+// the division remainder is carried in RewardRemainder to the next call, so
+// small rewards into a large pool are not rounded away (issue #26). The
+// remainder is below TotalShares, in units of 1e-6 ugnot, so at most
+// TotalShares/1e6 ugnot is carried at any time. If TotalShares changes, the
+// carried part is spread over the new share count; payouts still never exceed
+// the rewards added. When the pool empties the remainder stays as dust.
 func (p *Pool) AddReward(amount int64) {
 	if amount < 0 {
 		panic("hireling: reward must not be negative")
@@ -114,11 +124,19 @@ func (p *Pool) AddReward(amount int64) {
 	if p.TotalShares == 0 {
 		panic("hireling: no shares to reward")
 	}
-	inc := mulDiv(amount, rewardPrecision, p.TotalShares)
-	if p.AccRewardPerShare > math.MaxInt64-inc {
+	// 128-bit numerator: amount*1e6 + RewardRemainder.
+	hi, lo := bits.Mul64(uint64(amount), uint64(rewardPrecision))
+	lo, carry := bits.Add64(lo, uint64(p.RewardRemainder), 0)
+	hi += carry
+	if hi >= uint64(p.TotalShares) {
 		panic("hireling: reward index overflow")
 	}
-	p.AccRewardPerShare += inc
+	q, r := bits.Div64(hi, lo, uint64(p.TotalShares))
+	if q > uint64(math.MaxInt64) || p.AccRewardPerShare > math.MaxInt64-int64(q) {
+		panic("hireling: reward index overflow")
+	}
+	p.AccRewardPerShare += int64(q)
+	p.RewardRemainder = int64(r)
 }
 
 // RewardDebt returns the reward debt to record for shares at the current
