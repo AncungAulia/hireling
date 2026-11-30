@@ -21,6 +21,27 @@ The design for all of it lives in `design/hireling.pen` (PR #15).
 
 **Spec:** `docs/PRD-Hireling.md` (§5, §5.2 #9 and #21, §6.1, §7, §9.4, §9.7, FR-06, FR-12, FR-13, FR-15, FR-16, NFR-02, NFR-06, OQ-9), `docs/interface.md` (frozen), issue #2 and `engine/CLAUDE.md` (LLM decisions), `design/gnoweb-pages.md`, `design/guild-hall-svg.md`, `sc/CLAUDE.md`, `apps/fe/CLAUDE.md`. Issue: #6.
 
+## Status (30 Nov)
+
+| Task | State | Where |
+|---|---|---|
+| D1 to D3 Brand, foundations, landing, gnoweb look, SVG spec | done, review fixes in | #15, then #18 on top |
+| gnoweb v2 design: cards, buttons, alerts, icons, SVG cards, trust graph v2, new hero | done | #18 |
+| R1 Render: home, agent, voucher, not found | done, 25 tests pass | #17 |
+| R3 Guild Hall trust graph SVG | done | #17 |
+| R4 TxLinks, paid actions included | done | #17 |
+| R0 read contract with Wikan | open: Render reads through `viewSource`; Wikan's registry provides it | #4, #17 |
+| R2 job, dispute, council, treasury pages | waiting for Ancung's week-2 escrow and disputes | |
+| E1 to E3 engine | in progress on `feat/6-engine` (Wikan's #13 core rebased onto `main` after #7) | |
+| W1 to W3 landing in `apps/fe` | waiting: design must be merged first (root rule 5) | |
+| D4, W4, W5 paid-action screens | **dropped**: OQ-9 answered yes in #6, paid actions are TxLinks with `.send`. Rebuilt only if signing from gnoweb with Adena fails (not proven yet) | |
+
+Decisions since revision 2:
+
+- **OQ-9:** answered yes in #6. Vouch and Hire offer amount presets: the minimum, 10 and 50 GNOT, with Hire capped at the capacity left.
+- **JS client:** `@gnolang/gno-js-client` 3.1.0 (#3).
+- **Example names:** the worked example uses Alice, Bob, Carol and Dave.
+
 ## Dependencies and order
 
 | Task | Priority | Blocked by | Target date |
