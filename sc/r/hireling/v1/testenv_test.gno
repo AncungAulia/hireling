@@ -42,6 +42,8 @@ func reset(cur realm) {
 	profiles = avl.Tree{}
 	claims = avl.Tree{}
 	stakeIn = avl.Tree{}
+	vouchedBy = avl.Tree{}
+	unbonds = avl.Tree{}
 	owners = avl.Tree{}
 	stakes = avl.Tree{}
 	balances = avl.Tree{}

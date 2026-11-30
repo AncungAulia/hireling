@@ -2,7 +2,9 @@ package hireling
 
 import (
 	"chain"
+	"chain/banker"
 	"math"
+	"math/bits"
 	"strconv"
 	"time"
 
@@ -40,6 +42,7 @@ type Stake struct {
 	positions avl.Tree // voucher address string -> *Position
 	pending   avl.Tree // zero-padded sequence -> *PendingVouch, oldest first
 	nextSeq   uint64
+	target    address // the agent or member these pools belong to
 }
 
 // getStake returns the pools of target, or nil if nobody ever vouched.
@@ -55,7 +58,7 @@ func ensureStake(target address) *Stake {
 	if st := getStake(target); st != nil {
 		return st
 	}
-	st := &Stake{}
+	st := &Stake{target: target}
 	stakes.Set(target.String(), st)
 	return st
 }
@@ -141,6 +144,7 @@ func Vouch(cur realm, target address) {
 		Since:   time.Now().Unix(),
 	})
 	st.nextSeq++
+	addStakeIn(target, caller, 1) // the warm-up entry
 	chain.Emit("Vouched",
 		"target", target.String(),
 		"voucher", caller.String(),
@@ -179,10 +183,13 @@ func Activate(cur realm, target address) {
 	for i, pv := range matured {
 		st.pending.Remove(keys[i])
 		value := st.Inactive.Withdraw(pv.Shares) // value after any slash
+		if value > 0 {
+			st.addToPosition(pv.Voucher, value) // counts +1 only for a new position
+		}
+		addStakeIn(target, pv.Voucher, -1) // the warm-up entry is gone, even at value 0
 		if value <= 0 {
 			continue
 		}
-		st.addToPosition(pv.Voucher, value)
 		chain.Emit("VouchActivated",
 			"target", target.String(),
 			"voucher", pv.Voucher.String(),
@@ -203,6 +210,7 @@ func (st *Stake) addToPosition(voucher address, value int64) {
 	} else {
 		pos = &Position{Voucher: voucher}
 		st.positions.Set(voucher.String(), pos)
+		st.openPosition(voucher)
 	}
 	pos.Shares += st.Active.Deposit(value)
 	pos.RewardDebt = st.Active.RewardDebt(pos.Shares)
@@ -279,12 +287,417 @@ func addTreasury(amount int64) {
 	treasury += amount
 }
 
-// RequestUnbond and Withdraw ship in v1 (issue #19 U13).
+// Open stake entries per target and voucher, for hasStakeIn (issue #26).
+//
+// The counter holds one unit for every warm-up vouch, one for the position in
+// the Active pool, and one for every unbond entry that is not yet paid. A unit
+// leaves only when its entry is gone, even if its value rounded to 0. Moving a
+// warm-up vouch into a position, or a position into an unbond entry, adds the
+// new unit before the old one leaves in the same call, so the count never
+// drops to 0 in between.
 
-func RequestUnbond(cur realm, target address, amount int64) {
-	panic(notImplemented)
+func stakeInKey(target, voucher address) string {
+	return target.String() + "/" + voucher.String()
 }
 
+// addStakeIn changes the open-entry count of voucher in target by delta and
+// drops the key when it reaches 0.
+func addStakeIn(target, voucher address, delta int64) {
+	key := stakeInKey(target, voucher)
+	var have int64
+	if v := stakeIn.Get(key); v != nil {
+		have = v.(int64)
+	}
+	have += delta
+	if have < 0 {
+		panic("hireling: stake entry count below zero")
+	}
+	if have == 0 {
+		stakeIn.Remove(key)
+		return
+	}
+	stakeIn.Set(key, have)
+}
+
+// hasStakeIn reports whether voucher has any stake in target: in warm-up, in
+// the Active pool or waiting in the unbond queue. It is O(1): OpenDispute uses
+// it to exclude jurors that have a stake in the disputed agent.
+func hasStakeIn(target, voucher address) bool {
+	return stakeIn.Has(stakeInKey(target, voucher))
+}
+
+// voucherIndex lists the targets in which a voucher holds a position, so that
+// Withdraw can harvest rewards without a scan of every position. cursor is the
+// last target harvested; the next call continues after it.
+type voucherIndex struct {
+	targets avl.Tree // target address string -> true
+	cursor  string
+}
+
+// openPosition records a new position of voucher in st: the counter, and the
+// voucher's index.
+func (st *Stake) openPosition(voucher address) {
+	addStakeIn(st.target, voucher, 1)
+	var idx *voucherIndex
+	if v := vouchedBy.Get(voucher.String()); v != nil {
+		idx = v.(*voucherIndex)
+	} else {
+		idx = &voucherIndex{}
+		vouchedBy.Set(voucher.String(), idx)
+	}
+	idx.targets.Set(st.target.String(), true)
+}
+
+// closePosition removes the position of voucher in st (all shares burned).
+func (st *Stake) closePosition(voucher address) {
+	st.positions.Remove(voucher.String())
+	addStakeIn(st.target, voucher, -1)
+	if v := vouchedBy.Get(voucher.String()); v != nil {
+		idx := v.(*voucherIndex)
+		idx.targets.Remove(st.target.String())
+		if idx.targets.Size() == 0 {
+			vouchedBy.Remove(voucher.String())
+		}
+	}
+}
+
+// Unbond queue limits. maxWithdrawPerCall bounds the entries paid and the
+// positions harvested by one Withdraw; maxQueuePerUser bounds the open entries
+// of one address, so the scan for ready entries stays bounded.
+const (
+	maxWithdrawPerCall = 50
+	maxQueuePerUser    = 100
+)
+
+// Unbond is one queued request (PRD 9.2). A voucher entry holds Shares of the
+// target's Inactive pool, so every voucher slash cuts it, and records the
+// Watermark. An owner entry holds Amount ugnot of free self-stake that already
+// left Self.Stake; it is not slashable.
+type Unbond struct {
+	Who, Agent address
+	Shares     int64  // voucher: shares of the Inactive pool, valued at payout
+	Amount     int64  // owner: ugnot
+	Watermark  uint64 // voucher: Profile.AcceptSeq at request time
+	UnlockAt   int64  // Unix seconds
+	Owner      bool   // true for an owner entry
+}
+
+// unbondQueue is the open entries of one address in request order.
+type unbondQueue struct {
+	entries avl.Tree // seqKey -> *Unbond
+	next    uint64
+}
+
+func getQueue(who address) *unbondQueue {
+	v := unbonds.Get(who.String())
+	if v == nil {
+		return nil
+	}
+	return v.(*unbondQueue)
+}
+
+// enqueueUnbond appends e to the queue of e.Who, which must have room.
+func enqueueUnbond(e *Unbond) {
+	q := getQueue(e.Who)
+	if q == nil {
+		q = &unbondQueue{}
+		unbonds.Set(e.Who.String(), q)
+	}
+	q.entries.Set(seqKey(q.next), e)
+	q.next++
+}
+
+func queueFull(who address) bool {
+	q := getQueue(who)
+	return q != nil && q.entries.Size() >= maxQueuePerUser
+}
+
+// oldestOpenSeq returns the sequence number of the oldest accepted job of p
+// that is not closed. OpenJobs keys are seqKey(AcceptSeq), so the first key is
+// the oldest.
+func oldestOpenSeq(p *Profile) (seq uint64, ok bool) {
+	p.OpenJobs.Iterate("", "", func(key string, value any) bool {
+		n, err := strconv.ParseUint(key, 10, 64)
+		if err != nil {
+			panic("hireling: bad open job key")
+		}
+		seq, ok = n, true
+		return true
+	})
+	return seq, ok
+}
+
+// entryReady reports whether e may be paid now (PRD F2, 5.2 #27). A voucher
+// waits for UnbondDelay and for every job accepted before the request; a ban
+// removes the delay, not the watermark. An owner entry waits for the delay
+// only, because its stake was free when it left.
+func entryReady(e *Unbond, now int64) bool {
+	if e.Owner {
+		return phl.CanExit(now, e.UnlockAt, 0, false, 0)
+	}
+	p := getProfile(e.Agent)
+	if p == nil {
+		panic("hireling: unbond entry without profile")
+	}
+	unlockAt := e.UnlockAt
+	if p.Status == StatusBanned {
+		unlockAt = 0
+	}
+	oldest, hasOpen := oldestOpenSeq(p)
+	return phl.CanExit(now, unlockAt, e.Watermark, hasOpen, oldest)
+}
+
+// RequestUnbond queues amount ugnot of the caller's stake in target for
+// withdrawal after UnbondDelay. It aborts while target has any active
+// dispute.
+//
+// A voucher moves value from the Active pool (the score drops at once) into
+// the Inactive pool, where it stays slashable until Withdraw pays it. The
+// entry records the agent's latest accepted-job sequence number, and is paid
+// only after every job up to it has closed. A partial unbond must leave 0 or at
+// least MinVouch of position value.
+//
+// The owner of target (for a member, the member itself) can only take free
+// self-stake: it leaves Self.Stake now and is no longer slashable. If the stake
+// then falls below the required minimum, the profile becomes Inactive.
+func RequestUnbond(cur realm, target address, amount int64) {
+	rejectSend()
+	caller := cur.Previous().Address()
+
+	if amount <= 0 {
+		panic("hireling: unbond amount must be positive")
+	}
+	p := getProfile(target)
+	if p == nil {
+		panic("hireling: unknown profile")
+	}
+	if p.ActiveDisputes > 0 {
+		panic("hireling: stake frozen by dispute")
+	}
+	if queueFull(caller) {
+		panic("hireling: unbond queue full")
+	}
+	unlockAt := time.Now().Unix() + phl.UnbondDelay
+
+	if caller == p.Owner {
+		requestOwnerUnbond(p, amount, unlockAt)
+	} else {
+		requestVoucherUnbond(caller, p, amount, unlockAt)
+	}
+	chain.Emit("UnbondRequested",
+		"target", target.String(),
+		"who", caller.String(),
+		"amount", strconv.FormatInt(amount, 10),
+		"unlockAt", strconv.FormatInt(unlockAt, 10))
+}
+
+func requestVoucherUnbond(voucher address, p *Profile, amount, unlockAt int64) {
+	st := getStake(p.Addr)
+	if st == nil {
+		panic("hireling: no position to unbond")
+	}
+	v := st.positions.Get(voucher.String())
+	if v == nil {
+		panic("hireling: no position to unbond")
+	}
+	pos := v.(*Position)
+	value := st.Active.ValueOf(pos.Shares)
+	if amount > value {
+		panic("hireling: unbond exceeds position")
+	}
+
+	// Shares to burn: the whole position for a full exit, else rounded up so
+	// the pool never loses value to rounding.
+	burn := pos.Shares
+	if amount < value {
+		burn = sharesCeil(amount, st.Active.TotalShares, st.Active.TotalAmount)
+		if burn > pos.Shares {
+			burn = pos.Shares
+		}
+	}
+	// The rule is measured on a copy, before anything changes: what the
+	// position is worth once the shares are burned.
+	after := st.Active
+	after.Withdraw(burn)
+	if left := after.ValueOf(pos.Shares - burn); left != 0 && left < phl.MinVouch {
+		panic("hireling: unbond would leave less than the minimum vouch")
+	}
+
+	// Checks done. Credit what the position has earned first, because the share
+	// count is about to change.
+	if reward := st.Active.PendingReward(pos.Shares, pos.RewardDebt); reward > 0 {
+		creditBalance(voucher, reward)
+	}
+	moved := st.Active.Withdraw(burn)
+	pos.Shares -= burn
+	shares := st.Inactive.Deposit(moved)
+	enqueueUnbond(&Unbond{
+		Who:       voucher,
+		Agent:     p.Addr,
+		Shares:    shares,
+		Watermark: p.AcceptSeq,
+		UnlockAt:  unlockAt,
+	})
+	addStakeIn(p.Addr, voucher, 1) // the unbond entry, before the position may leave
+	if pos.Shares == 0 {
+		st.closePosition(voucher)
+	} else {
+		pos.RewardDebt = st.Active.RewardDebt(pos.Shares)
+	}
+}
+
+func requestOwnerUnbond(p *Profile, amount, unlockAt int64) {
+	p.Self.TakeFree(amount) // panics if amount > Free(), before any change
+	refreshStatus(p)
+	// The entry does not count for hasStakeIn: the owner is never a voucher of
+	// its own profile and is excluded as a juror anyway.
+	enqueueUnbond(&Unbond{Who: p.Owner, Agent: p.Addr, Amount: amount, UnlockAt: unlockAt, Owner: true})
+}
+
+// Withdraw pays the caller, in one send: the claimable balance (juror pay,
+// refunds), the rewards earned by its positions, and every unbond entry that
+// is ready (PRD F2). Entries that are not ready stay queued. At most
+// maxWithdrawPerCall entries are paid and maxWithdrawPerCall positions are
+// harvested per call; call again for the rest. With nothing to pay it returns
+// without changing state. All state is updated before the send.
 func Withdraw(cur realm) {
-	panic(notImplemented)
+	rejectSend()
+	caller := cur.Previous().Address()
+	now := time.Now().Unix()
+
+	// Collect first: a tree must not change while it is iterated. The queue
+	// holds at most maxQueuePerUser entries, so scanning all of them is bounded
+	// even when the first ones are not ready.
+	q := getQueue(caller)
+	var keys []string
+	var ready []*Unbond
+	if q != nil {
+		q.entries.Iterate("", "", func(key string, value any) bool {
+			e := value.(*Unbond)
+			if len(keys) >= maxWithdrawPerCall {
+				return true
+			}
+			if entryReady(e, now) {
+				keys = append(keys, key)
+				ready = append(ready, e)
+			}
+			return false
+		})
+	}
+	harvested := harvestRewards(caller)
+	total := balanceOf(caller)
+	hadBalance := total > 0
+	if total > math.MaxInt64-harvested {
+		panic("hireling: withdraw overflow")
+	}
+	total += harvested
+	if !hadBalance && len(keys) == 0 && harvested == 0 {
+		return
+	}
+
+	for i, e := range ready {
+		q.entries.Remove(keys[i])
+		var value int64
+		if e.Owner {
+			value = e.Amount
+		} else {
+			st := getStake(e.Agent)
+			value = st.Inactive.Withdraw(e.Shares) // value after any slash
+			addStakeIn(e.Agent, caller, -1)
+		}
+		if total > math.MaxInt64-value {
+			panic("hireling: withdraw overflow")
+		}
+		total += value
+	}
+	if q != nil && q.entries.Size() == 0 {
+		unbonds.Remove(caller.String())
+	}
+	if hadBalance {
+		balances.Remove(caller.String())
+	}
+	if total == 0 {
+		return
+	}
+
+	chain.Emit("Withdrawn",
+		"who", caller.String(),
+		"amount", strconv.FormatInt(total, 10))
+	b := banker.NewBanker(banker.BankerTypeRealmSend, cur)
+	b.SendCoins(cur.Address(), caller, chain.NewCoins(chain.NewCoin("ugnot", total)))
+}
+
+// harvestRewards sums and settles the rewards earned by up to
+// maxWithdrawPerCall positions of voucher, continuing after the position the
+// previous call stopped at, and wraps around at the end. It returns the sum;
+// the caller pays it.
+func harvestRewards(voucher address) int64 {
+	v := vouchedBy.Get(voucher.String())
+	if v == nil {
+		return 0
+	}
+	idx := v.(*voucherIndex)
+	var visited []string
+	var total int64
+	visit := func(key string, value any) bool {
+		if len(visited) >= maxWithdrawPerCall {
+			return true
+		}
+		visited = append(visited, key)
+		return false
+	}
+	start := ""
+	if idx.cursor != "" {
+		start = idx.cursor + "\x00" // first key after the cursor
+	}
+	idx.targets.Iterate(start, "", visit)
+	wrapped := len(visited) < maxWithdrawPerCall && start != ""
+	if wrapped {
+		// Continue from the start for the remaining budget, stopping before the
+		// part already visited.
+		idx.targets.Iterate("", start, func(key string, value any) bool {
+			return visit(key, value)
+		})
+	}
+	for _, key := range visited {
+		st := getStake(address(key))
+		pv := st.positions.Get(voucher.String())
+		if pv == nil {
+			continue
+		}
+		pos := pv.(*Position)
+		reward := st.Active.PendingReward(pos.Shares, pos.RewardDebt)
+		if reward <= 0 {
+			continue
+		}
+		if total > math.MaxInt64-reward {
+			panic("hireling: withdraw overflow")
+		}
+		total += reward
+		pos.RewardDebt = st.Active.RewardDebt(pos.Shares)
+	}
+	if len(visited) > 0 {
+		idx.cursor = visited[len(visited)-1]
+	}
+	return total
+}
+
+// sharesCeil returns ceil(amount * totalShares / totalAmount) with a 128-bit
+// intermediate.
+func sharesCeil(amount, totalShares, totalAmount int64) int64 {
+	if amount < 0 || totalShares < 0 || totalAmount <= 0 {
+		panic("hireling: invalid pool arithmetic")
+	}
+	hi, lo := bits.Mul64(uint64(amount), uint64(totalShares))
+	if hi >= uint64(totalAmount) {
+		panic("hireling: pool overflow")
+	}
+	q, r := bits.Div64(hi, lo, uint64(totalAmount))
+	if r != 0 {
+		q++
+	}
+	if q > uint64(math.MaxInt64) {
+		panic("hireling: pool overflow")
+	}
+	return int64(q)
 }
