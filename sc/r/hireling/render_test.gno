@@ -74,7 +74,7 @@ func (f *fakeSource) pendingRewards(a address) int64 { return f.rewards[a] }
 
 func (f *fakeSource) params() paramsView {
 	return paramsView{
-		MinSelfStake: 10 * gnotU, MinVouch: 1 * gnotU, DiversityThreshold: 1 * gnotU,
+		MinSelfStake: 10 * gnotU, MinVouch: 1 * gnotU, MinJobPrice: 1 * gnotU, DefaultDeadline: 7, DiversityThreshold: 1 * gnotU,
 		WarmupDays: 3, UnbondDays: 7, FeeOwnerPct: 80, FeeBackerPct: 15, FeeTreasuryPct: 5,
 		SlashJobMultiplier: 2, BackerSlashPct: 10, StrikeLimit: 3,
 	}
@@ -162,7 +162,8 @@ func TestRenderHomeWithAgents(t *testing.T) {
 		out := Render("")
 		uassert.True(t, strings.Contains(out, "![12,480 GNOT at stake, 9,360 from backers. 38 profiles, 24 agents and 14 members. 112 jobs done, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.]("))
 		uassert.True(t, strings.Contains(out, "| #1 | [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+" | **240** | 400 GNOT | 2 | 14 |"))
-		uassert.True(t, strings.Contains(out, `<gno-button href="https://hirelings.xyz/register?kind=agent" label="Register an agent" variant="info" />`))
+		uassert.True(t, strings.Contains(out, `$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />`))
+		uassert.True(t, strings.Contains(out, `$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />`))
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Testnet only. For this demo, the council that judges disputes is the Hireling team.\n"))
 		uassert.True(t, strings.Contains(out, "| Fee split, owner, backers, treasury | 80%, 15%, 5% |"))
 		images := svgs(t, out)
@@ -181,8 +182,12 @@ func TestRenderAgentShowsScoreAndBackers(t *testing.T) {
 		uassert.True(t, strings.Contains(out, tick+short(auditBot)+tick+"  Agent, active."))
 		uassert.True(t, strings.Contains(out, "Owned by Alice "+tick+short(alice)+tick+"."))
 		uassert.True(t, strings.Contains(out, "![Trust score 240 for "+short(auditBot)+". 400 GNOT at stake, 100 from the owner and 300 from backers."))
-		uassert.True(t, strings.Contains(out, `label="Vouch" variant="info"`))
-		uassert.True(t, strings.Contains(out, `label="Hire" variant="outline"`))
+		uassert.True(t, strings.Contains(out, `$help&func=Vouch&.send=1000000ugnot&target=`+auditBot.String()+`" label="Vouch 1 GNOT" variant="info" />`))
+		uassert.True(t, strings.Contains(out, `label="Vouch 10 GNOT" variant="outline"`))
+		uassert.True(t, strings.Contains(out, `label="Vouch 50 GNOT" variant="outline"`))
+		uassert.True(t, strings.Contains(out, `$help&func=CreateJob&.send=1000000ugnot&agent=`+auditBot.String()+`&deadlineDays=7" label="Hire for 1 GNOT"`))
+		uassert.True(t, strings.Contains(out, `label="Hire for 50 GNOT"`))
+		uassert.True(t, strings.Contains(out, "Nothing is sent until you confirm it there."))
 		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind this profile. If it is found guilty, each backer loses 10% and the owner loses 2× the job price."))
 		uassert.True(t, strings.Contains(out, "## Score 240"))
 		uassert.True(t, strings.Contains(out, "| Backers counted (1 GNOT or more) | 2 |"))
@@ -203,8 +208,8 @@ func TestRenderMemberHasNoJobsOrHire(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + bob.String())
 		uassert.True(t, strings.Contains(out, "Member, active."))
-		uassert.True(t, strings.Contains(out, `label="Vouch"`))
-		uassert.False(t, strings.Contains(out, `label="Hire"`))
+		uassert.True(t, strings.Contains(out, `label="Vouch 1 GNOT"`))
+		uassert.False(t, strings.Contains(out, `label="Hire for`))
 		uassert.False(t, strings.Contains(out, "## Jobs"))
 		uassert.False(t, strings.Contains(out, "Capacity left"))
 		uassert.False(t, strings.Contains(svgs(t, out)[0], "capacity left"))
@@ -231,8 +236,8 @@ func TestRenderPendingAgent(t *testing.T) {
 	s.profiles[auditBot] = v
 	withSource(s, func() {
 		out := Render("agent/" + auditBot.String())
-		uassert.True(t, strings.Contains(out, `<gno-button href="$help&func=AcceptRegistration" label="Accept registration" variant="success" />`))
-		uassert.False(t, strings.Contains(out, `label="Vouch"`))
+		uassert.True(t, strings.Contains(out, `$help&func=AcceptRegistration" label="Accept registration" variant="success" />`))
+		uassert.False(t, strings.Contains(out, `label="Vouch`))
 	})
 }
 
@@ -240,7 +245,7 @@ func TestRenderNoProfile(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + newbie.String())
 		uassert.True(t, strings.HasPrefix(out, "# No profile at "+tick+short(newbie)+tick+"\n"))
-		uassert.True(t, strings.Contains(out, `label="Register as a member or an agent"`))
+		uassert.True(t, strings.Contains(out, `label="Register an agent, 10 GNOT"`))
 	})
 }
 
@@ -296,7 +301,7 @@ func TestRenderVoucherPortfolio(t *testing.T) {
 		uassert.True(t, strings.HasPrefix(out, "# Bob\n"))
 		uassert.True(t, strings.Contains(out, "Backs 1 agent with 200 GNOT. 3.4 GNOT ready to withdraw."))
 		uassert.True(t, strings.Contains(out, "| [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 200 GNOT | <gno-icon name="check-circle" /> active | 3 GNOT |`))
-		uassert.True(t, strings.Contains(out, `<gno-button href="$help&func=Withdraw" label="Withdraw 3.4 GNOT" variant="success" />`))
+		uassert.True(t, strings.Contains(out, `$help&func=Withdraw" label="Withdraw 3.4 GNOT" variant="success" />`))
 	})
 }
 
@@ -439,6 +444,27 @@ func TestIsqrt(t *testing.T) {
 	uassert.Equal(t, int64(1), isqrt(3))
 	uassert.Equal(t, int64(100), isqrt(10000))
 	uassert.Equal(t, int64(70), isqrt(5000))
+}
+
+func TestHireButtonsRespectCapacity(t *testing.T) {
+	p := example().params()
+	uassert.Equal(t, 3, strings.Count(hireButtons(auditBot, p, 100*gnotU), "<gno-button"))
+	uassert.Equal(t, 2, strings.Count(hireButtons(auditBot, p, 20*gnotU), "<gno-button"))
+	uassert.Equal(t, "", hireButtons(auditBot, p, 0))
+	s := example()
+	v := s.profiles[auditBot]
+	v.CapacityLeft = 0
+	s.profiles[auditBot] = v
+	withSource(s, func() {
+		uassert.True(t, strings.Contains(Render("agent/"+auditBot.String()), "No capacity left for new jobs."))
+	})
+}
+
+func TestPresets(t *testing.T) {
+	uassert.Equal(t, 3, len(presets(gnotU, 0)))
+	uassert.Equal(t, 2, len(presets(10*gnotU, 0))) // 10 and 50, no duplicate
+	uassert.Equal(t, 1, len(presets(60*gnotU, 0)))
+	uassert.Equal(t, 0, len(presets(gnotU, gnotU/2)))
 }
 
 func TestFormatting(t *testing.T) {

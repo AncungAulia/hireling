@@ -21,14 +21,16 @@ import (
 	"strings"
 	"time"
 
+	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/markdown/sanitize/v0"
 )
 
 const pageSize = 20
 
-// webApp is where paid actions (register, vouch, hire) go until OQ-9 (#3)
-// says whether a TxLink can attach -send. Free actions are TxLinks.
-const webApp = "https://hirelings.xyz"
+// Actions are TxLinks built with p/moul/txlink/v0. Paid actions carry their
+// amount with SetSend (.send): gnoweb shows it on the transaction page and
+// the user must tick a box before it is added (OQ-9, checked in #6).
+// Amounts are presets, because a link carries exactly one amount.
 
 // Views: plain data the pages need, filled by the source.
 
@@ -111,6 +113,8 @@ type vouchRow struct {
 type paramsView struct {
 	MinSelfStake       int64 // ugnot
 	MinVouch           int64 // ugnot
+	MinJobPrice        int64 // ugnot
+	DefaultDeadline    int   // days
 	DiversityThreshold int64 // ugnot
 	WarmupDays         int
 	UnbondDays         int
@@ -179,8 +183,7 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("# The Guild Hall\n\n")
 	b.WriteString("Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with their own, and any realm checks the score in one line.\n\n")
 	b.WriteString(image(statsAlt(st), statsSVG(st)) + "\n\n")
-	b.WriteString(button(webApp+"/register?kind=agent", "Register an agent", "info") + "  " +
-		button(webApp+"/register?kind=member", "Become a member", "outline") + "\n\n")
+	b.WriteString(registerButtons(s.params()) + "\n\n")
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
 
 	b.WriteString("## Top agents\n\n")
@@ -231,7 +234,7 @@ func renderAgent(s viewSource, raw string, page int) string {
 	if !found {
 		return "# No profile at `" + short(addr) + "`\n\n" +
 			"This address has not registered.\n\n" +
-			button(webApp+"/register", "Register as a member or an agent", "info") + "\n" + footer()
+			registerButtons(s.params()) + "\n" + footer()
 	}
 	var b strings.Builder
 	isAgent := v.Kind == "agent"
@@ -251,13 +254,17 @@ func renderAgent(s viewSource, raw string, page int) string {
 		b.WriteString(alert("WARNING", "Banned after "+plural(v.Strikes, "strike")+". It cannot be vouched for or hired."))
 	case "pending":
 		b.WriteString(alert("WARNING", "Waiting for the agent key to accept the registration."))
-		b.WriteString(button("$help&func=AcceptRegistration", "Accept registration", "success") + "\n\n")
+		b.WriteString(button(txlink.Call("AcceptRegistration"), "Accept registration", "success") + "\n\n")
 	default:
-		actions := button(webApp+"/vouch?agent="+addr.String(), "Vouch", "info")
+		b.WriteString(vouchButtons(addr, p) + "\n\n")
 		if isAgent && v.Status == "active" {
-			actions += "  " + button(webApp+"/hire?agent="+addr.String(), "Hire", "outline")
+			if hire := hireButtons(addr, p, v.CapacityLeft); hire != "" {
+				b.WriteString(hire + "\n\n")
+			} else {
+				b.WriteString("No capacity left for new jobs.\n\n")
+			}
 		}
-		b.WriteString(actions + "\n\n")
+		b.WriteString("Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.\n\n")
 		b.WriteString(alert("TIP", "Vouching puts your GNOT behind this profile. If it is found guilty, each backer loses "+
 			strconv.Itoa(p.BackerSlashPct)+"% and the owner loses "+strconv.Itoa(p.SlashJobMultiplier)+"× the job price."))
 	}
@@ -363,7 +370,7 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	b.WriteString(pagerLinks(":voucher/"+addr.String(), page, total, "agents"))
 	b.WriteString("## Rewards\n\n")
 	if ready > 0 {
-		b.WriteString(button("$help&func=Withdraw", "Withdraw "+gnot(ready), "success") + "\n\n")
+		b.WriteString(button(txlink.Call("Withdraw"), "Withdraw "+gnot(ready), "success") + "\n\n")
 	} else {
 		b.WriteString("Nothing to withdraw yet.\n\n")
 	}
@@ -380,6 +387,60 @@ func notAddress() string {
 func footer() string {
 	return "\n---\n\n[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
+}
+
+// Action buttons.
+
+func ugnot(amount int64) string { return strconv.FormatInt(amount, 10) + "ugnot" }
+
+// presets returns the amounts offered on paid buttons: the minimum, then
+// 10 and 50 GNOT when they are above it, up to limit (0 means no limit).
+func presets(min, limit int64) []int64 {
+	out := []int64{}
+	for _, a := range []int64{min, 10_000_000, 50_000_000} {
+		if a < min || (limit > 0 && a > limit) || (limit == 0 && a < 0) {
+			continue
+		}
+		if len(out) > 0 && a <= out[len(out)-1] {
+			continue
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
+func registerButtons(p paramsView) string {
+	agent := txlink.NewLink("RegisterAgent").SetSend(ugnot(p.MinSelfStake)).URL()
+	member := txlink.NewLink("RegisterMember").SetSend(ugnot(p.MinSelfStake)).URL()
+	return button(agent, "Register an agent, "+gnot(p.MinSelfStake), "info") + "  " +
+		button(member, "Become a member, "+gnot(p.MinSelfStake), "outline")
+}
+
+func vouchButtons(target address, p paramsView) string {
+	var out []string
+	for i, a := range presets(p.MinVouch, 0) {
+		variant := "outline"
+		if i == 0 {
+			variant = "info"
+		}
+		href := txlink.NewLink("Vouch").AddArgs("target", target.String()).SetSend(ugnot(a)).URL()
+		out = append(out, button(href, "Vouch "+gnot(a), variant))
+	}
+	return strings.Join(out, "  ")
+}
+
+// hireButtons offers job prices from the minimum up to the capacity left;
+// the hirer types the brief on the transaction page. No capacity, no buttons.
+func hireButtons(agent address, p paramsView, capacity int64) string {
+	if capacity <= 0 {
+		return ""
+	}
+	var out []string
+	for _, a := range presets(p.MinJobPrice, capacity) {
+		href := txlink.NewLink("CreateJob").AddArgs("agent", agent.String(), "deadlineDays", strconv.Itoa(p.DefaultDeadline)).SetSend(ugnot(a)).URL()
+		out = append(out, button(href, "Hire for "+gnot(a), "outline"))
+	}
+	return strings.Join(out, "  ")
 }
 
 // gnoweb pieces. Labels and hrefs are built by the realm from fixed words,
