@@ -22,7 +22,8 @@ sc/
 
 ## Stack
 
-- Toolchain version: **not pinned yet**. In week 0, read `misc/deployments/onyx.gno.land/UPGRADES.md` in gnolang/gno, build `gno`, `gnokey` and `gnodev` from that tag, and record the tag and commit here.
+- Toolchain pinned: release binaries `v1.8.0-rc.1`, commit `fc79041f4cd1a7b3ed4b316dc5ac14162eb78730` (matches Onyx `misc/deployments/onyx.gno.land/UPGRADES.md`). `GNOROOT` is a shallow clone of that tag (`~/gno`). Install the `*_linux_amd64` binaries, verified against `CHECKSUMS.txt`, into `~/.local/bin` (WSL Ubuntu).
+- `sc/gnowork.toml` is an empty file; without it `gno test` and `gno lint` cannot resolve the local `p/` import from `r/`. Each package has its own `gnomod.toml`.
 - Reference: `/docs/gno-notes.md`. Interface: `/docs/interface.md` (frozen).
 - Only import packages confirmed deployed on Onyx (list in `gno-notes.md`). `p/nt/commondao` and `p/nt/addrset` are not deployed.
 
@@ -38,7 +39,29 @@ sc/
 
 ## Commands
 
-To be filled in week 0, once the toolchain is installed (test, lint, local `gnodev`, deploy to Onyx). Tests must pass locally before every PR that touches `sc/`; paste the output in the PR.
+Run from `sc/` inside WSL, with `export GNOROOT=$HOME/gno PATH=$HOME/.local/bin:$PATH`. Tests must pass locally before every PR that touches `sc/`; paste the output in the PR.
+
+```sh
+gno version          # v1.8.0-rc.1
+gno fmt -diff ./...  # no output when formatted
+gno lint ./...
+gno test ./... -v
+gnodev local -no-watch .   # local chain, gnoweb on http://127.0.0.1:8888 (verified to start and serve r/<ns>/hireling/v0)
+```
+
+Deploy: Ancung only, with the team key.
+
+## Package paths
+
+Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
+
+- `gno.land/p/<ns>/hireling/v0`
+- `gno.land/r/<ns>/hireling/v0`
+- `gno.land/r/<ns>/tavernboard/v0`
+
+Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
+
+The three packages currently compile `docs/interface.md` as stubs (bodies panic with `hireling: not implemented`).
 
 ## Deployed
 
