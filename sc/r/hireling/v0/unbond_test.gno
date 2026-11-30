@@ -89,9 +89,7 @@ func TestUnbondCreditsRewardAndKeepsValueConsistent(cur realm, t *testing.T) {
 	eq(t, "reward credited", reward, balanceOf(bob))
 	eq(t, "no reward left", 0, pendingRewardOf(auditbot, bob))
 	eq(t, "value conserved", totalBefore, st.Active.TotalAmount+st.Inactive.TotalAmount)
-	if st.Inactive.TotalAmount < amount || st.Inactive.TotalAmount > amount+2 {
-		t.Fatalf("queued value %d for request %d", st.Inactive.TotalAmount, amount)
-	}
+	eq(t, "queued value is exactly the request", amount, st.Inactive.TotalAmount)
 	// A second unbond must not pay the same reward again.
 	unbondAs(cur, bob, auditbot, phl.MinVouch)
 	eq(t, "no double credit", reward, balanceOf(bob))
@@ -375,3 +373,8 @@ func TestUnbondFromCodeRealmStillAuthenticatesCaller(cur realm, t *testing.T) {
 	asCode(cur) // a contract has no position
 	mustAbort(t, cur, "code realm", func(cur realm) { RequestUnbond(cur, auditbot, 1) })
 }
+
+// The frozen-target rules (RequestUnbond aborts, Withdraw skips a matured
+// entry whose target isFrozen) cannot be unit-tested here: isFrozen is a stub
+// in seam_stubs.gno that always returns false. Filetest adv_03a covers them
+// once Ancung's dispute.gno replaces the stub.

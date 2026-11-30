@@ -449,9 +449,12 @@ func Withdraw(cur realm) {
 	hadBalance := total > 0
 	now := time.Now().Unix()
 
-	// Entries are in unlock order, so the first one not yet matured (or the
-	// cap) ends the scan. Collect first: the tree must not change while it is
-	// iterated.
+	// Entries are in unlock order, so the first one not yet matured ends the
+	// scan. A matured entry whose target is frozen by a dispute is skipped: it
+	// stays queued, still slashable, and a later Withdraw pays it once the
+	// freeze ends. The scan visits at most maxQueuePerUser entries (the queue
+	// cap) and pays at most maxWithdrawPerCall. Collect first: the tree must
+	// not change while it is iterated.
 	q := getQueue(caller)
 	var keys []string
 	var matured []*unbondEntry
@@ -460,6 +463,9 @@ func Withdraw(cur realm) {
 			e := value.(*unbondEntry)
 			if now < e.UnlockAt || len(keys) >= maxWithdrawPerCall {
 				return true
+			}
+			if isFrozen(e.Target) {
+				return false
 			}
 			keys = append(keys, key)
 			matured = append(matured, e)
