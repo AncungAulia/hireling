@@ -123,17 +123,17 @@ func TestActivateAnyoneCanCall(cur realm, t *testing.T) {
 
 func TestVouchTargetMustBeActive(cur realm, t *testing.T) {
 	reset(cur)
-	// Pending agent.
+	// A claim is not a profile.
 	asUser(cur, alice)
 	pay(phl.MinSelfStake)
 	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
 	asUser(cur, bob)
 	pay(phl.MinVouch)
-	mustAbort(t, cur, "pending", func(cur realm) { Vouch(cur, auditbot) })
+	mustAbort(t, cur, "claim", func(cur realm) { Vouch(cur, auditbot) })
 
 	asUser(cur, auditbot)
 	noPay()
-	AcceptRegistration(cross(cur))
+	AcceptRegistration(cross(cur), alice)
 	asUser(cur, bob)
 	pay(phl.MinVouch)
 	mustPass(t, cur, "active agent", func(cur realm) { Vouch(cur, auditbot) })

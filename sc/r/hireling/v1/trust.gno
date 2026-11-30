@@ -12,7 +12,9 @@ import (
 
 // TrustScore is the PRD 6.1 score of addr, computed from self-stake plus the
 // value of the Active voucher pool, N and strikes. An address with no profile,
-// and a Pending, Inactive or Banned profile, scores 0 (issue #19 U7, U12).
+// and an Inactive or Banned profile, scores 0 (issue #19 U7, U12). A claim is
+// not a profile. Self.Stake counts in full, locked collateral included: it
+// still backs the agent (PRD 6.1 TotalStake = self-stake + vouches).
 func TrustScore(addr address) int64 {
 	p := getProfile(addr)
 	if p == nil || p.Status != StatusActive {
@@ -69,6 +71,7 @@ func ProfileJSON(addr address) string {
 	b.WriteString(`,"status":`)
 	b.WriteString(jsonString(p.Status.String()))
 	writeNum(&b, "selfStake", p.Self.Stake)
+	writeNum(&b, "lockedStake", p.Self.Locked)
 	writeNum(&b, "activeVouched", activeVouchedOf(addr))
 	// diverseVouchers is capped at DiversityCap, the most the score uses.
 	writeNum(&b, "diverseVouchers", int64(diverseVouchersOf(addr)))
@@ -84,23 +87,14 @@ func TreasuryBalance() int64 {
 	return treasury
 }
 
-// capacityLeft is the unfrozen self-stake minus the value of the active jobs,
-// never below zero.
-//
-// TODO(#12): "selfStake (unfrozen)" is undecided. The plan's reading is
-// implemented: while a dispute freezes the agent (isFrozen), none of its
-// self-stake counts, otherwise all of it does. With no jobs and no dispute the
-// result equals SelfStake.
+// capacityLeft is the highest job price an agent can accept now:
+// (Stake - Locked) / 2, because AcceptJob locks twice the price. It is 0 for
+// members and for profiles that are not Active. A dispute does not change it.
 func capacityLeft(p *Profile) int64 {
-	unfrozen := p.Self.Stake
-	if isFrozen(p.Addr) {
-		unfrozen = 0
-	}
-	left := unfrozen - activeJobValue(p.Addr)
-	if left < 0 {
+	if p.Kind != KindAgent || p.Status != StatusActive {
 		return 0
 	}
-	return left
+	return p.Self.Free() / phl.SlashJobMultiplier
 }
 
 func writeNum(b *strings.Builder, key string, v int64) {

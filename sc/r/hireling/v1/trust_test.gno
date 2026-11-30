@@ -82,15 +82,15 @@ func TestInactiveAndBannedScoreZero(cur realm, t *testing.T) {
 	contains(t, ProfileJSON(auditbot), num("score", 0))
 }
 
-func TestPendingAndUnknownScoreZero(cur realm, t *testing.T) {
+func TestClaimAndUnknownScoreZero(cur realm, t *testing.T) {
 	reset(cur)
 	asUser(cur, alice)
 	pay(phl.MinSelfStake)
 	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
-	eq(t, "pending", 0, TrustScore(auditbot))
+	eq(t, "claim", 0, TrustScore(auditbot))
 	asUser(cur, auditbot)
 	noPay()
-	AcceptRegistration(cross(cur))
+	AcceptRegistration(cross(cur), alice)
 	if TrustScore(auditbot) <= 0 {
 		t.Fatal("score must be non-zero after AcceptRegistration")
 	}
@@ -134,7 +134,7 @@ func TestProfileJSONCapacityLeft(cur realm, t *testing.T) {
 	reset(cur)
 	registerActiveAgent(cur, phl.MinSelfStake)
 	js := ProfileJSON(auditbot)
-	contains(t, js, num("capacityLeft", phl.MinSelfStake))
+	contains(t, js, num("capacityLeft", phl.MinSelfStake/2))
 	contains(t, js, num("selfStake", phl.MinSelfStake))
 	contains(t, js, `"kind":"agent"`)
 	contains(t, js, `"owner":"`+alice.String()+`"`)
@@ -147,8 +147,8 @@ func TestProfileJSONMemberAndUnknown(cur realm, t *testing.T) {
 	pay(phl.MinSelfStake)
 	RegisterMember(cross(cur), "bob", "a member")
 	want := `{"addr":"` + bob.String() + `","owner":"` + bob.String() + `","kind":"member","name":"bob","desc":"a member","status":"active",` +
-		num("selfStake", phl.MinSelfStake) + `,` + num("activeVouched", 0) + `,` + num("diverseVouchers", 0) + `,` +
-		num("strikes", 0) + `,` + num("score", phl.TrustScore(phl.MinSelfStake, 0, 0)) + `,` + num("capacityLeft", phl.MinSelfStake) + `}`
+		num("selfStake", phl.MinSelfStake) + `,` + num("lockedStake", 0) + `,` + num("activeVouched", 0) + `,` + num("diverseVouchers", 0) + `,` +
+		num("strikes", 0) + `,` + num("score", phl.TrustScore(phl.MinSelfStake, 0, 0)) + `,` + num("capacityLeft", 0) + `}`
 	if got := ProfileJSON(bob); got != want {
 		t.Fatalf("want %s\n got %s", want, got)
 	}
@@ -186,6 +186,7 @@ func TestProfileJSONEscapesText(cur realm, t *testing.T) {
 	asUser(cur, alice)
 	pay(phl.MinSelfStake)
 	RegisterAgent(cross(cur), auditbot, "a\"b\\c\nd", "x\ty\u0001<z>", "code")
+	acceptAs(cur, auditbot, alice)
 	js := ProfileJSON(auditbot)
 	contains(t, js, `"name":"a\"b\\c\nd"`)
 	contains(t, js, `"desc":"x\ty\u0001<z>"`)

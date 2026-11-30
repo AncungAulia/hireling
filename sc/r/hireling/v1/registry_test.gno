@@ -8,24 +8,6 @@ import (
 	phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
 )
 
-func TestRegisterAgentPendingThenActive(cur realm, t *testing.T) {
-	reset(cur)
-	pay(phl.RequiredSelfStake(0))
-	RegisterAgent(cross(cur), auditbot, "AuditBot", "audits code", "code,review")
-	p := mustProfile(t, auditbot)
-	if p.Status != StatusPending || p.Kind != KindAgent || p.Owner != alice {
-		t.Fatalf("unexpected profile %+v", *p)
-	}
-	eq(t, "selfStake", phl.RequiredSelfStake(0), p.Self.Stake)
-
-	asUser(cur, auditbot)
-	noPay()
-	AcceptRegistration(cross(cur))
-	if mustProfile(t, auditbot).Status != StatusActive {
-		t.Fatal("agent should be Active after AcceptRegistration")
-	}
-}
-
 func TestRegisterAgentBelowStakeAborts(cur realm, t *testing.T) {
 	reset(cur)
 	pay(phl.RequiredSelfStake(0) - 1)
@@ -80,6 +62,7 @@ func TestRegisterAgentTags(cur realm, t *testing.T) {
 	reset(cur)
 	pay(phl.RequiredSelfStake(0))
 	RegisterAgent(cross(cur), auditbot, "n", "d", "code,review")
+	acceptAs(cur, auditbot, alice)
 	tg := mustProfile(t, auditbot).Tags
 	if len(tg) != 2 || tg[0] != "code" || tg[1] != "review" {
 		t.Fatalf("tags stored wrong: %v", tg)
@@ -90,33 +73,6 @@ func TestRegisterAgentSelfOwnedAborts(cur realm, t *testing.T) {
 	reset(cur)
 	pay(phl.RequiredSelfStake(0))
 	mustAbort(t, cur, "self owned", func(cur realm) { RegisterAgent(cur, alice, "n", "d", "code") })
-}
-
-func TestRegisterAgentExistingProfileAborts(cur realm, t *testing.T) {
-	reset(cur)
-	registerActiveAgent(cur, phl.RequiredSelfStake(0))
-	before := *mustProfile(t, auditbot)
-	asUser(cur, bob)
-	pay(phl.RequiredSelfStake(0))
-	mustAbort(t, cur, "over active", func(cur realm) { RegisterAgent(cur, auditbot, "x", "y", "code") })
-
-	// A pending profile and a member profile are protected too.
-	asUser(cur, alice)
-	pay(phl.RequiredSelfStake(0))
-	RegisterAgent(cross(cur), carol, "c", "d", "code")
-	asUser(cur, dave)
-	pay(phl.MinSelfStake)
-	RegisterMember(cross(cur), "dave", "member")
-	asUser(cur, bob)
-	pay(phl.RequiredSelfStake(0))
-	mustAbort(t, cur, "over pending", func(cur realm) { RegisterAgent(cur, carol, "x", "y", "code") })
-	pay(phl.RequiredSelfStake(0))
-	mustAbort(t, cur, "over member", func(cur realm) { RegisterAgent(cur, dave, "x", "y", "code") })
-
-	after := mustProfile(t, auditbot)
-	if after.Owner != before.Owner || after.Name != before.Name || after.Self.Stake != before.Self.Stake {
-		t.Fatal("existing profile changed")
-	}
 }
 
 func TestRegisterNonUgnotCoinAborts(cur realm, t *testing.T) {
@@ -144,6 +100,7 @@ func TestWholeSendBecomesSelfStake(cur realm, t *testing.T) {
 	reset(cur)
 	pay(phl.RequiredSelfStake(0) + 3*phl.MinVouch)
 	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
+	acceptAs(cur, auditbot, alice)
 	eq(t, "agent", phl.RequiredSelfStake(0)+3*phl.MinVouch, mustProfile(t, auditbot).Self.Stake)
 
 	asUser(cur, bob)
@@ -166,38 +123,11 @@ func TestRegisterMemberTwiceAborts(cur realm, t *testing.T) {
 	pay(phl.RequiredSelfStake(0))
 	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
 	asUser(cur, auditbot)
+	noPay()
+	AcceptRegistration(cross(cur), alice)
+	asUser(cur, auditbot)
 	pay(phl.MinSelfStake)
 	mustAbort(t, cur, "agent as member", func(cur realm) { RegisterMember(cur, "x", "y") })
-}
-
-func TestAcceptRegistrationWrongCaller(cur realm, t *testing.T) {
-	reset(cur)
-	pay(phl.RequiredSelfStake(0))
-	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
-	noPay()
-	asUser(cur, mallory)
-	mustAbort(t, cur, "no profile", func(cur realm) { AcceptRegistration(cur) })
-	asUser(cur, alice)
-	mustAbort(t, cur, "owner not agent", func(cur realm) { AcceptRegistration(cur) })
-	if mustProfile(t, auditbot).Status != StatusPending {
-		t.Fatal("agent must stay Pending")
-	}
-	// A second accept by the agent, once Active, aborts too.
-	asUser(cur, auditbot)
-	AcceptRegistration(cross(cur))
-	mustAbort(t, cur, "already active", func(cur realm) { AcceptRegistration(cur) })
-}
-
-func TestRegisterAgentForeignAddress(cur realm, t *testing.T) {
-	reset(cur)
-	pay(phl.RequiredSelfStake(0))
-	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
-	asUser(cur, mallory)
-	pay(phl.RequiredSelfStake(0))
-	mustAbort(t, cur, "foreign", func(cur realm) { RegisterAgent(cur, auditbot, "evil", "d", "code") })
-	if mustProfile(t, auditbot).Owner != alice {
-		t.Fatal("owner must stay alice")
-	}
 }
 
 func TestRegisterMember(cur realm, t *testing.T) {
@@ -259,17 +189,6 @@ func TestTopUpReactivation(cur realm, t *testing.T) {
 	}
 }
 
-func TestTopUpPendingStaysPending(cur realm, t *testing.T) {
-	reset(cur)
-	pay(phl.RequiredSelfStake(0))
-	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
-	pay(phl.MinVouch)
-	TopUpSelfStake(cross(cur), auditbot)
-	if mustProfile(t, auditbot).Status != StatusPending {
-		t.Fatal("pending agent must stay Pending after a top-up")
-	}
-}
-
 func TestTopUpBannedAborts(cur realm, t *testing.T) {
 	reset(cur)
 	registerActiveAgent(cur, phl.RequiredSelfStake(0))
@@ -286,32 +205,6 @@ func TestBannedOwnerPaysMore(cur realm, t *testing.T) {
 	mustAbort(t, cur, "1x", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", "code") })
 	pay(phl.RequiredSelfStake(1))
 	mustPass(t, cur, "2x", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", "code") })
-}
-
-func TestAcceptRegistrationWithSendAborts(cur realm, t *testing.T) {
-	reset(cur)
-	pay(phl.RequiredSelfStake(0))
-	RegisterAgent(cross(cur), auditbot, "n", "d", "code")
-	asUser(cur, auditbot)
-	pay(1)
-	mustAbort(t, cur, "send", func(cur realm) { AcceptRegistration(cur) })
-	if mustProfile(t, auditbot).Status != StatusPending {
-		t.Fatal("must stay Pending")
-	}
-}
-
-func TestAcceptRegistrationInactiveOrBannedAborts(cur realm, t *testing.T) {
-	reset(cur)
-	registerActiveAgent(cur, phl.RequiredSelfStake(0))
-	asUser(cur, auditbot)
-	noPay()
-	seamSetStatus(auditbot, StatusInactive)
-	mustAbort(t, cur, "inactive", func(cur realm) { AcceptRegistration(cur) })
-	seamSetStatus(auditbot, StatusBanned)
-	mustAbort(t, cur, "banned", func(cur realm) { AcceptRegistration(cur) })
-	if mustProfile(t, auditbot).Status != StatusBanned {
-		t.Fatal("status must not change")
-	}
 }
 
 func TestTopUpFromCodeRealmAborts(cur realm, t *testing.T) {

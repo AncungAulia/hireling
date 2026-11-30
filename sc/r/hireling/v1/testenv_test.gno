@@ -40,6 +40,8 @@ var (
 // reset clears all realm state; call it first in every test.
 func reset(cur realm) {
 	profiles = avl.Tree{}
+	claims = avl.Tree{}
+	stakeIn = avl.Tree{}
 	owners = avl.Tree{}
 	stakes = avl.Tree{}
 	balances = avl.Tree{}
@@ -130,9 +132,33 @@ func registerActiveAgent(cur realm, stake int64) {
 	RegisterAgent(cross(cur), auditbot, "AuditBot", "audits code", "code,review")
 	asUser(cur, auditbot)
 	noPay()
-	AcceptRegistration(cross(cur))
+	AcceptRegistration(cross(cur), alice)
 	asUser(cur, alice)
 	noPay()
 }
 
 func testAddr(name string) address { return testutils.TestAddress(name) }
+
+// acceptAs lets agent accept the claim of owner; the caller is agent afterwards.
+func acceptAs(cur realm, agent, owner address) {
+	asUser(cur, agent)
+	noPay()
+	AcceptRegistration(cross(cur), owner)
+}
+
+// seamAcceptJob simulates job.gno accepting a job of the given price: it locks
+// the collateral, takes the next sequence number and opens the job.
+func seamAcceptJob(agent address, price int64) uint64 {
+	p := getProfile(agent)
+	p.Self.Lock(price)
+	p.AcceptSeq++
+	p.OpenJobs.Set(seqKey(p.AcceptSeq), price)
+	return p.AcceptSeq
+}
+
+// seamCloseJob simulates a close without a guilty verdict.
+func seamCloseJob(agent address, seq uint64, price int64) {
+	p := getProfile(agent)
+	p.OpenJobs.Remove(seqKey(seq))
+	p.Self.Unlock(price)
+}

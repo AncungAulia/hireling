@@ -6,9 +6,11 @@ import "gno.land/p/nt/avl/v0"
 // here is exported, and no public function returns a pointer into it.
 var (
 	profiles avl.Tree // address string -> *Profile
+	claims   avl.Tree // agent + "/" + owner -> *Claim (registry.gno)
 	owners   avl.Tree // address string -> *OwnerRecord
 	stakes   avl.Tree // agent address string -> *Stake (voucher pools, stake.gno)
 	balances avl.Tree // address string -> int64 claimable ugnot (pull ledger)
+	stakeIn  avl.Tree // target + "/" + voucher -> int64 open entries (stake.gno, hasStakeIn)
 	treasury int64    // Guild Treasury in ugnot; no function reduces it
 )
 
