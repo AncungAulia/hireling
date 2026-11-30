@@ -124,6 +124,49 @@ describe("Runner", () => {
     expect(reviewer.briefs).toHaveLength(1);
   });
 
+  test("does not deliver when the deadline passed while the LLM ran", async () => {
+    const { chain } = setup();
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + 100 });
+    const slow: Reviewer = {
+      async review(b) {
+        chain.nowS += 120;
+        return `review of ${b}`;
+      },
+    };
+    const runner = new Runner({ chain, reviewer: slow, log: { info() {}, warn() {} } });
+    const report = await runner.tick();
+    expect(chain.calls.deliver).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+  });
+
+  test("drops cached results for jobs no longer listed", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.failNext("deliver");
+    const runner = mk();
+    await runner.tick(); // review cached, deliver failed
+    const real = chain.openJobIds.bind(chain);
+    chain.openJobIds = async () => [];
+    await runner.tick(); // job vanished from the listing
+    chain.openJobIds = real;
+    await runner.tick(); // listed again: must review again, cache was dropped
+    expect(reviewer.briefs).toHaveLength(2);
+  });
+
+  test("accept window can be overridden", async () => {
+    const { chain } = setup();
+    chain.addJob({ id: 1n, createdAt: NOW - 100 });
+    const runner = new Runner({
+      chain,
+      reviewer: new StubReviewer(),
+      log: { info() {}, warn() {} },
+      acceptWindowS: 50,
+    });
+    const report = await runner.tick();
+    expect(report.skipped).toEqual([1n]);
+    expect(chain.calls.acceptJob).toEqual([]);
+  });
+
   test("one failing job does not block another", async () => {
     const { chain, reviewer, mk } = setup();
     chain.addJob({ id: 1n, brief: "b1" });

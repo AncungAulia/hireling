@@ -23,9 +23,11 @@ export class Runner {
   private readonly reviewer: Reviewer;
   private readonly log: Logger;
   private agent: string | undefined;
+  private readonly acceptWindowS: number;
   private readonly results = new Map<bigint, string>();
 
-  constructor(deps: { chain: HirelingChain; reviewer: Reviewer; log: Logger }) {
+  constructor(deps: { chain: HirelingChain; reviewer: Reviewer; log: Logger; acceptWindowS?: number }) {
+    this.acceptWindowS = deps.acceptWindowS ?? ACCEPT_WINDOW_S;
     this.chain = deps.chain;
     this.reviewer = deps.reviewer;
     this.log = deps.log;
@@ -43,6 +45,8 @@ export class Runner {
       this.log.warn("poll failed", { error: errMessage(err) });
       return report;
     }
+    const listed = new Set(ids);
+    for (const key of this.results.keys()) if (!listed.has(key)) this.results.delete(key);
     for (const id of ids) {
       try {
         await this.handle(id, this.agent, report);
@@ -61,7 +65,7 @@ export class Runner {
       return;
     }
     if (job.status === "open") {
-      if (this.chain.now() >= job.createdAt + ACCEPT_WINDOW_S) {
+      if (this.chain.now() >= job.createdAt + this.acceptWindowS) {
         report.skipped.push(id);
         return;
       }
@@ -82,6 +86,11 @@ export class Runner {
     if (result === undefined) {
       result = await this.reviewer.review(job.brief);
       this.results.set(id, result);
+      // The review can take minutes: re-check the deadline before paying for a Deliver tx.
+      if (this.chain.now() >= job.deadline - DEADLINE_MARGIN_S) {
+        report.skipped.push(id);
+        return;
+      }
     }
     await this.chain.deliver(id, result);
     this.results.delete(id);
