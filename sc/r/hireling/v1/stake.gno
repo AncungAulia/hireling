@@ -464,7 +464,7 @@ func RequestUnbond(cur realm, target address, amount int64) {
 	rejectSend()
 	caller := cur.Previous().Address()
 
-	if amount <= 0 {
+	if amount < 0 {
 		panic("hireling: unbond amount must be positive")
 	}
 	p := getProfile(target)
@@ -473,6 +473,11 @@ func RequestUnbond(cur realm, target address, amount int64) {
 	}
 	if p.ActiveDisputes > 0 {
 		panic("hireling: stake frozen by dispute")
+	}
+	if amount == 0 {
+		// Only a voucher position whose value rounded to 0 may exit this way.
+		exitZeroPosition(caller, p)
+		return
 	}
 	if queueFull(caller) {
 		panic("hireling: unbond queue full")
@@ -489,6 +494,32 @@ func RequestUnbond(cur realm, target address, amount int64) {
 		"who", caller.String(),
 		"amount", strconv.FormatInt(amount, 10),
 		"unlockAt", strconv.FormatInt(unlockAt, 10))
+}
+
+// exitZeroPosition closes a voucher position whose value rounded to 0 while it
+// still holds shares (after slashes), so it cannot stay forever as a
+// hasStakeIn unit. It burns the shares, credits any pending reward first, and
+// queues nothing, because there is nothing to pay. Any other position needs a
+// positive amount.
+func exitZeroPosition(voucher address, p *Profile) {
+	st := getStake(p.Addr)
+	if st == nil {
+		panic("hireling: no position to unbond")
+	}
+	v := st.positions.Get(voucher.String())
+	if v == nil {
+		panic("hireling: no position to unbond")
+	}
+	pos := v.(*Position)
+	if st.Active.ValueOf(pos.Shares) != 0 {
+		panic("hireling: unbond amount must be positive")
+	}
+	if reward := st.Active.PendingReward(pos.Shares, pos.RewardDebt); reward > 0 {
+		creditBalance(voucher, reward)
+	}
+	st.Active.Withdraw(pos.Shares)
+	pos.Shares = 0
+	st.closePosition(voucher)
 }
 
 func requestVoucherUnbond(voucher address, p *Profile, amount, unlockAt int64) {
@@ -558,8 +589,9 @@ func requestOwnerUnbond(p *Profile, amount, unlockAt int64) {
 // refunds), the rewards earned by its positions, and every unbond entry that
 // is ready (PRD F2). Entries that are not ready stay queued. At most
 // maxWithdrawPerCall entries are paid and maxWithdrawPerCall positions are
-// harvested per call; call again for the rest. With nothing to pay it returns
-// without changing state. All state is updated before the send.
+// harvested per call; call again for the rest. With nothing to pay it sends no
+// coins, but it may still advance the reward-harvest cursor. All state is
+// updated before the send.
 func Withdraw(cur realm) {
 	rejectSend()
 	caller := cur.Previous().Address()

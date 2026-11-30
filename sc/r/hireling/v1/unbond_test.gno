@@ -516,3 +516,42 @@ func TestHarvestCursorCoversMoreThanOneCall(cur realm, t *testing.T) {
 	eq(t, "second call settles the rest", 2*reward, second)
 	eq(t, "third call has nothing", 0, withdrawAs(cur, bob))
 }
+
+func TestZeroValuePositionCanExit(cur realm, t *testing.T) {
+	reset(cur)
+	activeAgentWithVouch(cur, 3)
+	addVoucherReward(auditbot, 2_000_000)
+	st := getStake(auditbot)
+	shares := st.Active.TotalShares
+	st.Active.TotalAmount = 0 // slashes have eaten the whole pool value
+	eq(t, "position value", 0, st.Active.ValueOf(shares))
+
+	asUser(cur, bob)
+	mustAbort(t, cur, "negative", func(cur realm) { RequestUnbond(cur, auditbot, -1) })
+	asUser(cur, mallory)
+	mustAbort(t, cur, "no position", func(cur realm) { RequestUnbond(cur, auditbot, 0) })
+	asUser(cur, alice)
+	mustAbort(t, cur, "owner, zero", func(cur realm) { RequestUnbond(cur, auditbot, 0) })
+	eq(t, "still a unit", 1, stakeCount(auditbot, bob))
+
+	unbondAs(cur, bob, auditbot, 0)
+	eq(t, "pool shares burned", 0, st.Active.TotalShares)
+	eq(t, "no position", 0, int64(st.positions.Size()))
+	eq(t, "no queue entry", 0, int64(queueLen(bob)))
+	// floor(3e6 * floor(2e6*1e6/3e6) / 1e6) = 1,999,998; the 2 ugnot stay as dust.
+	eq(t, "pending reward credited", 1_999_998, balanceOf(bob))
+	if hasStakeIn(auditbot, bob) {
+		t.Fatal("hasStakeIn must be false after the exit")
+	}
+	eq(t, "no voucher index", 0, int64(vouchedBy.Size()))
+	asUser(cur, bob)
+	mustAbort(t, cur, "second exit", func(cur realm) { RequestUnbond(cur, auditbot, 0) })
+}
+
+func TestZeroAmountAbortsWhenValueIsPositive(cur realm, t *testing.T) {
+	reset(cur)
+	activeAgentWithVouch(cur, 3)
+	asUser(cur, bob)
+	mustAbort(t, cur, "zero on a live position", func(cur realm) { RequestUnbond(cur, auditbot, 0) })
+	eq(t, "unchanged", 3*phl.MinVouch, activeVouchedOf(auditbot))
+}

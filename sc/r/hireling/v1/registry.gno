@@ -86,7 +86,7 @@ type Claim struct {
 	Name, Desc   string
 	Tags         []string
 	Stake        int64 // ugnot
-	CreatedAt    int64 // Unix seconds
+	CreatedAt    int64 // Unix seconds; for the read API
 }
 
 // OwnerRecord is the history of one owner (PRD 5.2 #6, #22).
