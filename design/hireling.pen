@@ -38489,7 +38489,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -38504,7 +38504,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -38520,7 +38520,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -38671,7 +38671,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-tilt-left.png",
+                        "url": "assets/coin-tilt-left-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -38686,7 +38686,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-hero-tilt-right.png",
+                        "url": "assets/coin-hero-tilt-right-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -38845,7 +38845,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-top-3q.png",
+                        "url": "assets/coin-top-3q-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -39029,7 +39029,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -39072,7 +39072,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -39115,7 +39115,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -39536,7 +39536,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "contain"
               }
             },
@@ -82424,7 +82424,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -82439,7 +82439,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -82455,7 +82455,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -82606,7 +82606,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-tilt-left.png",
+                        "url": "assets/coin-tilt-left-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -82621,7 +82621,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-hero-tilt-right.png",
+                        "url": "assets/coin-hero-tilt-right-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -82780,7 +82780,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-top-3q.png",
+                        "url": "assets/coin-top-3q-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -82964,7 +82964,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -83007,7 +83007,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -83050,7 +83050,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -83471,7 +83471,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "contain"
               }
             },
@@ -123500,7 +123500,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -123543,7 +123543,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -123586,7 +123586,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -123781,7 +123781,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-top-3q.png",
+                        "url": "assets/coin-top-3q-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -123959,7 +123959,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -123974,7 +123974,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -123990,7 +123990,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -124141,7 +124141,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-tilt-left.png",
+                        "url": "assets/coin-tilt-left-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -124156,7 +124156,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-hero-tilt-right.png",
+                        "url": "assets/coin-hero-tilt-right-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -124497,7 +124497,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "contain"
               }
             },
@@ -147117,7 +147117,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -147132,7 +147132,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -147148,7 +147148,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -147299,7 +147299,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-tilt-left.png",
+                        "url": "assets/coin-tilt-left-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -147314,7 +147314,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-hero-tilt-right.png",
+                        "url": "assets/coin-hero-tilt-right-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -147473,7 +147473,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-top-3q.png",
+                        "url": "assets/coin-top-3q-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -147657,7 +147657,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -147700,7 +147700,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -147743,7 +147743,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -148120,7 +148120,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "contain"
               }
             },
@@ -170407,7 +170407,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -170450,7 +170450,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -170493,7 +170493,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -170688,7 +170688,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-top-3q.png",
+                        "url": "assets/coin-top-3q-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -170866,7 +170866,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -170881,7 +170881,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -170897,7 +170897,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -171048,7 +171048,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-tilt-left.png",
+                        "url": "assets/coin-tilt-left-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -171063,7 +171063,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-hero-tilt-right.png",
+                        "url": "assets/coin-hero-tilt-right-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -171404,7 +171404,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "contain"
               }
             },
@@ -195264,7 +195264,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -195279,7 +195279,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -195295,7 +195295,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-front.png",
+                        "url": "assets/coin-front-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -195446,7 +195446,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-tilt-left.png",
+                        "url": "assets/coin-tilt-left-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -195461,7 +195461,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-hero-tilt-right.png",
+                        "url": "assets/coin-hero-tilt-right-clean.png",
                         "mode": "contain"
                       }
                     }
@@ -195620,7 +195620,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "assets/coin-top-3q.png",
+                        "url": "assets/coin-top-3q-clean.png",
                         "mode": "contain"
                       }
                     },
@@ -195804,7 +195804,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -195847,7 +195847,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -195890,7 +195890,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/coin-front.png",
+                            "url": "assets/coin-front-clean.png",
                             "mode": "contain"
                           }
                         },
@@ -196267,7 +196267,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "contain"
               }
             },
@@ -221802,7 +221802,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-hero-tilt-right.png",
+                "url": "assets/coin-hero-tilt-right-clean.png",
                 "mode": "cover"
               },
               "cornerRadius": 24
@@ -221835,7 +221835,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "cover"
               },
               "cornerRadius": 24
@@ -221870,7 +221870,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-hero-tilt-right.png",
+                "url": "assets/coin-hero-tilt-right-clean.png",
                 "mode": "cover"
               },
               "width": 480,
@@ -222000,7 +222000,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-hero-tilt-right.png",
+                "url": "assets/coin-hero-tilt-right-clean.png",
                 "mode": "cover"
               },
               "width": 300,
@@ -222130,7 +222130,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-front.png",
+                "url": "assets/coin-front-clean.png",
                 "mode": "cover"
               },
               "width": 200,
@@ -222258,7 +222258,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-tilt-left.png",
+                "url": "assets/coin-tilt-left-clean.png",
                 "mode": "cover"
               },
               "width": 300,
@@ -222388,7 +222388,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "assets/coin-top-3q.png",
+                "url": "assets/coin-top-3q-clean.png",
                 "mode": "cover"
               },
               "width": 160,
