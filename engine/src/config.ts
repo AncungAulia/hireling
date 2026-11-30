@@ -1,3 +1,5 @@
+export type ReasoningEffort = "low" | "medium" | "high";
+
 export interface Config {
   rpcUrl: string;
   chainId: string;
@@ -6,6 +8,7 @@ export interface Config {
   llmBaseUrl: string;
   llmApiKey: string;
   llmModel: string;
+  llmReasoningEffort: ReasoningEffort;
   pollIntervalMs: number;
 }
 
@@ -20,6 +23,7 @@ const REQUIRED = [
   "LLM_BASE_URL",
   "LLM_API_KEY",
   "LLM_MODEL",
+  "LLM_REASONING_EFFORT",
 ] as const;
 
 // Error messages name variables only, never their values (they may be secrets).
@@ -27,6 +31,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const missing = REQUIRED.filter((k) => !env[k]?.trim());
   if (missing.length > 0) {
     throw new Error(`Missing required env vars: ${missing.join(", ")}`);
+  }
+
+  const effort = env.LLM_REASONING_EFFORT!.trim();
+  if (effort !== "low" && effort !== "medium" && effort !== "high") {
+    throw new Error("LLM_REASONING_EFFORT must be one of: low, medium, high");
   }
 
   const rawInterval = env.POLL_INTERVAL_MS?.trim();
@@ -48,6 +57,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     llmBaseUrl: env.LLM_BASE_URL!.trim(),
     llmApiKey: env.LLM_API_KEY!.trim(),
     llmModel: env.LLM_MODEL!.trim(),
+    llmReasoningEffort: effort,
     pollIntervalMs,
   };
 }

@@ -9,6 +9,7 @@ const fullEnv: Record<string, string | undefined> = {
   LLM_BASE_URL: "https://llm.example/v1",
   LLM_API_KEY: "sk-secret-key-value",
   LLM_MODEL: "some-model",
+  LLM_REASONING_EFFORT: "medium",
 };
 
 describe("loadConfig", () => {
@@ -21,6 +22,7 @@ describe("loadConfig", () => {
     expect(c.llmBaseUrl).toBe("https://llm.example/v1");
     expect(c.llmApiKey).toBe("sk-secret-key-value");
     expect(c.llmModel).toBe("some-model");
+    expect(c.llmReasoningEffort).toBe("medium");
     expect(c.pollIntervalMs).toBe(5000);
   });
 
@@ -53,5 +55,20 @@ describe("loadConfig", () => {
 
   test("rejects interval below 1000", () => {
     expect(() => loadConfig({ ...fullEnv, POLL_INTERVAL_MS: "999" })).toThrow(/POLL_INTERVAL_MS/);
+  });
+
+  test("LLM_REASONING_EFFORT is required and must be low, medium or high", () => {
+    expect(() => loadConfig({ ...fullEnv, LLM_REASONING_EFFORT: undefined })).toThrow("LLM_REASONING_EFFORT");
+    for (const v of ["low", "medium", "high"]) {
+      expect(String(loadConfig({ ...fullEnv, LLM_REASONING_EFFORT: v }).llmReasoningEffort)).toBe(v);
+    }
+    let msg = "";
+    try {
+      loadConfig({ ...fullEnv, LLM_REASONING_EFFORT: "turbo-secret" });
+    } catch (e) {
+      msg = (e as Error).message;
+    }
+    expect(msg).toContain("LLM_REASONING_EFFORT");
+    expect(msg).not.toContain("turbo-secret");
   });
 });
