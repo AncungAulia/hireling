@@ -1,6 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { parseIdList, parseJob, parseQevalString } from "../src/qeval";
+import { parseIdList, parseJob, parseQevalInt, parseQevalString } from "../src/qeval";
+
+describe("parseQevalInt", () => {
+  test("parses typed integer constants", () => {
+    expect(parseQevalInt("(4096 int)")).toBe(4096);
+    expect(parseQevalInt("(172800 int64)\n")).toBe(172800);
+    expect(parseQevalInt("(7 uint64)")).toBe(7);
+  });
+  test("rejects anything else", () => {
+    for (const bad of ["", "(abc int)", '("5" string)', "(1.5 float64)", "(-3 int)", "(99999999999999999999 int)"]) {
+      expect(() => parseQevalInt(bad)).toThrow("qeval:");
+    }
+  });
+});
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");

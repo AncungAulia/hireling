@@ -22,7 +22,7 @@ The interface is `/docs/interface.md`. If a function you need is missing, open a
 ## Stack
 
 - TypeScript, **bun**.
-- Gno client library: `@gnolang/gno-js-client` 3.1.0 with `@gnolang/tm2-js-client` 3.3.0 (checked on Onyx in #3). Use `await GnoJSONRPCProvider.create(url)`; the constructor does not work in v3.
+- Gno client library: `@gnolang/gno-js-client` 3.1.0 with `@gnolang/tm2-js-client` 3.3.0 (checked on Onyx in #3, pinned exactly). Use `await GnoJSONRPCProvider.create(url)`; the constructor does not work in v3.
 - LLM: **OpenRouter** (OpenAI-compatible), model **`z-ai/glm-5.3-flash`**, pinned. Never use `~latest` aliases or `:batch` variants.
 - Request settings: `reasoning: { effort: LLM_REASONING_EFFORT, exclude: true }`, `max_tokens: 6000`. Reasoning text is never stored or delivered; only the final answer.
 
@@ -33,19 +33,30 @@ Run from `engine/`:
 - `bun install`
 - `bun test`
 - `bun run typecheck`
-- `bun run start`: needs `src/main.ts`.
+- `bun run start`: runs `src/main.ts` (needs `engine/.env`).
 
 ## Modules
 
-- `src/config.ts`: env to `Config`.
+- `src/config.ts`: env to `Config`. `LLM_REASONING_EFFORT` is required (low, medium or high); errors name variables, never values.
 - `src/chain.ts`: `HirelingChain` interface and Job types.
-- `src/qeval.ts`: `vm/qeval` output parsing.
-- `src/llm.ts`: OpenAI-compatible `Reviewer`, UTF-8 byte cap 4096, request timeout default 120 s.
-- `src/runner.ts`: poll loop.
+- `src/gnoChain.ts`: `GnoChain`, the real adapter. Reads through `evaluateExpression` (`OpenJobIDs`, `JobJSON`) and `getFileContent` (`vm/qfile`); writes through `callMethod` with the commit endpoint, so `acceptJob` and `deliver` resolve only after commit. `limits()` reads `MaxResult` and `AcceptWindow` from the p package (realm path with `/r/` replaced by `/p/`), expecting `(N int)` style output. Errors are redacted (mnemonic and long encoded blobs removed). A Deliver that panics with `hireling: ...` backs that job off (30 s, doubling, max 10 min). Tests use fake provider and wallet objects.
+- `src/qeval.ts`: `vm/qeval` output parsing (string, id list, job, int).
+- `src/source.ts`: `parseBrief` (exactly one `gno.land/r/...` path, else null) and `fetchSource` (lists files, reads each `.gno` file except tests, 48 KB total budget; files cut are named).
+- `src/findings.ts`: `Finding`, `renderFindings` (plain text, no links or HTML, within the byte cap, ends with "N more findings not shown" on overflow), `truncateUtf8`.
+- `src/llm.ts`: `OpenAICompatReviewer.audit()`. JSON-schema response format, `max_tokens: 6000`, reasoning excluded, security checklist in the system prompt (`SECURITY_CHECKLIST`), one retry on invalid JSON then `llm: invalid findings`, timeout via AbortController (default 120 s). Brief and source are sent as JSON data, never spliced into tags.
+- `src/audit.ts`: `AuditReviewer`, the task: brief, then source, then findings, then result text. A brief without exactly one realm path gets the result "Brief does not name a realm." and no LLM call.
+- `src/runner.ts`: poll loop. Re-checks the deadline after the review, drops cached results for jobs no longer listed, accept window is an option (default 2 days).
+- `src/main.ts`: `buildRunner` wires everything; `main` connects, reads limits (falls back to defaults with a warning), stops on SIGINT or SIGTERM.
 
 ## qeval wire format
 
 `("<Go strconv.Quote-escaped string>" string)`, confirmed on Onyx 2026-11-25 (fixtures in `test/fixtures`). `\x` and octal escapes are raw bytes.
+
+## Client library notes
+
+The library API matched the plan: `GnoJSONRPCProvider.create(url)`, `evaluateExpression`, `callMethod(path, method, args, endpoint, funds?, maxDeposit?, fee?)`. Two details: `vm/qfile` is `provider.getFileContent(path)`, and `callMethod` with `broadcast_tx_commit` already throws when check_tx or deliver_tx fails. The default gas (60000) is too low for a 4 KB result, so the adapter passes its own fee.
+
+Not proven yet: a live run on Onyx. The realm is not deployed, so the adapter is only tested against fake provider and wallet objects, and the gas limit (3,000,000) in `gnoChain.ts` is a guess. Also not proven: that `MaxResult` and `AcceptWindow` evaluate to `(N int)` form, and that the LLM accepts this exact request (no API key was available; all LLM tests use a fake fetch).
 
 ## Idempotency design
 

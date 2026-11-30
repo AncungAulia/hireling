@@ -127,3 +127,12 @@ export function parseJob(json: string): Job {
     disputeId: big(r, "disputeId"),
   };
 }
+
+/** Parses `(4096 int)`, `(172800 int64)` and the other unsigned or signed int forms into a safe integer. */
+export function parseQevalInt(raw: string): number {
+  const m = /^\s*\((\d+) u?int(?:8|16|32|64)?\)\s*$/.exec(raw);
+  if (!m) fail("unexpected integer format", raw);
+  const n = Number(m[1]);
+  if (!Number.isSafeInteger(n)) fail("integer out of range", raw);
+  return n;
+}
