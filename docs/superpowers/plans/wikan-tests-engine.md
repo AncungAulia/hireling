@@ -175,46 +175,111 @@ Ancung wants #3 first because Dilly waits on it. Branch `chore/3-wikan-week0`; P
 
 ---
 
-### Task 2: Test-environment harness spike
+### Task 2: Test-environment harness (facts verified 30 Nov)
+
+Filetests target **`v1`** (#26, interface in #27): `v0` is a deploy rehearsal without jobs, disputes or withdrawals.
 
 **Files:**
-- Create: `sc/r/hireling/filetests/adv_00_harness_filetest.gno` (or `sc/r/hireling/adv_00_harness_filetest.gno`, see Step 2)
+- Create: `sc/r/hireling/v1/filetests/adv_00_harness_filetest.gno`
 
-**Interfaces:**
-- Consumes: the Task 1 stubs of `gno.land/r/<ns>/hireling/v0` and `gno.land/p/<ns>/hireling/v0`. `<ns>` is the deployer address.
-- Produces: the **helper block** that every later filetest copies verbatim (filetests are separate `main` packages and cannot share code; a helper realm would turn calls into code-realm calls and break `IsUserCall`):
+**Verified facts** (toolchain `v1.8.0-rc.1`; evidence in #32 and the realm unit tests of #24 and #34):
+
+| # | Fact | Evidence |
+|---|---|---|
+| (a) | `revive(fn)` returns the panic value of a call that crossed into the realm, as a `string` | tavernboard `z_post_*` filetests; `mustAbort` in `r/hireling` unit tests |
+| (b) | After `testing.SetRealm(testing.NewUserRealm(a))`, the realm sees `cur.Previous().IsUserCall() == true`; `SetOriginCaller` alone does not change it | `TestRegister*FromCodeRealmAborts`, `sc/CLAUDE.md` "Realm tests" |
+| (c) | `testing.NewCodeRealm("gno.land/r/test/attacker")` makes `IsUserCall()` false | same tests |
+| (d) | One height is 5 s, so `day = 17280` heights; `SkipHeights` clears the origin send, so call `pay` again after `days()` | `TestWarmupBoundaryInclusive`, `TestWithdrawBoundaryInclusive` |
+| (e) | Council seeding at `init` (#19 U11): **open** until Ancung's `dispute.gno` lands; record the admin and seeded addresses then | — |
+| (f) | `testing.IssueCoins(realmAddr, c)` + `testing.SetOriginSend(c)` make the realm balance and `OriginSend` agree | `pay()` in every realm test |
+| (g) | `gno test` picks up filetests both in `filetests/` and in the package root (checked with a deliberately failing probe in each) | #32 |
+| (h) | A filetest that calls a realm must start with `// PKGPATH: gno.land/r/test/<name>`, declare `package <name>` (same `<name>`), and define `func main(cur realm)`. Without the header gno aborts with "crossing function declared in non-realm package"; a different package name aborts with "package name main does not match path element" | #32 |
+| (i) | Calls into the realm pass `cross(cur)` using the **outer** `cur` of `main`. Helpers that call `testing.SetRealm` take `cur` first. A closure given to `revive` captures the outer `cur`; it must not declare its own `cur realm` parameter and cross again, or the caller becomes the filetest package instead of the user | #32 (a trusted post aborted until this was fixed) |
+| (j) | An in-test gas meter exists only as `gno test -print-runtime-metrics` (test-VM gas, not on-chain gas) | #34 `hasstake_test.gno` |
+
+**Helper block** (copy verbatim into every filetest; filetests cannot share code):
 
 ```go
-const day = 17280 // blocks per day at 5 s per block (verified in Step 3)
+// PKGPATH: gno.land/r/test/adv_NN_slug
+package adv_NN_slug
 
-var hrl = chain.PackageAddress("gno.land/r/<ns>/hireling/v0")
+import (
+	"chain"
+	"chain/banker"
+	"testing"
 
-func as(a address)          { testing.SetRealm(testing.NewUserRealm(a)) }
-func pay(amt int64)         // SetOriginSend(ugnot amt) + IssueCoins(hrl, ugnot amt)
-func noPay()                // SetOriginSend(empty coins)
+	"gno.land/p/nt/testutils/v0"
+
+	phl "gno.land/p/<ns>/hireling/v1"
+	"gno.land/r/<ns>/hireling/v1"
+)
+
+const day = 17280 // heights per day at 5 s per height (fact d)
+
+var hrl = chain.PackageAddress("gno.land/r/<ns>/hireling/v1")
+
+func as(cur realm, a address) { testing.SetRealm(testing.NewUserRealm(a)) }
+func asCode(cur realm)        { testing.SetRealm(testing.NewCodeRealm("gno.land/r/test/attacker")) }
+func noPay()                  { testing.SetOriginSend(chain.NewCoins()) }
+func pay(amt int64) {
+	c := chain.NewCoins(chain.NewCoin("ugnot", amt))
+	testing.IssueCoins(hrl, c)
+	testing.SetOriginSend(c)
+}
 func days(n int)            { testing.SkipHeights(int64(n * day)) }
-func bal(a address) int64   // banker.NewReadonlyBanker().GetCoin(a, "ugnot").Amount
-func mustAbort(label string, fn func()) // r := revive(fn); prints "<label>: ok" if r is a string starting "hireling: ", else "<label>: FAIL <r>"
-func mustPass(label string, fn func())  // prints "<label>: ok" if fn returns, else the abort
-func noPayout(label string, who address, fn func()) // runs fn under revive (abort or not is ignored), prints "<label>: ok" if bal(who) did not change, else "<label>: FAIL"
+func bal(a address) int64   { return banker.NewReadonlyBanker().GetCoin(a, "ugnot").Amount }
+func u(name string) address { return testutils.TestAddress(name) }
+
+// mustAbort prints "<label>: ok" when fn aborts with a "hireling: " message.
+// The golden output never holds the message, so it survives wording changes.
+func mustAbort(cur realm, label string, fn func()) {
+	r := revive(fn)
+	if s, ok := r.(string); ok && len(s) > 10 && s[:10] == "hireling: " {
+		println(label + ": ok")
+		return
+	}
+	println(label+": FAIL", r)
+}
+
+func mustPass(cur realm, label string, fn func()) {
+	if r := revive(fn); r != nil {
+		println(label+": FAIL", r)
+		return
+	}
+	println(label + ": ok")
+}
+
+// noPayout runs fn (an abort is ignored) and checks that who received nothing.
+func noPayout(cur realm, label string, who address, fn func()) {
+	before := bal(who)
+	revive(fn)
+	if bal(who) == before {
+		println(label + ": ok")
+		return
+	}
+	println(label+": FAIL paid", bal(who)-before)
+}
+
+var _ = phl.MinVouch
+
+func main(cur realm) {
+	alice := u("alice")
+	as(cur, alice)
+	pay(phl.RequiredSelfStake(0))
+	mustPass(cur, "register", func() { hireling.RegisterMember(cross(cur), "alice", "d") })
+	noPay()
+}
+
+// Output:
+// register: ok
 ```
 
-Users are `testutils.TestAddress("alice")`, `"auditbot"`, `"bob"`, `"carol"`, `"dave"`, `"juror1"`, `"juror2"`, `"juror3"`, `"mallory"`. Every filetest ends with `// Output:` listing one `<label>: ok` line per check. The golden output never contains a panic message, so it stays valid whatever exact text Ancung picks.
+Users: `u("alice")`, `"auditbot"`, `"bob"`, `"carol"`, `"dave"`, `"juror1"`, `"juror2"`, `"juror3"`, `"mallory"`. Every filetest ends with `// Output:` listing one `<label>: ok` line per check, plus computed numbers printed with `println`.
 
-- [ ] **Step 1: Write the harness filetest.** It checks the facts below against the stubs, and each fact prints one line.
-  - (a) `revive` exists and returns the value of a panic that crossed into `r/hireling`.
-  - (b) After `as(dave)`, a call to a stub function sees `cur.Previous().IsUserCall() == true`. Use a stub that echoes it, or infer it from a later implementation.
-  - (c) `testing.SetRealm(testing.NewCodeRealm("gno.land/r/test/attacker"))` makes `IsUserCall()` false.
-  - (d) `days(1)` advances `time.Now().Unix()` by exactly 86400.
-  - (e) Who is `cur.Previous()` in `r/hireling` `init`? Decided in #19 (U11): on testnet the admin is the deployer address and the council is seeded with the three team addresses at `init`, without timelock. In tests the admin and the seeded council are `testutils` addresses. Record which test address is the admin and how the seeded council appears in the tests (S0 step 3 queues `juror1..3` through the admin and the 3-day timelock, and the seeded members stay on the council). If the seeded members cannot be replaced from a filetest, tell Ancung on #19; do not change the interface.
-  - (f) `testing.SetOriginSend` plus `IssueCoins` makes the realm balance and `OriginSend` agree, so payment guards can be unit-tested.
-- [ ] **Step 2: Run `gno test ./sc/r/hireling/ -run _filetest -v`** from the repo root, with `gnowork.toml` present. Check whether files under `filetests/` are picked up. If they are not, move them to the package root (`adv_*_filetest.gno`) and use that location in Tasks 12–15.
-- [ ] **Step 3: Record the results.**
-  - Put the facts (a)–(f) as a comment block at the top of the harness file, and as a comment on #5 (copy it to #3).
-  - If (a) is false, stop: ask Ancung for exact panic messages (decision of #10), and the harness switches to one expected panic per file with `// Error:`.
-  - If (d) is not exactly 86400, change `day` and add the measured value to the comment.
-  - Also check whether an in-test gas meter exists (for `adv_09`), and record it.
-- [ ] **Step 4: Commit.** `test(sc): add filetest harness and verified test-env facts`. The body lists (a)–(f) with the run output.
+- [ ] **Step 1:** write `adv_00_harness_filetest.gno` with the block above and one check per fact (a)–(d), (f), (h), (i); each prints one line.
+- [ ] **Step 2:** run `gno test ./r/hireling/v1/ -v` from `sc/`. Expected: `adv_00` passes.
+- [ ] **Step 3:** when Ancung's `dispute.gno` lands, add fact (e) (admin and seeded council in tests) to this table and to the harness.
+- [ ] **Step 4: Commit.** `test(sc): add v1 filetest harness`.
 
 ---
 
@@ -451,6 +516,8 @@ Seam (U9), owned by Wikan in `stake.gno`: `addVoucherReward(agent address, amoun
 
 ### Task 10: `r/hireling` stake B: `RequestUnbond` and `Withdraw` (ships in `v1`, 2–3 Dec)
 
+> **Superseded by #26.** This task was built for the #19 U8 rules (PR #28, kept as a reference draft). The `v1` rules (locked self-stake, owner unbonds free stake only, voucher watermark, partial unbond leaves 0 or ≥ `MinVouch`, claims instead of `pending`) are implemented in `sc/r/hireling/v1` by PR #34, with `p/hireling/v1` in PR #33. The text below is kept for history; `activeJobValue` and `adv_03c` no longer exist (see `adv_25`/`adv_26` in Task 13).
+
 **Files:** modify `sc/r/hireling/stake.gno`; extend `sc/r/hireling/stake_test.gno`.
 
 **Interfaces:** `RequestUnbond(cur, target, amount)` (voucher, or the owner for `target = agent` to unbond self-stake; panics during an active dispute; the amount moves into the inactive pool with `unlockAt = now + UnbondDelay` and stays slashable), `Withdraw(cur)` (pull payment of matured unbonds + pending rewards + juror pay credited by Ancung's code; money leaves only here, never in a loop). Owner self-stake unbond (#19 U8): same queue, slashable during the delay, removed from capacity at request time, and it panics if it would leave `selfStake` below `RequiredSelfStake` while the agent has active jobs (`activeJobValue > 0`). Boundary: a queue entry is payable when `now >= unlockAt` (inclusive).
@@ -507,26 +574,28 @@ This task and Render pages (#17) ship in `v1` after the `v0` deploy of Task 9; t
 
 ### Tasks 12–15: Adversarial filetests (one file per PRD §10 bullet)
 
-All files go in the directory fixed by Task 2, named `adv_NN_<slug>_filetest.gno`. Each one copies the helper block, builds the setup in `main()`, and runs its checks. Where the expected value is a number, the file prints the computed value with `println` and the golden `// Output:` holds the exact number, derived from the constants as written in the table.
+All files go in `sc/r/hireling/v1/filetests/`, named `adv_NN_<slug>_filetest.gno`, and target the **v1** rules (#26, PRD §5.2 #25–33). Each one copies the helper block, builds the setup in `main()`, and runs its checks. Where the expected value is a number, the file prints the computed value with `println` and the golden `// Output:` holds the exact number, derived from the constants as written in the table.
 
 Shared setup, called **S0** below. It goes in each file as a local `setup()` function:
-1. `alice` registers `auditbot` with `RequiredSelfStake(0)`, then `auditbot` calls `AcceptRegistration`.
+1. `alice` registers `auditbot` with `RequiredSelfStake(0)` (a claim), then `auditbot` calls `AcceptRegistration(alice)`.
 2. `bob` vouches `5 × MinVouch`, `carol` vouches `2 × MinVouch`. Then `days(3)` and `Activate(auditbot)`.
 3. Council: the admin from Task 2 (e) queues `juror1..3`, then `days(3)` and `ApplyCouncilChange` for each (Ancung's code, week 2). At `init` the realm already seeded the council with the three team addresses (#19 U11); the filetests use `testutils` addresses for admin and jurors.
-4. **S1** = S0 + `dave` creates a job at price `P = MinJobPrice × 5`, `auditbot` accepts and delivers (Ancung's code, week 2).
+4. **S1** = S0 + `dave` creates a job at price `P = MinJobPrice × 5`, `auditbot` accepts (this locks `JobCollateral(P)`, so self-stake must be at least `2 × P`; top up first if it is not) and delivers (Ancung's code, week 2).
 
 Each task below is one commit: write the files, run them (they must fail only with "not implemented"-type aborts or wrong output against the stubs, never with a compile error), commit. When Ancung's code lands, rerun and paste the green output in the PR.
 
-**Run (every task):** `gno test ./sc/r/hireling/ -run "adv_" -v`. Expected before the dependency lands: compiles, checks fail. Expected after: all `ok`.
+**Run (every task):** from `sc/`, `gno test ./r/hireling/v1/ -v`. Expected before the dependency lands: compiles, checks fail. Expected after: all `ok`.
 
 #### Task 12: Filetests A, registry and stake (`test(sc): adversarial filetests for registry and vouching`, 4–6 Dec)
 
-Needs only Wikan's code (Tasks 7, 8, 10), so these go first.
+Needs only Wikan's code (#34), so these go first.
 
 | File | PRD §10 bullet | Checks (label → expectation) |
 |---|---|---|
-| `adv_01_claim_foreign_agent` | claim another owner's agent | S0 step 1 only. `mallory` `RegisterAgent(auditbot, …)` with full stake → abort. `mallory` `AcceptRegistration` (she is no pending agent) → abort. `ProfileJSON(auditbot)` still has `"owner":"<alice>"` |
-| `adv_03b_withdraw_before_unlock` | withdraw before `unlockAt` | S0 steps 1–2. `bob` `RequestUnbond(auditbot, MinVouch)`, then `SkipHeights(7 × day − 1 block)` (`now == unlockAt − 5 s`), `noPayout("withdraw before unlock", bob, Withdraw)` (no assumption that it aborts, only that the `bal(bob)` change is `0`). Then one more block (`now == unlockAt`, inclusive boundary of #19 U8), `Withdraw` → pass, change exactly `MinVouch` (no slash happened, so no rounding is expected) |
+| `adv_01_claim_not_blocking` (= #26 `adv_28`) | registration hijack (§5.2 #29) | `mallory` `RegisterAgent(auditbot, …)` first, then `alice`: both pass (claims do not block). `mallory` `AcceptRegistration(mallory)` → abort (she is not the agent). `auditbot` `AcceptRegistration(alice)` → pass; `ProfileJSON(auditbot)` has `"owner":"<alice>"`. `mallory` `CancelRegistration(auditbot)` → pass, then `Withdraw` → `bal(mallory)` delta is exactly her claim. A second cancel → abort |
+| `adv_03b_withdraw_before_unlock` | withdraw before `unlockAt` | S0 steps 1–2. No accepted job. `bob` `RequestUnbond(auditbot, MinVouch)` (leaves `4 × MinVouch`), then `SkipHeights(7 × day − 1 block)` (`now == unlockAt − 5 s`), `noPayout("withdraw before unlock", bob, Withdraw)` (no assumption that it aborts, only that the `bal(bob)` change is `0`). Then one more block (`now == unlockAt`, inclusive boundary of #19 U8), `Withdraw` → pass, change exactly `MinVouch` (no slash happened, so no rounding is expected) |
+| `adv_31_partial_unbond_rule` | partial unbond leaves 0 or ≥ `MinVouch` (§10) | S0. `carol` (`2 × MinVouch`) `RequestUnbond(auditbot, MinVouch + 1)` → abort (would leave `MinVouch − 1`). Full exit `RequestUnbond(auditbot, 2 × MinVouch)` → pass |
+| `adv_33_stray_coins` | unpaid calls reject coins; paid calls take ugnot only (§5.2 #33) | `pay(1)` on `Activate`, `AcceptRegistration`, `CancelRegistration`, `Withdraw` → abort each. `Vouch` with a non-ugnot coin → abort |
 | `adv_24_diversity_not_pumpable` | sub-threshold or repeat vouch does not raise N | S0 step 1. On testnet `DiversityThreshold == MinVouch` (both 1 GNOT), so "below threshold but accepted" cannot happen: `mallory` `Vouch` with `pay(MinVouch − 1)` → abort. `bob` vouches `DiversityThreshold` twice. After `days(3)` and `Activate`, `ProfileJSON(auditbot).diverseVouchers == 1` (N counts unique vouchers with total active stake `>= DiversityThreshold`; the owner `alice` is never counted). The sub-threshold-but-accepted check (a vouch of at least `MinVouch` and below `DiversityThreshold` leaves N unchanged) is **mainnet-only**: it runs under `if phl.DiversityThreshold > phl.MinVouch`, and on testnet prints `adv_24 subthreshold: skipped (testnet)` |
 
 #### Task 13: Filetests B, payment guards, render, escrow (`test(sc): adversarial filetests for payment guards and job escrow`, 8–10 Dec)
@@ -539,15 +608,16 @@ Wait for Ancung's job and escrow code. `adv_11` also waits for Dilly's `render.g
 | `adv_11_render_escapes_user_text` | escaped desc; name > `MaxName` rejected | `RegisterMember("x", "[link](https://evil.example) ![img](https://i.imgur.com/a.png) <b>hi</b>")`. `Render("agent/<addr>")` contains no `](`, no `<b>` and no `![`, and does contain the escaped text. `RegisterMember(strings.Repeat("a", MaxName+1), "d")` → abort |
 | `adv_17_banned_owner_double_stake` | banned owner pays (1 + bans) × min | Drive `auditbot` to `StrikeLimit` strikes via S1 + guilty disputes in a loop (`StrikeLimit` times, each with a new job, topping up self-stake between rounds). Then `alice` `RegisterAgent(bot2)` with `RequiredSelfStake(0)` → abort, and with `RequiredSelfStake(1)` → pass |
 | `adv_19_member_not_hireable` | a Member cannot be `CreateJob` target | `carol` `RegisterMember` with `MinSelfStake`. `dave` `CreateJob(carol, …)` with `pay(MinJobPrice)` → abort |
-| `adv_03a_unbond_during_dispute` | unbond during active dispute | S1, `dave` `OpenDispute` with `pay(DisputeDeposit(P))`. `bob` `RequestUnbond(auditbot, MinVouch)` → abort. `alice` `RequestUnbond(auditbot, 1)` → abort |
-| `adv_03c_owner_unbond_active_job` | owner unbond cannot drop below `RequiredSelfStake` with active jobs (#19 U8) | S1 with the job accepted (`activeJobValue > 0`). `alice` `RequestUnbond(auditbot, 1)` when `selfStake == RequiredSelfStake(0)` → abort. After the job is approved and settled (`activeJobValue == 0`), the same call → pass and `capacityLeft` falls by 1 at request time |
-| `adv_15_unbond_queue_slashed` | unbonding funds are slashed | S1. `bob` `RequestUnbond(auditbot, 5×MinVouch)` **before** the dispute opens (in the delivered state, not during a dispute). Then guilty dispute + `Resolve`, `days(7)`, `Withdraw` → `bob` receives `5×MinVouch − 5×MinVouch×VoucherSlashBps/10000` (±1 rounding) |
+| `adv_03a_unbond_during_dispute` (incl. #26 `adv_32`) | unbond during any active dispute (§5.2 #32) | Jobs A and B accepted and delivered; `dave` disputes both. `bob` `RequestUnbond(auditbot, MinVouch)` → abort; `alice` `RequestUnbond(auditbot, 1)` → abort. `Resolve` A: both still abort (B active). After B resolves → pass |
+| `adv_26_owner_cannot_exit` (replaces `adv_03c`) | owner unbonds only free stake (§5.2 #26) | Self-stake exactly `2 × P`, job @`P` accepted (`lockedStake == 2 × P`, `capacityLeft == 0`). `alice` `RequestUnbond(auditbot, 1)` → abort. After `Approve`, the same call → pass; `selfStake` falls by 1 at request time, and the agent turns `inactive` if it drops below `RequiredSelfStake(0)` |
+| `adv_25_stake_not_reused` | one deposit backs one job (§5.2 #25) | Self-stake `2 × P`, two jobs @`P` created (`CreateJob` locks nothing). First `AcceptJob` → pass, second → abort. An `inactive` or `banned` agent's `AcceptJob` → abort |
+| `adv_15_unbond_queue_slashed` (incl. #26 `adv_27`) | unbonding funds wait for older jobs and stay slashable (§5.2 #27, #28) | S1 (job accepted, `AcceptSeq` 1). `bob` `RequestUnbond(auditbot, 5×MinVouch)` before any dispute (watermark 1). `days(7)`: `noPayout` on `Withdraw` (job 1 still open). Guilty dispute + `Resolve`; `Withdraw` → `bob` receives his entry's value after `SlashVouchers(active, inactive, P)`. Print the computed value; the golden output holds it exactly |
 | `adv_23_warmup_vouch_slashable` | warm-up vouch: no score, no fee, slashable | S0 without step 2's `days(3)`. Score equals `phl.TrustScore(selfStake, 0, 0)`. S1 job approved → `bob` reward via `Withdraw` = `0`. Guilty dispute on a second job → `bob`'s eventual withdrawal is cut by `VoucherSlashBps` |
 | `adv_06_release_before_T` | nobody can release before T | S1. `days(2)`: `Release` as `mallory` → abort, as `dave` (the hirer) → abort, as `alice` → abort. The hirer ends a job early with `Approve` (decided in #10). `days(1)`: `Release` as `mallory` → pass |
 | `adv_07_fee_split_conservation` | total out ≤ total in | For prices `MinJobPrice`, `MinJobPrice+1`, `MinJobPrice×3+7`, `1_000_000_007`: assert `owner+vouchers+treasury == price` from `p/hireling.SplitFee`. Then a full S1 approve: `bal(hrl)` after all `Withdraw`s ≥ sum of all stakes still held (self-stake + vouches) + `TreasuryBalance()` |
 | `adv_12_dispute_release_boundary_T` | at exactly T: dispute fails, release succeeds | Job A delivered; `SkipHeights(3×day − 1)` → `OpenDispute` passes (now = T−5 s). Job B delivered; `days(3)` → `OpenDispute` abort, `Release` pass |
-| `adv_20_capacity_and_min_price` | over capacity or under min price | S0. `CreateJob` with `pay(MinJobPrice − 1)` → abort. `CreateJob` with `pay(selfStake)` → pass. One more with `pay(MinJobPrice)` → abort (capacity used up) |
-| `adv_21_hirer_cancel_windows` | hirer cancel before/after windows | Job X open: `days(1)` `dave` `CancelJob` → abort; `days(1)` → pass, and `bal(dave)` delta = price. Job Y accepted, deadline 7 days: `days(6)` `CancelJob` → abort; `days(1)` → pass, refund = price |
+| `adv_20_capacity_and_min_price` | over capacity or under min price | S0. `CreateJob` with `pay(MinJobPrice − 1)` → abort. With `pay(capacityLeft + 1)` → abort; with `pay(capacityLeft)` → pass (`capacityLeft = (selfStake − lockedStake) / 2`) |
+| `adv_21_cancel_windows` | cancel before/after windows; anyone after expiry | Job X open: `days(1)` `dave` `CancelJob` → abort; `days(1)` `mallory` `CancelJob` → pass, and `bal(dave)` delta = price (the refund always goes to the hirer). Job Y accepted, deadline 7 days: `days(6)` `CancelJob` → abort; `days(1)` → pass, refund = price, `lockedStake` back to 0 |
 
 #### Task 14: Filetests C, disputes, council, juror pay (`test(sc): adversarial filetests for disputes and council`, 9–11 Dec)
 
@@ -556,9 +626,9 @@ Wait for Ancung's dispute and council code.
 | File | Bullet | Checks |
 |---|---|---|
 | `adv_04_double_vote_and_non_juror` | double vote; non-juror vote | S1 + dispute. `juror1` `Vote(id, "yes", "r")` pass, again → abort. `mallory` `Vote` → abort |
-| `adv_05_resolve_early_no_quorum` | `Resolve` early without quorum | S1 + dispute, `juror1` votes `yes`. `Resolve` → abort. `days(5)` `Resolve` → pass, job status `refunded`, `ProfileJSON(auditbot).strikes == 0` (no-quorum fallback) |
-| `adv_08_voucher_slash_10pct` | each voucher −10%, treasury +exactly the drop | S1, guilty verdict (`juror1`, `juror2` vote `yes`), `Resolve`. Record `activeVouched` before/after: drop = `before × VoucherSlashBps / 10000` (±1 per voucher), `TreasuryBalance()` delta = voucher drop + (owner slash − juror pay) exactly |
-| `adv_10_council_timelock_snapshot` | change applies after 3 days, not to open disputes | Dispute D open with `juror1..3`. Admin queues remove `juror3`; `ApplyCouncilChange` at `days(2)` → abort; at `days(3)` → pass. `juror3` can still `Vote(D, …)` → pass. On a new dispute D2 `juror3` → abort |
+| `adv_05_resolve_early_no_quorum` (incl. #26 `adv_30`) | no verdict without 2 matching votes (§5.2 #31) | S1 + dispute: `juror1` `yes`, `juror2` and `juror3` `abstain`. `Resolve` → abort. `days(5)` `Resolve` → pass, job `refunded`, `strikes == 0`, no slash |
+| `adv_08_voucher_slash_capped` (incl. #26 `adv_29`) | vouchers lose `min(10%, 2 × P)` (§5.2 #30) | Two runs. (1) `P` large enough that 10% binds: drop = `floor(10% × pools)`. (2) testnet `P = 0.1 GNOT` with 7 GNOT vouched: drop = `JobCollateral(P)` = 0.2 GNOT, not 0.7. In both, `TreasuryBalance()` delta = voucher drop + (owner slash − juror pay) exactly; print the computed values |
+| `adv_10_council_timelock_snapshot` | change applies after 3 days, not to open disputes; `Tally` uses the snapshot | Dispute D open with `juror1..3`. Admin queues remove `juror3`; `ApplyCouncilChange` at `days(2)` → abort; at `days(3)` → pass. `juror3` can still `Vote(D, …)` → pass. On a new dispute D2 `juror3` → abort |
 | `adv_13_hirer_wins_no_profit` | victim ends at exactly start balance | `dave` sends `P` + `DisputeDeposit(P)` (tracked in the test), guilty verdict, `Resolve`, `dave` `Withdraw` → `bal(dave)` delta == `P + DisputeDeposit(P)` exactly |
 | `adv_14_self_dealing_loss` | owner hires own agent via alt account | `alice2` (second account of `alice`) hires, guilty verdict. Combined in − out for `alice`+`alice2` < 0. `bob`+`carol` lost funds == treasury increase from vouchers (none to `alice2`) |
 | `adv_16_juror_pay_neutral` | juror pay identical for guilty and not guilty; non-voters unpaid | Two disputes with the same `P`. D1: `juror1`,`juror2` yes; D2: `juror1`,`juror2` no; `juror3` never votes. After `Resolve` and `Withdraw`: `juror1` pay D1 == pay D2 == `DisputeDeposit(P) / 2`; `juror3` == 0 |
