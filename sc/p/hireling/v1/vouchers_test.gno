@@ -99,12 +99,19 @@ func TestSlashVouchersHugePools(t *testing.T) {
 	a := &Pool{TotalShares: math.MaxInt64 / 2, TotalAmount: math.MaxInt64 / 2}
 	i := &Pool{TotalShares: math.MaxInt64 / 2, TotalAmount: math.MaxInt64 / 2}
 	price := int64(math.MaxInt64 / 4)
-	got := SlashVouchers(a, i, price) // 10% of ~MaxInt64 is below 2 x price, so 10% applies
-	if got <= 0 || got > JobCollateral(price) {
-		t.Fatalf("removed %d", got)
+	// A = I = 4611686018427387903, total = 9223372036854775806.
+	// 10%: total/10000 = 922337203685477, remainder 5806, so
+	// 922337203685477*1000 + 5806*1000/10000 = 922337203685477000 + 580
+	// = 922337203685477580. The cap is 2 x 2305843009213693951 =
+	// 4611686018427387902, so the 10% applies. A is exactly half of the total,
+	// so each pool gives 461168601842738790.
+	got := SlashVouchers(a, i, price)
+	if got != 922337203685477580 {
+		t.Fatalf("removed %d, want 922337203685477580", got)
 	}
-	if (math.MaxInt64/2-a.TotalAmount)+(math.MaxInt64/2-i.TotalAmount) != got {
-		t.Fatal("pools did not drop by removed")
+	const half = int64(461168601842738790)
+	if a.TotalAmount != math.MaxInt64/2-half || i.TotalAmount != math.MaxInt64/2-half {
+		t.Fatalf("active=%d inactive=%d, each should drop by %d", a.TotalAmount, i.TotalAmount, half)
 	}
 }
 

@@ -115,7 +115,8 @@ func (p *Pool) cut(amount int64) {
 // small rewards into a large pool are not rounded away (issue #26). The
 // remainder is below TotalShares, in units of 1e-6 ugnot, so at most
 // TotalShares/1e6 ugnot is carried at any time. If TotalShares changes, the
-// carried part is spread over the new share count; payouts still never exceed
+// carried part goes to whoever holds shares at the next AddReward (at most
+// TotalShares/1e6 ugnot), spread over the new share count; payouts still never exceed
 // the rewards added. When the pool empties the remainder stays as dust.
 func (p *Pool) AddReward(amount int64) {
 	if amount < 0 {

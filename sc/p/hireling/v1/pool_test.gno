@@ -361,45 +361,88 @@ func TestRewardRemainderZeroAmount(t *testing.T) {
 func TestRewardRemainderSharesChange(t *testing.T) {
 	var p Pool
 	a := p.Deposit(3)
-	debtA := p.RewardDebt(a)
-	p.AddReward(1) // acc 333_333, rem 1
-	b := p.Deposit(7)
-	debtB := p.RewardDebt(b)
-	p.AddReward(1) // num = 1_000_001 = 100_000*10 + 1
+	debtA := p.RewardDebt(a) // 0
+	p.AddReward(1)           // num 1_000_000 = 333_333*3 + 1
+	b := p.Deposit(7)        // 7 shares, TotalShares 10
+	debtB := p.RewardDebt(b) // ceil(7*333_333/1e6) = ceil(2.333331) = 3
+	if debtA != 0 || debtB != 3 {
+		t.Fatalf("debtA=%d debtB=%d", debtA, debtB)
+	}
+	p.AddReward(1) // num 1_000_001 = 100_000*10 + 1
 	if p.AccRewardPerShare != 433_333 || p.RewardRemainder != 1 {
 		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
 	}
-	if paid := p.PendingReward(a, debtA) + p.PendingReward(b, debtB); paid > 2 {
-		t.Fatalf("paid %d of 2 added", paid)
+	// A: floor(3*433_333/1e6) = floor(1.299999) = 1. B: floor(7*433_333/1e6) = 3, minus debt 3 = 0.
+	if pa, pb := p.PendingReward(a, debtA), p.PendingReward(b, debtB); pa != 1 || pb != 0 {
+		t.Fatalf("pending A=%d B=%d, want 1 and 0", pa, pb)
 	}
 	// Shares shrink: the carried remainder is spread over the new count.
 	p.Withdraw(b)
-	p.AddReward(2) // num = 2_000_001 = 666_667*3 + 0
-	if p.RewardRemainder != 0 || p.AccRewardPerShare != 433_333+666_667 {
+	p.AddReward(2) // num 2_000_001 = 666_667*3 + 0
+	if p.RewardRemainder != 0 || p.AccRewardPerShare != 1_100_000 {
 		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
 	}
-	if got := p.PendingReward(a, debtA); got > 4 {
-		t.Fatalf("A paid %d of 4 added", got)
+	// A: floor(3*1_100_000/1e6) = 3. B claimed 0. Total paid 3 <= 4 added.
+	if got := p.PendingReward(a, debtA); got != 3 {
+		t.Fatalf("A pending %d, want 3", got)
 	}
 }
 
 func TestRewardRemainderPoolEmptiesKeepsDust(t *testing.T) {
 	var p Pool
 	s := p.Deposit(3)
-	p.AddReward(1)
+	p.AddReward(1) // acc 333_333, rem 1
 	p.Withdraw(s)
-	if p.TotalShares != 0 || p.RewardRemainder != 1 {
+	if p.TotalShares != 0 || p.RewardRemainder != 1 || p.AccRewardPerShare != 333_333 {
 		t.Fatalf("pool=%+v", p)
 	}
 	wantAbort(t, "AddReward empty", func() { p.AddReward(1) })
-	if p.RewardRemainder != 1 {
-		t.Fatal("failed AddReward changed the remainder")
+	if p.RewardRemainder != 1 || p.AccRewardPerShare != 333_333 {
+		t.Fatal("failed AddReward changed the pool")
 	}
 	n := p.Deposit(5)
-	debt := p.RewardDebt(n)
-	p.AddReward(1)
-	if got := p.PendingReward(n, debt); got > 2 {
-		t.Fatalf("paid %d", got)
+	debt := p.RewardDebt(n) // ceil(5*333_333/1e6) = ceil(1.666665) = 2
+	if debt != 2 {
+		t.Fatalf("debt = %d, want 2", debt)
+	}
+	p.AddReward(1) // num 1_000_001 = 200_000*5 + 1
+	if p.AccRewardPerShare != 533_333 || p.RewardRemainder != 1 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	// floor(5*533_333/1e6) = floor(2.666665) = 2, minus debt 2 = 0. The dust stays.
+	if got := p.PendingReward(n, debt); got != 0 {
+		t.Fatalf("pending %d, want 0", got)
+	}
+}
+
+// The carried remainder can exceed TotalShares after a Withdraw. The next
+// AddReward still spreads it exactly over the remaining shares.
+func TestRewardRemainderAboveSharesAfterWithdraw(t *testing.T) {
+	var p Pool
+	x := p.Deposit(6)
+	y := p.Deposit(1) // TotalShares 7; 1e6 mod 7 = 1
+	debtX, debtY := p.RewardDebt(x), p.RewardDebt(y)
+	p.AddReward(5) // num 5_000_000 = 714_285*7 + 5
+	if p.AccRewardPerShare != 714_285 || p.RewardRemainder != 5 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	// X: floor(6*714_285/1e6) = floor(4.28571) = 4. Y: floor(0.714285) = 0.
+	claimedX := p.PendingReward(x, debtX)
+	if claimedX != 4 || p.PendingReward(y, debtY) != 0 {
+		t.Fatalf("X=%d Y=%d, want 4 and 0", claimedX, p.PendingReward(y, debtY))
+	}
+	p.Withdraw(x) // TotalShares 1, remainder 5 is now above it
+	if p.TotalShares != 1 || p.RewardRemainder != 5 {
+		t.Fatalf("pool=%+v", p)
+	}
+	p.AddReward(1) // num 1_000_005 = 1_000_005*1 + 0
+	if p.AccRewardPerShare != 714_285+1_000_005 || p.RewardRemainder != 0 {
+		t.Fatalf("acc=%d rem=%d", p.AccRewardPerShare, p.RewardRemainder)
+	}
+	// Y: floor(1_714_290/1e6) = 1. Total paid 4 + 1 = 5 <= 6 added.
+	pendY := p.PendingReward(y, debtY)
+	if pendY != 1 || claimedX+pendY > 6 {
+		t.Fatalf("Y pending %d, paid %d of 6", pendY, claimedX+pendY)
 	}
 }
 
