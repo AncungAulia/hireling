@@ -4,7 +4,7 @@ This file is the contract between workstreams. `sc/` implements it; filetests, `
 
 Behaviour, numbers and edge cases are defined in [`PRD-Hireling.md`](PRD-Hireling.md); section references below point there.
 
-> Status: **target interface for `v1`** (issue #26). Signatures follow interrealm v2 (`cur realm`) as described in `gno-notes.md`. The #26 changes have not been compiled in the realm yet; fix any syntax issue through an `interface-change` PR.
+> Status: **target interface for `v1`** (issues #26 and #40). Signatures follow interrealm v2 (`cur realm`) as described in `gno-notes.md`. Some of these changes have not been compiled in the realm yet; fix any syntax issue through an `interface-change` PR.
 >
 > **`v0` is a deploy rehearsal and differs.** Its interface is this file at commit `5e2d1a2`. It has no working jobs, disputes, `RequestUnbond` or `Withdraw`, so coins sent to it cannot be withdrawn. Do not build new features against `v0`.
 
@@ -20,7 +20,7 @@ Behaviour, numbers and edge cases are defined in [`PRD-Hireling.md`](PRD-Hirelin
 
 ## `p/<ns>/hireling` (pure package)
 
-Constants (PRD §5): `MinSelfStake`, `MinVouch`, `DiversityThreshold`, `DiversityCap`, `MinJobPrice`, `DisputeDepositBps`, `MinDisputeDeposit`, `AcceptWindow`, `DefaultDeadline`, `MaxDeadline`, `DisputeWindow`, `VoteWindow`, `UnbondDelay`, `VouchWarmup`, `SlashJobMultiplier`, `VoucherSlashBps` (the 10% limit), `MinVotes` (2), `FeeOwnerBps`, `FeeVoucherBps`, `FeeTreasuryBps`, `StrikeLimit`, `CouncilTimelock`, `MaxBrief`, `MaxResult`, `MaxEvidence`, `MaxName`, `MaxDesc`.
+Constants (PRD §5): `MinSelfStake`, `MinVouch`, `DiversityThreshold`, `DiversityCap`, `MinJobPrice`, `DisputeDepositBps`, `MinDisputeDeposit`, `AcceptWindow`, `DefaultDeadline`, `MaxDeadline`, `DisputeWindow`, `VoteWindow`, `UnbondDelay`, `VouchWarmup`, `SlashJobMultiplier`, `VoucherSlashBps` (the 10% limit), `MinVotes` (2), `FeeOwnerBps`, `FeeVoucherBps`, `FeeTreasuryBps`, `StrikeLimit`, `CouncilTimelock`, `MaxBrief`, `MaxResult`, `MaxEvidence`, `MaxName`, `MaxDesc`, `MaxWaitingJobs` (20).
 
 ```go
 func ISqrt(x int64) int64
@@ -77,31 +77,38 @@ func TopUpSelfStake(cur realm, target address)                         // owner;
 ```go
 func Vouch(cur realm, target address)                       // -send ≥ MinVouch; inactive until VouchWarmup has passed
 func Activate(cur realm, target address)                    // anyone; moves warmed-up vouches to the active pool
-func RequestUnbond(cur realm, target address, amount int64) // voucher: leaves 0 or ≥ MinVouch; owner: free self-stake only; panics during any active dispute
+func RequestUnbond(cur realm, target address, amount int64) // voucher: leaves 0 or ≥ MinVouch; owner: free self-stake only; also works during a dispute
 func Withdraw(cur realm)                                    // pays out unbonds that are ready (PRD F2) + pending rewards + claimable balance
 ```
 
 ### Jobs (PRD F3)
 
 ```go
-func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 // -send price ≤ capacityLeft; locks nothing; returns job id
-func AcceptJob(cur realm, id uint64)        // agent key, profile Active; locks JobCollateral(price)
-func Deliver(cur realm, id uint64, result string) // agent key; result ≤ MaxResult
+func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 // -send price ≤ capacityLeft; hirer is not the agent or owner; at most MaxWaitingJobs open jobs; locks nothing; returns job id
+func AcceptJob(cur realm, id uint64)        // agent key, profile Active, before the accept deadline; locks JobCollateral(price)
+func Deliver(cur realm, id uint64, result string) // agent key, before the work deadline; result ≤ MaxResult
 func Approve(cur realm, id uint64)          // hirer
 func Release(cur realm, id uint64)          // anyone, only when now ≥ T (DeliveredAt + DisputeWindow)
-func CancelJob(cur realm, id uint64)        // agent/owner before Deliver; anyone after the accept window or deadline; the hirer is refunded
+func CancelJob(cur realm, id uint64)        // agent/owner before Deliver; anyone from the accept deadline (open job) or work deadline (in_progress job); the hirer is refunded
 ```
+
+- **Work deadline:** `CreatedAt + deadlineDays`. `deadlineDays` is 0 to 30, and 0 means 7 (`DefaultDeadline`).
+- **Accept deadline:** `min(CreatedAt + AcceptWindow, work deadline)`. Accepting or delivering needs `now <` its deadline. Anyone can cancel once `now >=` that deadline.
+- **Waiting jobs:** every job with status `open` counts toward `MaxWaitingJobs`, even after it expires. Accepting or cancelling it frees its place.
+- **Text:** the brief, result and evidence cannot be empty or contain only whitespace.
 
 ### Disputes and council (PRD F4, §9.5)
 
 ```go
 func OpenDispute(cur realm, jobID uint64, evidence string) uint64 // hirer, only when now < T; -send DisputeDeposit(price)
-func Vote(cur realm, disputeID uint64, choice, reason string)     // choice: "yes" (guilty) | "no" | "abstain"
+func Vote(cur realm, disputeID uint64, choice, reason string)     // choice: "yes" (guilty) | "no" | "abstain"; reason may be empty, ≤ MaxDesc
 func Resolve(cur realm, disputeID uint64)                         // anyone, once there is a verdict, after VoteWindow, or if < MinVotes jurors are eligible
 
 func QueueCouncilChange(cur realm, member address, add bool) uint64 // admin; takes effect after CouncilTimelock
 func ApplyCouncilChange(cur realm, changeID uint64)                 // anyone, after the timelock
 ```
+
+The first admin is the team deployer address. If juror pay cannot be split evenly, the remainder goes to the Treasury.
 
 ### Trust API (read-only, PRD F5)
 
@@ -119,6 +126,8 @@ func ProfileJSON(addr address) string  // {"addr","owner","kind","name","desc","
 func TreasuryBalance() int64
 func SolvencyJSON() string             // P2, may not ship: {"held","owed"}. Do not depend on it
 ```
+
+`OpenJobIDs` can return up to `MaxWaitingJobs` `open` jobs (expired ones included) and every `in_progress` job. Clients must check each job's status and deadlines.
 
 `capacityLeft = (selfStake - lockedStake) / 2`, the highest job price an `active` agent can accept now. It is `0` for members and for profiles that are not `active`. A dispute does not change it.
 
