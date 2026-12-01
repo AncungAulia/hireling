@@ -6,11 +6,18 @@ import "math"
 // returns the total removed:
 //
 //	cut          = min(floor((A+I) * VoucherSlashBps / 10000), JobCollateral(price))
-//	fromActive   = floor(cut * A / (A+I))
-//	fromInactive = cut - fromActive
+//	smaller pool loses floor(cut * smaller / (A+I))
+//	larger pool loses cut - that
 //
-// A and I are the pools' TotalAmount. Each part is at most its pool, a pool
-// with TotalAmount 0 takes 0, and both empty returns 0. Shares are unchanged.
+// A and I are the pools' TotalAmount. On a tie Active counts as the smaller
+// pool (it loses the floor, Inactive the rest). A pool with TotalAmount 0 takes
+// 0, and both empty returns 0. Shares are unchanged.
+//
+// Why this rule: rounding must never empty a pool that still has shares, or
+// the next Deposit into it would divide by zero. cut <= 10% of the total, so
+// the smaller pool s loses at most floor(0.1*s) < s (for s >= 1) and the
+// larger pool L loses at most ceil(0.1*L) < L when L >= 2. L = 1 implies
+// total <= 2 and cut = 0. So a pool with amount > 0 keeps amount > 0.
 // It panics if price <= 0 or on overflow, before changing either pool.
 func SlashVouchers(active, inactive *Pool, price int64) (removed int64) {
 	limit := JobCollateral(price)
@@ -26,8 +33,14 @@ func SlashVouchers(active, inactive *Pool, price int64) (removed int64) {
 	if cut > limit {
 		cut = limit
 	}
-	fromActive := mulDiv(cut, a, total)
-	fromInactive := cut - fromActive
+	var fromActive, fromInactive int64
+	if a <= i {
+		fromActive = mulDiv(cut, a, total)
+		fromInactive = cut - fromActive
+	} else {
+		fromInactive = mulDiv(cut, i, total)
+		fromActive = cut - fromInactive
+	}
 	active.cut(fromActive)
 	inactive.cut(fromInactive)
 	return cut
