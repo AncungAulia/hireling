@@ -563,7 +563,7 @@ func TestPartialUnbondBurnsWorthlessLeftover(cur realm, t *testing.T) {
 	// Slashes left a price of 0.4 ugnot per share: bob holds 5 of 100 shares,
 	// worth 2. Unbonding 1 burns 3 shares and leaves 2, which are worth 0.
 	pos := st.positions.Get(bob.String()).(*Position)
-	pos.Shares = 5
+	st.setShares(pos, 5)
 	pos.RewardDebt = st.Active.RewardDebt(5)
 	st.Active.TotalShares = 100
 	st.Active.TotalAmount = 40
@@ -575,6 +575,7 @@ func TestPartialUnbondBurnsWorthlessLeftover(cur realm, t *testing.T) {
 	eq(t, "only the unbond entry counts", 1, stakeCount(auditbot, bob))
 	eq(t, "one queue entry", 1, int64(queueLen(bob)))
 	eq(t, "no voucher index", 0, int64(vouchedBy.Size()))
+	checkIndex(t, st)
 	if !hasStakeIn(auditbot, bob) {
 		t.Fatal("the unbond entry is still stake")
 	}
