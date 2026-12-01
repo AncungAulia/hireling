@@ -317,12 +317,8 @@ func checkText(name, desc string) {
 }
 
 // parseTags splits a comma-separated list: at most maxTags elements, each at
-// most maxTagLen bytes of [a-z0-9-].
-//
-// TODO(#12): the empty list and an empty element ("a,,b") are undecided. The
-// plan's literal reading is implemented: "" is no tags, and an empty element
-// has zero characters, so it passes the length and charset rule and is stored
-// as given.
+// most maxTagLen bytes of [a-z0-9-]. "" means no tags. An empty element ("a,,b",
+// ",a", "a,") aborts (decided for #12).
 func parseTags(s string) []string {
 	if s == "" {
 		return nil
@@ -332,6 +328,9 @@ func parseTags(s string) []string {
 		panic("hireling: too many tags")
 	}
 	for _, tag := range parts {
+		if tag == "" {
+			panic("hireling: empty tag")
+		}
 		if len(tag) > maxTagLen {
 			panic("hireling: tag too long")
 		}
