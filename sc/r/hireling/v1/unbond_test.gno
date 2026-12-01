@@ -555,3 +555,27 @@ func TestZeroAmountAbortsWhenValueIsPositive(cur realm, t *testing.T) {
 	mustAbort(t, cur, "zero on a live position", func(cur realm) { RequestUnbond(cur, auditbot, 0) })
 	eq(t, "unchanged", 3*phl.MinVouch, activeVouchedOf(auditbot))
 }
+
+func TestPartialUnbondBurnsWorthlessLeftover(cur realm, t *testing.T) {
+	reset(cur)
+	activeAgentWithVouch(cur, 3)
+	st := getStake(auditbot)
+	// Slashes left a price of 0.4 ugnot per share: bob holds 5 of 100 shares,
+	// worth 2. Unbonding 1 burns 3 shares and leaves 2, which are worth 0.
+	pos := st.positions.Get(bob.String()).(*Position)
+	pos.Shares = 5
+	pos.RewardDebt = st.Active.RewardDebt(5)
+	st.Active.TotalShares = 100
+	st.Active.TotalAmount = 40
+	eq(t, "position value", 2, st.Active.ValueOf(5))
+
+	unbondAs(cur, bob, auditbot, 1)
+	eq(t, "position closed", 0, int64(st.positions.Size()))
+	eq(t, "all five shares burned", 95, st.Active.TotalShares)
+	eq(t, "only the unbond entry counts", 1, stakeCount(auditbot, bob))
+	eq(t, "one queue entry", 1, int64(queueLen(bob)))
+	eq(t, "no voucher index", 0, int64(vouchedBy.Size()))
+	if !hasStakeIn(auditbot, bob) {
+		t.Fatal("the unbond entry is still stake")
+	}
+}

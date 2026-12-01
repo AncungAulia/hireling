@@ -559,6 +559,12 @@ func requestVoucherUnbond(voucher address, p *Profile, amount, unlockAt int64) {
 	}
 	moved := st.Active.Withdraw(burn)
 	pos.Shares -= burn
+	if pos.Shares > 0 && st.Active.ValueOf(pos.Shares) == 0 {
+		// The rest is worth nothing: burn it too, so a position of value 0 does
+		// not stay open and keep counting in hasStakeIn. It yields 0 ugnot.
+		st.Active.Withdraw(pos.Shares)
+		pos.Shares = 0
+	}
 	shares := st.Inactive.Deposit(moved)
 	enqueueUnbond(&Unbond{
 		Who:       voucher,
