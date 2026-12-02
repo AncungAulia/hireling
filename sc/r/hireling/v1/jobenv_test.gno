@@ -7,4 +7,7 @@ func resetJobs() {
 	jobs = avl.Tree{}
 	liveJobs = avl.Tree{}
 	lastJobID = 0
+	openDisputes = avl.Tree{}
+	treasuryLog = avl.Tree{}
+	lastTreasuryEntry = 0
 }

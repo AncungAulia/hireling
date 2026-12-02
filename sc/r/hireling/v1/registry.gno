@@ -12,10 +12,6 @@ import (
 	phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
 )
 
-// notImplemented is the abort message of the stubs that job.gno and
-// dispute.gno still use. Delete it when the last stub is gone.
-const notImplemented = "hireling: not implemented"
-
 // Tag limits (issue #19 U7).
 const (
 	maxTags   = 5
