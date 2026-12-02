@@ -150,41 +150,16 @@ function MessageCard({
   );
 }
 
-/** Before a lookup: the white result card with a faint outline of what a score will look like. */
+/** Before a lookup: the white result card with a short prompt. */
 function IdleCard() {
   return (
     <div
       className={cn(
         FRAME,
         PAPER,
-        "flex-col justify-center gap-6 p-8 text-center shadow-[0_24px_60px_-24px_rgba(34,51,217,0.35)]",
+        "flex-col justify-center p-8 text-center shadow-[0_24px_60px_-24px_rgba(34,51,217,0.35)]",
       )}
     >
-      <div aria-hidden className="flex items-center gap-6 opacity-70">
-        <div className="relative size-26 shrink-0">
-          <svg viewBox="0 0 104 104" className="size-full -rotate-90">
-            <circle cx="52" cy="52" r="46" fill="none" stroke="#dde2f7" strokeWidth="8" />
-            <circle
-              cx="52"
-              cy="52"
-              r="46"
-              fill="none"
-              stroke="#b9c1ee"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray="70 220"
-            />
-          </svg>
-          <span className="absolute inset-0 flex items-center justify-center font-mono text-2xl font-semibold text-[#9aa3cf]">
-            ?
-          </span>
-        </div>
-        <div className="hidden w-40 flex-col gap-2.5 sm:flex">
-          <span className="h-2.5 w-full rounded-full bg-[#dde2f7]" />
-          <span className="h-2.5 w-3/4 rounded-full bg-[#dde2f7]" />
-          <span className="h-2.5 w-1/2 rounded-full bg-[#dde2f7]" />
-        </div>
-      </div>
       <div className="flex flex-col gap-1">
         <p className="text-xl font-medium tracking-tight">No address checked yet.</p>
         <p className="text-sm text-[#4a5275]">
