@@ -6,6 +6,7 @@ import { Hero } from "./Hero";
 import { HonestNotes } from "./HonestNotes";
 import { IntegrateSnippet } from "./IntegrateSnippet";
 import { ScoreFormula } from "./ScoreFormula";
+import { ScrollIndicator } from "./ScrollIndicator";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { TrustTravels } from "./TrustTravels";
@@ -30,6 +31,7 @@ export function Landing() {
       </main>
       <SiteFooter />
       <LandingMotion />
+      <ScrollIndicator />
     </>
   );
 }

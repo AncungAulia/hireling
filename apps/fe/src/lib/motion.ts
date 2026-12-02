@@ -42,3 +42,26 @@ export function parallaxRange(depth: number): [number, number] {
 export function isHeaderPill(scrollY: number): boolean {
   return scrollY > HEADER_PILL_AFTER;
 }
+
+/** The scroll indicator's thumb never gets shorter than this. */
+export const THUMB_MIN = 20;
+
+/**
+ * Size and offset of the scroll indicator's thumb. Its length is proportional to the share of the
+ * page that is on screen, so it also shows how long the page is.
+ */
+export function scrollThumb(
+  scrollY: number,
+  viewportHeight: number,
+  pageHeight: number,
+  trackHeight: number,
+): { height: number; offset: number } {
+  const range = pageHeight - viewportHeight;
+  const height = Math.min(
+    trackHeight,
+    Math.max(THUMB_MIN, trackHeight * (viewportHeight / pageHeight)),
+  );
+  if (range <= 0) return { height, offset: 0 };
+  const progress = Math.min(1, Math.max(0, scrollY / range));
+  return { height, offset: progress * (trackHeight - height) };
+}

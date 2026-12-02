@@ -357,3 +357,11 @@
     transition: opacity 200ms ease;
   }
 }
+
+/* The native scrollbar is hidden; ScrollIndicator (landing) shows a slim one instead. */
+:root {
+  scrollbar-width: none;
+}
+:root::-webkit-scrollbar {
+  display: none;
+}
