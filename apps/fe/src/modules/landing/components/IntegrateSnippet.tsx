@@ -34,7 +34,7 @@ function Highlighted({ code }: { code: string }) {
           ) : (
             part.split(KEYWORD).map((chunk, k) =>
               /^(import|func|if|panic)$/.test(chunk) ? (
-                <span key={k} className="text-link">
+                <span key={k} className="text-[#8fa2ff]">
                   {chunk}
                 </span>
               ) : (
@@ -65,7 +65,7 @@ function CopyButton({ text }: { text: string }) {
       variant="outline"
       size="sm"
       onClick={handleCopy}
-      className="glass-solid h-11 rounded-full px-5 text-[0.9375rem] font-semibold text-white"
+      className="glass-solid h-11 rounded-full px-5 text-[0.9375rem] font-semibold text-white light:border-white/20 light:bg-white/10 light:bg-none"
     >
       <Icon aria-hidden />
       <span aria-live="polite">
@@ -102,7 +102,7 @@ export function IntegrateSnippet() {
             <div className="flex justify-end">
               <CopyButton text={SNIPPET} />
             </div>
-            <pre className="mt-6 overflow-x-auto font-mono text-[0.8125rem] leading-[1.5] text-[#c7cef5] md:text-[0.9375rem]">
+            <pre className="mt-6 [scrollbar-width:thin] [scrollbar-color:#ffffff33_transparent] overflow-x-auto font-mono text-[0.8125rem] leading-[1.5] text-[#c7cef5] md:text-[0.9375rem]">
               <code>
                 <Highlighted code={SNIPPET} />
               </code>

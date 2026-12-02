@@ -101,7 +101,7 @@ const STATIONS: {
       [680, 307, 280, 401],
     ],
     art: (
-      <div className="relative h-[116px] rounded-[20px] border border-(--seal-line) bg-black/20 md:h-[150px] xl:h-[140px]">
+      <div className="relative h-[116px] rounded-[20px] border border-(--seal-line) bg-black/20 md:h-[150px] xl:h-[140px] light:bg-white/60">
         <Coin className="top-3.5 left-1/2 w-22 -translate-x-1/2 md:top-4 md:w-[118px] xl:top-[15px] xl:w-[110px]" />
         <span className="absolute top-3 right-3 flex size-[34px] items-center justify-center rounded-full border border-(--seal-line) bg-white/10">
           <Lock className="size-4 text-strong" aria-hidden />
@@ -284,7 +284,7 @@ export function FollowOneHire() {
             className={cn(
               PLACED,
               "flex items-center justify-center rounded-full border border-(--seal-line) bg-(image:--seal-bg) font-mono text-[0.9375rem] font-bold text-strong backdrop-blur-xl",
-              i === 3 && "border-transparent bg-[#4a5bff] text-white",
+              i === 3 && "border-transparent bg-[#4a5bff] bg-none text-white",
             )}
             style={place(box)}
           >
