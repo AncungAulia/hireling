@@ -245,7 +245,9 @@ func Approve(cur realm, id uint64) {
 	if j.Status != JobDelivered {
 		panic("hireling: job is not delivered")
 	}
+	before := treasury
 	completeJob(j)
+	logTreasury(before, "job_completed", j.ID)
 	chain.Emit("JobApproved", "id", idString(id))
 }
 
@@ -259,7 +261,9 @@ func Release(cur realm, id uint64) {
 	if time.Now().Unix() < j.disputeEnd() {
 		panic("hireling: dispute window is still open")
 	}
+	before := treasury
 	completeJob(j)
+	logTreasury(before, "job_completed", j.ID)
 	chain.Emit("JobReleased", "id", idString(id))
 }
 

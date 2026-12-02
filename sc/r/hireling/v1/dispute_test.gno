@@ -610,3 +610,39 @@ func TestRuleResolveSlashesOnlyThatLock(cur realm, t *testing.T) {
 		t.Fatal("the other job left OpenJobs")
 	}
 }
+
+// Render indexes (#17): open disputes, and one Treasury entry per call that
+// added to it, summing to the balance.
+func TestOpenDisputesIndex(cur realm, t *testing.T) {
+	disputeSetup(cur)
+	_, first := openDispute(cur, phl.MinVouch)
+	_, second := openDispute(cur, phl.MinVouch)
+	eq(t, "two open", 2, int64(openDisputes.Size()))
+	voteAs(cur, juror1, first, "no")
+	voteAs(cur, juror2, first, "no")
+	resolveAs(cur, first)
+	eq(t, "one open", 1, int64(openDisputes.Size()))
+	if !openDisputes.Has(seqKey(second)) || openDisputes.Has(seqKey(first)) {
+		t.Fatal("wrong dispute left in the index")
+	}
+}
+
+func TestTreasuryLogMatchesBalance(cur realm, t *testing.T) {
+	disputeSetup(cur)
+	id := deliveredJob(cur, 10*phl.MinVouch)
+	asUser(cur, dave)
+	Approve(cross(cur), id) // no vouchers: 5% + the 15% voucher share
+	guiltyVerdict(cur, phl.MinVouch)
+	_, nv := openDispute(cur, phl.MinVouch)
+	days(5)
+	resolveAs(cur, nv) // no verdict: refund only, no entry
+
+	eq(t, "two entries", 2, int64(treasuryLog.Size()))
+	e1 := treasuryLog.Get(seqKey(1)).(*treasuryEntry)
+	e2 := treasuryLog.Get(seqKey(2)).(*treasuryEntry)
+	if e1.Kind != "job_completed" || e1.JobID != id || e2.Kind != "guilty_verdict" {
+		t.Fatalf("entries: %s job %d, %s", e1.Kind, e1.JobID, e2.Kind)
+	}
+	eq(t, "fee entry", 2*phl.MinVouch, e1.Amount)
+	eq(t, "entries sum to the balance", TreasuryBalance(), e1.Amount+e2.Amount)
+}

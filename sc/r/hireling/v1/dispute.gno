@@ -110,6 +110,7 @@ func OpenDispute(cur realm, jobID uint64, evidence string) uint64 {
 		jurors:   eligibleJurors(getProfile(j.Agent), j),
 	}
 	disputes.Set(seqKey(d.ID), d)
+	openDisputes.Set(seqKey(d.ID), d.ID)
 	j.DisputeID = d.ID
 	j.Status = JobDisputed
 	chain.Emit("DisputeOpened",
@@ -186,6 +187,8 @@ func Resolve(cur realm, disputeID uint64) {
 	j := mustJob(d.JobID)
 	d.Resolved = true
 	d.Outcome = outcome
+	openDisputes.Remove(seqKey(d.ID))
+	before := treasury
 	result := "no_verdict"
 	switch outcome {
 	case phl.Guilty:
@@ -199,6 +202,7 @@ func Resolve(cur realm, disputeID uint64) {
 		closeAccepted(getProfile(j.Agent), j, false)
 		refundHirer(d, j)
 	}
+	logTreasury(before, result+"_verdict", j.ID) // a no_verdict refund adds nothing
 	chain.Emit("DisputeResolved",
 		"id", idString(disputeID),
 		"jobId", idString(j.ID),
