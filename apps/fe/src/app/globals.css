@@ -95,6 +95,10 @@
   --flute-glow: color-mix(in srgb, var(--signal) 28%, transparent);
   /* Hero backdrop: the seven glow ellipses and the 88 glass flutes of the Hero frame. */
   --hero-base: #000006;
+  --tile-bg: #ffffff08;
+  --tile-line: #ffffff26;
+  --tile-cell-line: #ffffff1f;
+  --tile-panel-end: #1b2470;
   --hb-wedge: radial-gradient(closest-side, #000006 0%, #000006 45%, #00000600 100%);
   --hb-field: radial-gradient(closest-side, #0b37c4 0%, #061a66b3 60%, #00000600 100%);
   --hb-lower: radial-gradient(closest-side, #1a3fd9b3 0%, #0a1e8a00 100%);
@@ -134,6 +138,10 @@
   --hb-core: radial-gradient(closest-side, #3fe0ff54 0%, #3fe0ff00 100%);
   --hb-diag: radial-gradient(closest-side, #ffffff8f 0%, #ffffff00 100%);
   --hb-core-op: 1;
+  --tile-bg: #ffffff;
+  --tile-line: #e1e5f2;
+  --tile-cell-line: #e1e5f2;
+  --tile-panel-end: #dde2f7;
   --hero-flute: linear-gradient(90deg, #ffffffb3 0%, #ffffff00 35%, #8fa2ff14 75%, #6f80f04d 100%);
 }
 

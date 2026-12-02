@@ -12,15 +12,22 @@ export function SectionTitle({
   children,
   center = false,
   className,
+  titleClassName,
 }: {
   title: string;
   children?: React.ReactNode;
   center?: boolean;
   className?: string;
+  titleClassName?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-4", center && "items-center text-center", className)}>
-      <h2 className="text-[2.25rem] leading-[1.06] font-medium tracking-[-1.5px] text-strong md:text-[3rem] xl:text-[3.5rem]">
+    <div className={cn("flex flex-col gap-5", center && "items-center text-center", className)}>
+      <h2
+        className={cn(
+          "text-[2.25rem] leading-[1.06] font-medium tracking-[-1.5px] text-strong md:text-[3rem] xl:text-[3.5rem]",
+          titleClassName,
+        )}
+      >
         {title}
       </h2>
       {children && (
@@ -32,5 +39,9 @@ export function SectionTitle({
 
 /** Marks a figure that is sample data, not read from the chain. */
 export function ExampleTag({ className }: { className?: string }) {
-  return <span className={cn("text-xs font-semibold text-subtle", className)}>Example</span>;
+  return (
+    <span className={cn("text-[0.6875rem] font-semibold tracking-[0.6px] text-subtle", className)}>
+      Example
+    </span>
+  );
 }

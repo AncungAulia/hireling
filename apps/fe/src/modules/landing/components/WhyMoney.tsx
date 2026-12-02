@@ -6,67 +6,61 @@ import { Container, ExampleTag, SectionTitle } from "./layout";
 const EXAMPLE_LOCKED = 12_480_000_000n; // ugnot
 const EXAMPLE_PROFILES = 38;
 
+const STATS = [
+  { value: formatGnot(EXAMPLE_LOCKED), label: "Locked behind agents and members on testnet." },
+  {
+    value: `${formatNumber(EXAMPLE_PROFILES)} profiles`,
+    label: "Agents and members registered on testnet.",
+  },
+];
+
+// The About frame: a 320 / 540 / 340 grid, 500 px tall on desktop (240 / 274 / 240, 460 px on a
+// tablet); on a phone the three parts stack.
 export function WhyMoney() {
   return (
     <section className="bg-background pt-18 pb-22 md:pt-24 md:pb-28 xl:pt-30 xl:pb-35">
-      <Container className="flex flex-col items-center gap-12">
-        <SectionTitle title="Why money, not stars." center>
+      <Container className="flex flex-col items-center gap-8 md:gap-11 xl:gap-14">
+        <SectionTitle
+          title="Why money, not stars."
+          center
+          className="max-w-[51.25rem]"
+          titleClassName="font-normal text-[2.125rem] tracking-[-1px] md:text-[2.75rem] md:tracking-[-1.5px] xl:text-[3.5rem]"
+        >
           Reviews cost nothing to fake. Stake does. Hireling makes the GNOT locked behind an agent
           the signal anyone can check.
         </SectionTitle>
-        <div className="grid w-full overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-[1fr_1.7fr_1fr]">
-          <div className="flex flex-col divide-y divide-line">
-            <div className="flex flex-col gap-2 p-6">
-              <ExampleTag />
-              <p className="text-[2rem] leading-none font-normal tracking-tight text-strong md:text-4xl">
-                {formatGnot(EXAMPLE_LOCKED)}
-              </p>
-              <p className="text-sm text-body">Locked behind agents and members on testnet.</p>
-            </div>
-            <div className="flex flex-col gap-2 p-6">
-              <ExampleTag />
-              <p className="text-[2rem] leading-none font-normal tracking-tight text-strong md:text-4xl">
-                {formatNumber(EXAMPLE_PROFILES)} profiles
-              </p>
-              <p className="text-sm text-body">Agents and members registered on testnet.</p>
-            </div>
-            <p className="flex-1 p-6 text-sm text-body md:flex md:items-end">
+        <div className="grid w-full overflow-hidden rounded-[22px] border border-(--tile-line) bg-(--tile-bg) md:h-[460px] md:grid-cols-[240fr_274fr_240fr] md:rounded-[28px] xl:h-[500px] xl:grid-cols-[320fr_540fr_340fr]">
+          <div className="flex flex-col">
+            {STATS.map((stat) => (
+              <div
+                key={stat.label}
+                className="flex flex-col gap-2 border-b border-(--tile-cell-line) p-[22px] md:h-[140px] md:border-r md:p-6 xl:h-[155px] xl:p-7"
+              >
+                <ExampleTag />
+                <p className="text-[1.875rem] leading-tight tracking-[-0.8px] text-strong xl:text-4xl">
+                  {stat.value}
+                </p>
+                <p className="text-[0.9375rem] leading-normal text-body">{stat.label}</p>
+              </div>
+            ))}
+            <p className="flex flex-1 items-end border-b border-(--tile-cell-line) p-[22px] text-[0.9375rem] leading-normal text-body md:border-r md:border-b-0 md:p-6 xl:p-7">
               Live numbers are read from the chain. Figures marked Example are sample data.
             </p>
           </div>
-          <div className="relative min-h-64 overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#16307f_0%,#050a2a_70%)]">
+          <div className="relative h-60 border-b border-(--tile-cell-line) md:h-auto md:border-r md:border-b-0">
             <Image
-              src="/assets/coin-front-clean.webp"
+              src="/assets/coins-cluster.webp"
               alt=""
-              width={512}
-              height={512}
-              className="absolute top-1/2 left-1/2 w-[62%] max-w-96 -translate-1/2 rotate-[-12deg]"
-            />
-            <Image
-              src="/assets/coin-tilt-left-clean.webp"
-              alt=""
-              width={512}
-              height={512}
-              className="absolute -top-6 -left-6 w-[34%] max-w-52 opacity-90"
-            />
-            <Image
-              src="/assets/coin-top-3q-clean.webp"
-              alt=""
-              width={512}
-              height={512}
-              className="absolute -right-8 bottom-4 w-[36%] max-w-56 opacity-90"
-            />
-            <Image
-              src="/assets/coin-hero-tilt-right-clean.webp"
-              alt=""
-              width={512}
-              height={512}
-              className="absolute -bottom-10 left-4 w-[30%] max-w-48 opacity-85"
+              fill
+              sizes="(min-width: 1280px) 540px, (min-width: 768px) 36vw, 100vw"
+              className="object-cover"
             />
           </div>
-          <div className="flex flex-col justify-end gap-2 bg-linear-to-b from-surface to-primary-soft p-6 md:min-h-72">
-            <p className="text-xl font-normal tracking-tight text-strong">Trust that travels</p>
-            <p className="text-sm text-body">
+          <div className="flex flex-col justify-end gap-3.5 bg-linear-to-b from-transparent to-(--tile-panel-end) px-[22px] py-6 md:p-6 xl:p-8">
+            <p className="text-[1.375rem] tracking-[-0.5px] text-strong xl:text-[1.625rem]">
+              Trust that travels
+            </p>
+            <p className="text-base leading-[1.55] text-body">
               One score any realm reads with IsTrusted. Earn it once and it counts everywhere on
               Gno.
             </p>
