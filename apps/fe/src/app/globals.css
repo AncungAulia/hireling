@@ -351,11 +351,7 @@
   display: none;
 }
 
-/* Intro (src/modules/landing/intro): the page does not scroll, and the header logo waits for the
-   intro's mark to land in its place. */
+/* Intro (src/modules/landing/intro): the page does not scroll while it plays. */
 html[data-intro="playing"] {
   overflow: hidden;
-}
-[data-intro="playing"] [data-header] a[href="#top"] {
-  opacity: 0;
 }

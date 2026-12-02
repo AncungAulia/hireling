@@ -13,6 +13,10 @@ gsap.registerPlugin(CustomEase, DrawSVGPlugin, MorphSVGPlugin);
 const OUT = CustomEase.create("hl-intro-out", `M0,0 C${EASE_OUT} 1,1`);
 
 export type IntroVariant = "coins" | "morph" | "draw";
+export type IntroEnding = "fade" | "zoom" | "flutes";
+
+/** Vertical strips of the flutes ending. */
+const STRIPS = 44;
 
 // The Hireling mark (design/logo/hireling-mark.svg): two coins joined by one band.
 const BAND =
@@ -23,12 +27,20 @@ const WORD = "Hireling";
 const COIN_IMG = "/assets/coin-front-clean.webp";
 
 /**
- * A once-per-visit intro: the Hireling mark forms in one of three ways, flies into the header
- * logo's place, and the dark curtain lifts onto the hero. Click or any key skips it. With reduced
+ * A once-per-visit intro: the Hireling mark forms in one of three ways (variant), then
+ * leaves in one of three ways (ending) while the hero plays behind it. Click or any key skips it. With reduced
  * motion it does not play. While it plays, <html data-intro="playing"> holds the hero's own
  * entrance (LandingMotion) until INTRO_DONE.
  */
-export function Intro({ variant, onDone }: { variant: IntroVariant; onDone: () => void }) {
+export function Intro({
+  variant,
+  ending = "fade",
+  onDone,
+}: {
+  variant: IntroVariant;
+  ending?: IntroEnding;
+  onDone: () => void;
+}) {
   const root = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -106,23 +118,34 @@ export function Intro({ variant, onDone }: { variant: IntroVariant; onDone: () =
       // The word rises letter by letter.
       tl.to(q("[data-letter]"), { yPercent: 0, duration: 0.7, stagger: 0.035 }, "-=0.35");
 
-      // The mark flies into the header logo's place while the curtain lifts.
-      tl.add(() => {
-        const target = document.querySelector("[data-header] a[href='#top']");
-        const group = q("[data-group]")[0] as HTMLElement | undefined;
-        if (!target || !group) return;
-        const from = group.getBoundingClientRect();
-        const to = target.getBoundingClientRect();
-        gsap.to(group, {
-          x: to.left + to.width / 2 - (from.left + from.width / 2),
-          y: to.top + to.height / 2 - (from.top + from.height / 2),
-          scale: to.width / from.width,
-          duration: 1,
-          ease: OUT,
-        });
-        window.dispatchEvent(new Event(INTRO_DONE));
-      }, "+=0.35");
-      tl.to(q("[data-curtain]"), { clipPath: "inset(0% 0% 100% 0%)", duration: 1, ease: OUT }, "<");
+      // The intro leaves and the hero plays behind it. Nothing flies or slides; one of three exits.
+      tl.addLabel("out", "+=0.45");
+      tl.add(() => window.dispatchEvent(new Event(INTRO_DONE)), "out");
+      if (ending === "fade") {
+        // The mark drifts forward and blurs away while the dark fades.
+        tl.to(
+          q("[data-group]"),
+          { opacity: 0, scale: 1.08, filter: "blur(10px)", duration: 0.7 },
+          "out",
+        ).to(q("[data-curtain]"), { opacity: 0, duration: 0.9 }, "out+=0.1");
+      } else if (ending === "zoom") {
+        // The camera passes through the mark.
+        tl.to(
+          q("[data-group]"),
+          { scale: 12, opacity: 0, duration: 1, transformOrigin: "15% 50%" },
+          "out",
+        ).to(q("[data-curtain]"), { opacity: 0, duration: 0.8 }, "out+=0.15");
+      } else {
+        // The dark splits into the hero's flutes, which thin out from the centre.
+        tl.set(q("[data-curtain]"), { opacity: 0 }, "out")
+          .set(q("[data-strips]"), { opacity: 1 }, "out")
+          .to(q("[data-group]"), { opacity: 0, scale: 0.96, duration: 0.5 }, "out")
+          .to(
+            q("[data-strip]"),
+            { scaleX: 0, duration: 0.9, stagger: { each: 0.012, from: "center" } },
+            "out+=0.1",
+          );
+      }
       tl.to({}, { duration: 1 });
 
       const skip = () => tl.progress(1);
@@ -134,11 +157,17 @@ export function Intro({ variant, onDone }: { variant: IntroVariant; onDone: () =
       ctx.revert();
       delete html.dataset.intro;
     };
-  }, [variant, onDone]);
+  }, [variant, ending, onDone]);
 
   return (
     <div ref={root} className="fixed inset-0 z-60 text-(--hero-ink)" aria-hidden>
-      <div data-curtain className="absolute inset-0 bg-(--hero-base) [clip-path:inset(0%)]" />
+      <div data-curtain className="absolute inset-0 bg-(--hero-base)" />
+      <div data-strips className="absolute inset-0 flex opacity-0">
+        {Array.from({ length: STRIPS }, (_, i) => (
+          // Each strip overlaps the next by a pixel, so no hairline shows between them.
+          <span key={i} data-strip className="-mr-px h-full flex-1 bg-(--hero-base)" />
+        ))}
+      </div>
       <div className="absolute inset-0 flex items-center justify-center">
         {/* Four times the header logo (24 px mark, 8 px gap, 18 px word), so it lands exactly. */}
         <div data-group className="flex items-center gap-8">
