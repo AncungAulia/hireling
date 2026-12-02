@@ -54,7 +54,7 @@ func richSource() *fakeSource {
 	s.vouches[auditBot] = []voucherRow{{Addr: bob, Name: evilText, Amount: 5 * gnotU, Status: "active"}}
 	s.folio[bob] = []vouchRow{
 		{Agent: auditBot, Name: evilText, Stake: 5 * gnotU, Status: "active", Rewards: gnotU},
-		{Agent: noCapAgent, Name: evilText, Stake: 5 * gnotU, Status: "warmup", At: nowUnix + day},
+		{Agent: noCapAgent, Name: evilText, Stake: 5 * gnotU, Status: "warmup", At: nowUnix + daySec},
 	}
 	s.claimRows = map[address][]claimRow{newbie: {
 		{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix},
@@ -67,7 +67,7 @@ func richSource() *fakeSource {
 		s.jobViews[id] = j
 	}
 	fresh := jobAt("open")
-	fresh.AcceptDeadline = nowUnix + day
+	fresh.AcceptDeadline = nowUnix + daySec
 	add(1, fresh)
 	late := jobAt("open")
 	late.AcceptDeadline = nowUnix - 1
@@ -95,10 +95,10 @@ func richSource() *fakeSource {
 	for id, d := range map[uint64]disputeView{3: disputeAt(), 4: ready, 5: over, 6: done} {
 		d.ID, d.AgentName, d.HirerName, d.Evidence = id, evilText, evilText, evilText
 		s.disputeViews[id] = d
-		s.voteRows[id] = []voteRow{{Juror: juror1, Name: evilText, Choice: "yes", Reason: evilText}}
+		s.voteRows[id] = []voteRow{{Juror: rjuror1, Name: evilText, Choice: "yes", Reason: evilText}}
 	}
-	s.council = []councilRow{{Addr: juror1, Name: evilText, Since: nowUnix}}
-	s.changes = []changeRow{{ID: 1, Member: juror2, Name: evilText, Add: true, At: nowUnix + day}}
+	s.council = []councilRow{{Addr: rjuror1, Name: evilText, Since: nowUnix}}
+	s.changes = []changeRow{{ID: 1, Member: rjuror2, Name: evilText, Add: true, At: nowUnix + daySec}}
 	s.latest = []latestJobRow{{ID: 1, Agent: auditBot, AgentName: evilText, Price: gnotU, Status: "open", Updated: nowUnix}}
 	s.agents = []agentRow{{Addr: auditBot, Name: evilText, Score: 1, Stake: gnotU}}
 	return s

@@ -15,9 +15,6 @@ const gnotU = 1_000_000
 
 var (
 	auditBot = testutils.TestAddress("auditbot")
-	alice    = testutils.TestAddress("alice")
-	bob      = testutils.TestAddress("bob")
-	carol    = testutils.TestAddress("carol")
 	newbie   = testutils.TestAddress("newbie")
 	nowUnix  = int64(1795867200) // 28 Nov 2026, 12:00 UTC
 )
@@ -492,12 +489,12 @@ func TestPresets(t *testing.T) {
 }
 
 func TestFormatting(t *testing.T) {
-	uassert.Equal(t, "1.5 GNOT", gnot(1_500_000))
-	uassert.Equal(t, "0.1 GNOT", gnot(100_000))
-	uassert.Equal(t, "0.000001 GNOT", gnot(1))
-	uassert.Equal(t, "0 GNOT", gnot(0))
-	uassert.Equal(t, "1,234 GNOT", gnot(1_234_000_000))
-	uassert.Equal(t, "1,234,567.89 GNOT", gnot(1_234_567_890_000))
+	uassert.Equal(t, "1.5 GNOT", gnotText(1_500_000))
+	uassert.Equal(t, "0.1 GNOT", gnotText(100_000))
+	uassert.Equal(t, "0.000001 GNOT", gnotText(1))
+	uassert.Equal(t, "0 GNOT", gnotText(0))
+	uassert.Equal(t, "1,234 GNOT", gnotText(1_234_000_000))
+	uassert.Equal(t, "1,234,567.89 GNOT", gnotText(1_234_567_890_000))
 	uassert.Equal(t, "1.2", pctFactor(120))
 	uassert.Equal(t, "1.0", pctFactor(100))
 	uassert.Equal(t, "0.75", pctFactor(75))

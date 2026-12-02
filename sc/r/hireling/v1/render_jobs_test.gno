@@ -4,14 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	"gno.land/p/nt/urequire/v0"
 )
 
-var dave = testutils.TestAddress("dave")
-
-const day = int64(86400)
+const daySec = int64(86400)
 
 // jobAt is job 12 from the spec (AuditBot for Dave, 50 GNOT) in the given
 // status, with times counted back from nowUnix.
@@ -19,16 +16,16 @@ func jobAt(status string) jobView {
 	j := jobView{
 		ID: 12, Agent: auditBot, AgentName: "AuditBot", Hirer: dave, HirerName: "Dave", Price: 50 * gnotU,
 		Brief: "Review gno.land/r/dave/shop. Acceptance: list every finding.", Status: status,
-		CreatedAt: nowUnix - 4*day, Deadline: nowUnix + 3*day, AcceptDeadline: nowUnix - 2*day, Deposit: 5 * gnotU,
+		CreatedAt: nowUnix - 4*daySec, Deadline: nowUnix + 3*daySec, AcceptDeadline: nowUnix - 2*daySec, Deposit: 5 * gnotU,
 	}
-	j.AcceptDeadline = j.CreatedAt + 2*day
+	j.AcceptDeadline = j.CreatedAt + 2*daySec
 	switch status {
 	case "in_progress":
 		j.AcceptedAt = j.CreatedAt + 90*60
 	case "delivered", "disputed", "completed":
 		j.AcceptedAt = j.CreatedAt + 90*60
-		j.DeliveredAt = nowUnix - 1*day
-		j.DisputeEnds = j.DeliveredAt + 3*day
+		j.DeliveredAt = nowUnix - 1*daySec
+		j.DisputeEnds = j.DeliveredAt + 3*daySec
 		j.Result = "3 findings."
 	}
 	if status == "disputed" {
@@ -124,20 +121,20 @@ func TestRenderJobStepsOnlyShowWhatHappened(t *testing.T) {
 	uassert.False(t, strings.Contains(prog, "Dispute window ends"))
 
 	del := jobPage(jobAt("delivered"))
-	uassert.True(t, strings.Contains(del, "| Created | "+utc(nowUnix-4*day)+" |\n"))
+	uassert.True(t, strings.Contains(del, "| Created | "+utc(nowUnix-4*daySec)+" |\n"))
 	uassert.True(t, strings.Contains(del, "| Accepted | "))
-	uassert.True(t, strings.Contains(del, "| Delivered | "+utc(nowUnix-1*day)+" |\n"))
-	uassert.True(t, strings.Contains(del, "| Dispute window ends | "+utc(nowUnix+2*day)+", in 2 days |\n"))
+	uassert.True(t, strings.Contains(del, "| Delivered | "+utc(nowUnix-1*daySec)+" |\n"))
+	uassert.True(t, strings.Contains(del, "| Dispute window ends | "+utc(nowUnix+2*daySec)+", in 2 days |\n"))
 
 	done := jobPage(jobAt("completed"))
-	uassert.True(t, strings.Contains(done, "| Dispute window ends | "+utc(nowUnix+2*day)+", in 2 days |\n"))
+	uassert.True(t, strings.Contains(done, "| Dispute window ends | "+utc(nowUnix+2*daySec)+", in 2 days |\n"))
 }
 
 func TestRenderJobOpenActions(t *testing.T) {
 	// Before the accept deadline: Accept and Cancel for the agent or owner.
 	j := jobAt("open")
-	j.CreatedAt = nowUnix - 1*day
-	j.AcceptDeadline = nowUnix + 1*day
+	j.CreatedAt = nowUnix - 1*daySec
+	j.AcceptDeadline = nowUnix + 1*daySec
 	out := jobPage(j)
 	uassert.True(t, strings.Contains(out, `$help&func=AcceptJob&id=12" label="Accept job 12" variant="info" />`))
 	uassert.True(t, strings.Contains(out, `$help&func=CancelJob&id=12" label="Cancel job 12" variant="outline" />`))
@@ -189,8 +186,8 @@ func TestRenderJobDeliveredActions(t *testing.T) {
 
 	// After T: Release only.
 	j := jobAt("delivered")
-	j.DeliveredAt = nowUnix - 4*day
-	j.DisputeEnds = nowUnix - 1*day
+	j.DeliveredAt = nowUnix - 4*daySec
+	j.DisputeEnds = nowUnix - 1*daySec
 	late := jobPage(j)
 	uassert.True(t, strings.Contains(late, `$help&func=Release&id=12" label="Release job 12" variant="success" />`))
 	uassert.False(t, strings.Contains(late, "func=Approve"))

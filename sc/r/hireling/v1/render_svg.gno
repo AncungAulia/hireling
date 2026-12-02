@@ -151,9 +151,9 @@ func scoreSVG(v profileView, p paramsView) string {
 		vouchers = 0
 	}
 	d.text(500, 58, "Owner", "class=\"m\"")
-	d.text(500, 84, gnot(owner), "class=\"v\"")
+	d.text(500, 84, gnotText(owner), "class=\"v\"")
 	d.text(690, 58, "Vouchers", "class=\"m\"")
-	d.text(690, 84, gnot(vouchers), "class=\"v\"")
+	d.text(690, 84, gnotText(vouchers), "class=\"v\"")
 	total := owner + vouchers
 	if total <= 0 || vouchers == 0 {
 		d.rect(500, 112, 375, 12, 6, "fill=\"#FFFFFF\"")
@@ -173,12 +173,12 @@ func scoreSVG(v profileView, p paramsView) string {
 	d.text(875, 148, si(100-ownPct)+"% vouchers", "class=\"m\" text-anchor=\"end\"")
 	d.rect(40, 196, 835, 1, 0, "fill=\"#FFFFFF\" opacity=\"0.12\"")
 
-	stats := [][2]string{{gnot(v.TotalStake), "at stake"}, {si(v.Counted), "vouchers counted"}}
+	stats := [][2]string{{gnotText(v.TotalStake), "at stake"}, {si(v.Counted), "vouchers counted"}}
 	if v.Kind == "agent" {
-		stats = append(stats, [2]string{gnot(v.CapacityLeft), "capacity for new jobs"},
-			[2]string{gnot(freeStake(v)) + " free", "of " + gnotNumber(v.SelfStake) + " self-stake, " + gnotNumber(v.LockedStake) + " locked"})
+		stats = append(stats, [2]string{gnotText(v.CapacityLeft), "capacity for new jobs"},
+			[2]string{gnotText(freeStake(v)) + " free", "of " + gnotNumber(v.SelfStake) + " self-stake, " + gnotNumber(v.LockedStake) + " locked"})
 	} else {
-		stats = append(stats, [2]string{gnot(v.SelfStake), "self-stake"})
+		stats = append(stats, [2]string{gnotText(v.SelfStake), "self-stake"})
 	}
 	for i, s := range stats {
 		d.text(40+210*i, 242, s[0], "class=\"n\"")
@@ -189,12 +189,12 @@ func scoreSVG(v profileView, p paramsView) string {
 
 func scoreAlt(v profileView, p paramsView) string {
 	owner := v.SelfStake
-	alt := "Trust score " + itoa(v.Score) + " for " + short(v.Addr) + ". " + gnot(v.TotalStake) + " at stake, " +
+	alt := "Trust score " + itoa(v.Score) + " for " + short(v.Addr) + ". " + gnotText(v.TotalStake) + " at stake, " +
 		gnotNumber(owner) + " from the owner and " + gnotNumber(v.TotalStake-owner) + " from vouchers. " +
 		plural(v.Counted, "voucher") + " counted, +" + si(v.BonusPct) + "% diversity, " + si(v.Strikes) + " of " + si(p.StrikeLimit) + " strikes."
 	if v.Kind == "agent" {
-		alt += " Self-stake " + gnot(v.SelfStake) + ", " + gnotNumber(v.LockedStake) + " locked, " + gnotNumber(freeStake(v)) +
-			" free. " + gnot(v.CapacityLeft) + " capacity for new jobs"
+		alt += " Self-stake " + gnotText(v.SelfStake) + ", " + gnotNumber(v.LockedStake) + " locked, " + gnotNumber(freeStake(v)) +
+			" free. " + gnotText(v.CapacityLeft) + " capacity for new jobs"
 	}
 	return alt
 }
@@ -245,7 +245,7 @@ func boardSVG(rows []agentRow) string {
 		identicon(d, 209, y+12, r.Addr)
 		d.text(265, y+30, short(r.Addr), "class=\"a\"")
 		d.text(265, y+50, "trust score "+itoa(r.Score), "class=\"m\" fill=\""+subFill+"\"")
-		d.text(733, y+38, gnot(r.Stake), "class=\"v\" fill=\""+stakeFill+"\" text-anchor=\"end\"")
+		d.text(733, y+38, gnotText(r.Stake), "class=\"v\" fill=\""+stakeFill+"\" text-anchor=\"end\"")
 	}
 	return d.String()
 }
@@ -253,7 +253,7 @@ func boardSVG(rows []agentRow) string {
 func boardAlt(rows []agentRow) string {
 	parts := make([]string, 0, len(rows))
 	for i, r := range rows {
-		parts = append(parts, si(i+1)+". "+short(r.Addr)+", score "+itoa(r.Score)+", "+gnot(r.Stake))
+		parts = append(parts, si(i+1)+". "+short(r.Addr)+", score "+itoa(r.Score)+", "+gnotText(r.Stake))
 	}
 	head := "Top " + si(len(rows)) + " agents by trust score: "
 	if len(rows) == 1 {
@@ -393,7 +393,7 @@ func statsSVG(st homeStats) string {
 		d.circle(lx, ly, 11, "class=\"a3\" opacity=\"0.25\"")
 		d.circle(lx, ly, 5, "class=\"a3\"")
 		delta := trail[len(trail)-1] - trail[len(trail)-2]
-		d.text(x0+20, 276, "+"+gnot(delta)+" in the latest entry", "class=\"mu n\"")
+		d.text(x0+20, 276, "+"+gnotText(delta)+" in the latest entry", "class=\"mu n\"")
 	} else {
 		d.text(x0+20, 276, "Fees and slashes land here", "class=\"mu n\"")
 	}
@@ -422,10 +422,10 @@ func statsAlt(st homeStats) string {
 	if total := st.OwnerStake + st.VoucherStake; total > 0 {
 		pct = int(st.VoucherStake * 100 / total)
 	}
-	return gnot(st.TotalStake) + " at stake, " + si(pct) + "% from vouchers. " +
+	return gnotText(st.TotalStake) + " at stake, " + si(pct) + "% from vouchers. " +
 		plural(st.Profiles, "profile") + ", " + plural(st.Agents, "agent") + " and " + plural(st.Members, "member") + ". " +
 		plural(openJobs(st), "job") + " open now: " + si(st.JobsWaiting) + " waiting, " + si(st.JobsInProgress) + " in progress, " +
-		si(st.JobsDisputed) + " disputed. " + gnot(st.Treasury) + " in the Guild Treasury."
+		si(st.JobsDisputed) + " disputed. " + gnotText(st.Treasury) + " in the Guild Treasury."
 }
 
 // §12 Trust graph v2 on the agent page.
@@ -666,8 +666,8 @@ func graphSVG(v profileView, rows []voucherRow, total int) string {
 	glance := [][2]string{
 		{"Vouchers active", si(v.ActiveVouchers)},
 		{"Warming up", si(v.WarmingVouchers)},
-		{"Owner stake", gnot(v.SelfStake)},
-		{"Total at stake", gnot(v.TotalStake)},
+		{"Owner stake", gnotText(v.SelfStake)},
+		{"Total at stake", gnotText(v.TotalStake)},
 	}
 	for i, g := range glance {
 		y := 394 + 24*i
@@ -695,7 +695,7 @@ func (d *svgDoc) chip(nd graphNode) {
 	if x+cw > graphW-16 {
 		x = graphW - 16 - cw
 	}
-	value, fill := gnot(nd.stake), "#8FA2FF"
+	value, fill := gnotText(nd.stake), "#8FA2FF"
 	switch nd.status {
 	case "owner":
 		value += ", owner"
@@ -712,5 +712,5 @@ func (d *svgDoc) chip(nd graphNode) {
 
 func graphAlt(v profileView, total int) string {
 	return "Trust graph of " + short(v.Addr) + ", score " + itoa(v.Score) + ", " + plural(total, "voucher") +
-		" including the owner, " + gnot(v.TotalStake) + " at stake"
+		" including the owner, " + gnotText(v.TotalStake) + " at stake"
 }

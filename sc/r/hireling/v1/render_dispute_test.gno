@@ -10,9 +10,9 @@ import (
 )
 
 var (
-	juror1 = testutils.TestAddress("juror1")
-	juror2 = testutils.TestAddress("juror2")
-	juror3 = testutils.TestAddress("juror3")
+	rjuror1 = testutils.TestAddress("rjuror1")
+	rjuror2 = testutils.TestAddress("rjuror2")
+	rjuror3 = testutils.TestAddress("rjuror3")
 )
 
 func (f *fakeSource) dispute(id uint64) (disputeView, bool) {
@@ -36,15 +36,15 @@ func disputeAt() disputeView {
 	return disputeView{
 		ID: 3, JobID: 12, Hirer: dave, HirerName: "Dave", Agent: auditBot, AgentName: "AuditBot",
 		Price: 50 * gnotU, Deposit: 5 * gnotU, Evidence: "The result claims 3 findings, but the brief lists 5.",
-		VotingEnds: nowUnix + 2*day, Voted: 2, Eligible: 3,
+		VotingEnds: nowUnix + 2*daySec, Voted: 2, Eligible: 3,
 	}
 }
 
 func votesAt() []voteRow {
 	return []voteRow{
-		{Juror: juror1, Name: "Juror1", Choice: "yes", Reason: "Missed two required checks."},
-		{Juror: juror2, Name: "Juror2", Choice: "no", Reason: "The brief did not require line numbers."},
-		{Juror: juror3, Name: "Juror3"},
+		{Juror: rjuror1, Name: "Juror1", Choice: "yes", Reason: "Missed two required checks."},
+		{Juror: rjuror2, Name: "Juror2", Choice: "no", Reason: "The brief did not require line numbers."},
+		{Juror: rjuror3, Name: "Juror3"},
 	}
 }
 
@@ -61,12 +61,12 @@ func TestRenderDisputeHeaderEvidenceAndVotes(t *testing.T) {
 	out := disputePage(disputeAt(), votesAt(), "dispute/3")
 	uassert.True(t, strings.HasPrefix(out, "# Dispute 3\n\n"))
 	uassert.True(t, strings.Contains(out, "Dave "+tick+short(dave)+tick+" against AuditBot "+tick+short(auditBot)+tick+" on [job 12](:job/12).\n"))
-	uassert.True(t, strings.Contains(out, "Deposit 5 GNOT. Voting ends "+utc(nowUnix+2*day)+".\n"))
+	uassert.True(t, strings.Contains(out, "Deposit 5 GNOT. Voting ends "+utc(nowUnix+2*daySec)+".\n"))
 	uassert.True(t, strings.Contains(out, "## Evidence\n\n> The result claims 3 findings, but the brief lists 5\\.\n"))
 	uassert.True(t, strings.Contains(out, "| Juror | Vote | Reason |\n|---|---|---|\n"))
-	uassert.True(t, strings.Contains(out, "| Juror1 "+tick+short(juror1)+tick+` | <gno-icon name="caution" /> guilty | Missed two required checks`))
-	uassert.True(t, strings.Contains(out, "| Juror2 "+tick+short(juror2)+tick+` | <gno-icon name="close-circle" /> not guilty | `))
-	uassert.True(t, strings.Contains(out, "| Juror3 "+tick+short(juror3)+tick+` | <gno-icon name="clock" /> waiting |  |`))
+	uassert.True(t, strings.Contains(out, "| Juror1 "+tick+short(rjuror1)+tick+` | <gno-icon name="caution" /> guilty | Missed two required checks`))
+	uassert.True(t, strings.Contains(out, "| Juror2 "+tick+short(rjuror2)+tick+` | <gno-icon name="close-circle" /> not guilty | `))
+	uassert.True(t, strings.Contains(out, "| Juror3 "+tick+short(rjuror3)+tick+` | <gno-icon name="clock" /> waiting |  |`))
 	uassert.True(t, strings.Contains(out, "\n2 of 3 voted. A verdict needs a majority of eligible jurors who did not abstain, and at least 2 matching votes. Jurors who have not voted still count.\n"))
 }
 
@@ -91,7 +91,7 @@ func TestRenderDisputeReasonStaysInItsCell(t *testing.T) {
 	out := disputePage(disputeAt(), votes, "dispute/3")
 	row := ""
 	for _, line := range strings.Split(out, "\n") {
-		if strings.Contains(line, short(juror1)) {
+		if strings.Contains(line, short(rjuror1)) {
 			row = line
 		}
 	}

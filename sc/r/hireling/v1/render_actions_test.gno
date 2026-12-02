@@ -34,7 +34,7 @@ func renderWith(s viewSource, path string) string {
 
 func TestClaimsListedOnAgentPageWithoutProfile(t *testing.T) {
 	s := withClaims(newbie,
-		claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix - day},
+		claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix - daySec},
 		claimRow{Owner: carol, Stake: 12_500_000, CreatedAt: nowUnix - 3600})
 	out := renderWith(s, "agent/"+newbie.String())
 	uassert.True(t, strings.HasPrefix(out, "# No profile at "+tick+short(newbie)+tick+"\n"))
@@ -202,8 +202,8 @@ func funcButtons(out, name string) []pageButton {
 func TestVoucherPageOffersUnbondOnlyForActiveStake(t *testing.T) {
 	s := example()
 	s.folio[bob] = append(s.folio[bob],
-		vouchRow{Agent: carol, Name: "WarmBot", Stake: 5 * gnotU, Status: "warmup", At: nowUnix + day},
-		vouchRow{Agent: newbie, Name: "OldBot", Stake: 60 * gnotU, Status: "unbonding", At: nowUnix + day})
+		vouchRow{Agent: carol, Name: "WarmBot", Stake: 5 * gnotU, Status: "warmup", At: nowUnix + daySec},
+		vouchRow{Agent: newbie, Name: "OldBot", Stake: 60 * gnotU, Status: "unbonding", At: nowUnix + daySec})
 	out := renderWith(s, "voucher/"+bob.String())
 	found := funcButtons(out, "RequestUnbond")
 	uassert.Equal(t, 1, len(found))
@@ -218,7 +218,7 @@ func TestVoucherPageOffersUnbondOnlyForActiveStake(t *testing.T) {
 
 func TestVoucherPageHasNoUnbondWithoutActiveStake(t *testing.T) {
 	s := example()
-	s.folio[bob] = []vouchRow{{Agent: carol, Name: "WarmBot", Stake: 5 * gnotU, Status: "warmup", At: nowUnix + day}}
+	s.folio[bob] = []vouchRow{{Agent: carol, Name: "WarmBot", Stake: 5 * gnotU, Status: "warmup", At: nowUnix + daySec}}
 	out := renderWith(s, "voucher/"+bob.String())
 	uassert.False(t, strings.Contains(out, "RequestUnbond"))
 	uassert.False(t, strings.Contains(out, "You type the amount"))

@@ -57,7 +57,7 @@ func renderJob(s viewSource, raw string) string {
 	now := s.now()
 	var b strings.Builder
 	b.WriteString("# Job " + num + "\n\n")
-	b.WriteString(who(j.AgentName, j.Agent) + " for " + who(j.HirerName, j.Hirer) + ". " + gnot(j.Price) + jobMoney(j.Status) + "\n\n")
+	b.WriteString(who(j.AgentName, j.Agent) + " for " + who(j.HirerName, j.Hirer) + ". " + gnotText(j.Price) + jobMoney(j.Status) + "\n\n")
 
 	b.WriteString("| Step | When |\n|---|---|\n")
 	b.WriteString("| Created | " + utc(j.CreatedAt) + " |\n")
@@ -124,7 +124,7 @@ func jobActions(j jobView, num string, now int64) string {
 		if now < j.DisputeEnds {
 			dispute := txlink.NewLink("OpenDispute").AddArgs("jobID", num).SetSend(ugnot(j.Deposit)).URL()
 			b.WriteString(button(txlink.Call("Approve", "id", num), "Approve job "+num, "success") + "  " +
-				button(dispute, "Open a dispute, "+gnot(j.Deposit)+" deposit", "caution") + "\n\n")
+				button(dispute, "Open a dispute, "+gnotText(j.Deposit)+" deposit", "caution") + "\n\n")
 			b.WriteString("Approve and Open a dispute are for the hirer. Open a dispute works until the window ends.\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("Release", "id", num), "Release job "+num, "success") + "\n\n")
@@ -214,7 +214,7 @@ func renderDispute(s viewSource, raw string, page int) string {
 	if d.Resolved || d.VotingEnds <= now {
 		ends = "Voting ended "
 	}
-	b.WriteString("Deposit " + gnot(d.Deposit) + ". " + ends + utc(d.VotingEnds) + ".\n\n")
+	b.WriteString("Deposit " + gnotText(d.Deposit) + ". " + ends + utc(d.VotingEnds) + ".\n\n")
 	b.WriteString("## Evidence\n" + quote(d.Evidence))
 
 	b.WriteString("## Votes\n\n")
@@ -262,19 +262,19 @@ func voteWords(choice string) string {
 
 // outcome has one sentence per effect of the verdict (PRD §5).
 func outcome(d disputeView, p paramsView) string {
-	back := "The hirer gets the job price back, " + gnot(d.Price) + ", and the deposit, " + gnot(d.Deposit) + "."
+	back := "The hirer gets the job price back, " + gnotText(d.Price) + ", and the deposit, " + gnotText(d.Deposit) + "."
 	var b strings.Builder
 	switch d.Result {
 	case "guilty":
 		b.WriteString("Guilty.\n\n" + back + " No bonus.\n\n")
-		b.WriteString("The owner loses " + gnot(int64(p.SlashJobMultiplier)*d.Price) + ", taken from the stake locked for this job.\n\n")
+		b.WriteString("The owner loses " + gnotText(int64(p.SlashJobMultiplier)*d.Price) + ", taken from the stake locked for this job.\n\n")
 		b.WriteString("Vouchers lose up to " + strconv.Itoa(p.VoucherSlashPct) + "% of their stake, at most " +
 			strconv.Itoa(p.SlashJobMultiplier) + "× the job price in total.\n\n")
 		b.WriteString("The agent gets 1 strike.\n\n")
 		b.WriteString("The jurors who voted share the deposit equally. The rest of the slash goes to the [Guild Treasury](:treasury).\n\n")
 	case "not_guilty":
 		b.WriteString("Not guilty.\n\n")
-		b.WriteString("The job is paid out as if nobody had disputed it. The hirer loses the deposit, " + gnot(d.Deposit) + ".\n\n")
+		b.WriteString("The job is paid out as if nobody had disputed it. The hirer loses the deposit, " + gnotText(d.Deposit) + ".\n\n")
 		b.WriteString("The jurors who voted share the deposit equally.\n\n")
 		b.WriteString("No slash and no strike.\n\n")
 	default:
@@ -400,7 +400,7 @@ func councilBase(skip string, jp, dp, cp int) string {
 func renderTreasury(s viewSource, page int) string {
 	var b strings.Builder
 	b.WriteString("# Guild Treasury\n\n")
-	b.WriteString(gnot(s.treasuryBalance()) + ". The treasury has no withdrawal function, so nobody can take it out, including the team.\n\n")
+	b.WriteString(gnotText(s.treasuryBalance()) + ". The treasury has no withdrawal function, so nobody can take it out, including the team.\n\n")
 	b.WriteString("## Incoming funds\n\n")
 	rows, total := s.treasuryIncoming((page-1)*pageSize, pageSize)
 	if total == 0 {
@@ -412,7 +412,7 @@ func renderTreasury(s viewSource, page int) string {
 			if r.Kind == "slash" {
 				src = "Slash after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
 			}
-			b.WriteString("| " + date(r.At) + " | " + src + " | " + gnot(r.Amount) + " |\n")
+			b.WriteString("| " + date(r.At) + " | " + src + " | " + gnotText(r.Amount) + " |\n")
 		}
 		b.WriteString(pagerLinks(":treasury", page, total, "entries"))
 	}
@@ -442,7 +442,7 @@ func latestJobsTable(s viewSource) string {
 		b.WriteString("| Job | Agent | Price | Status | Updated |\n|---|---|---:|---|---|\n")
 		for _, r := range rows {
 			id := strconv.FormatUint(r.ID, 10)
-			b.WriteString("| [#" + id + "](:job/" + id + ") | " + cellWho(r.AgentName, r.Agent) + " | " + gnot(r.Price) + " | " +
+			b.WriteString("| [#" + id + "](:job/" + id + ") | " + cellWho(r.AgentName, r.Agent) + " | " + gnotText(r.Price) + " | " +
 				withIcon(r.Status, strings.ReplaceAll(r.Status, "_", " ")) + " | " + utc(r.Updated) + " |\n")
 		}
 		b.WriteString("\n")

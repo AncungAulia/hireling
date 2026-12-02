@@ -63,9 +63,9 @@ func (f *fakeSource) treasuryIncoming(offset, limit int) ([]incomingRow, int) {
 
 func houseSource() *fakeSource {
 	s := example()
-	s.council = []councilRow{{Addr: juror1, Name: "Juror1", Since: 1795564800}}
-	s.openDisp = []openDisputeRow{{ID: 3, JobID: 12, Voted: 2, Eligible: 3, Ends: nowUnix + 2*day}}
-	s.changes = []changeRow{{ID: 1, Member: testutils.TestAddress("juror4"), Name: "Juror4", Add: true, At: nowUnix + 2*day}}
+	s.council = []councilRow{{Addr: rjuror1, Name: "Juror1", Since: 1795564800}}
+	s.openDisp = []openDisputeRow{{ID: 3, JobID: 12, Voted: 2, Eligible: 3, Ends: nowUnix + 2*daySec}}
+	s.changes = []changeRow{{ID: 1, Member: testutils.TestAddress("juror4"), Name: "Juror4", Add: true, At: nowUnix + 2*daySec}}
 	s.treasury = 70 * gnotU // not the 64.5 of stats(), so the page must use treasuryBalance()
 	s.incoming = []incomingRow{
 		{At: 1795788000, Kind: "fee", JobID: 12, Amount: 2_500_000},
@@ -79,9 +79,9 @@ func TestRenderCouncilPage(t *testing.T) {
 		out := Render("council")
 		uassert.True(t, strings.HasPrefix(out, "# Council\n\n"))
 		uassert.True(t, strings.Contains(out, "Three jurors judge disputes. In this demo the jurors are the Hireling team. A self-governing council is on the roadmap.\n"))
-		uassert.True(t, strings.Contains(out, "| Juror | Since |\n|---|---|\n| Juror1 "+tick+short(juror1)+tick+" | 25 Nov 2026 |\n"))
-		uassert.True(t, strings.Contains(out, "## Open disputes\n\n| Dispute | Job | Votes | Ends |\n|---|---|---:|---|\n| [3](:dispute/3) | [12](:job/12) | 2 of 3 | "+utc(nowUnix+2*day)+" |\n"))
-		uassert.True(t, strings.Contains(out, "## Queued changes\n\n| Change | Takes effect |\n|---|---|\n| Add Juror4 "+tick+short(testutils.TestAddress("juror4"))+tick+" | "+utc(nowUnix+2*day)+" |\n"))
+		uassert.True(t, strings.Contains(out, "| Juror | Since |\n|---|---|\n| Juror1 "+tick+short(rjuror1)+tick+" | 25 Nov 2026 |\n"))
+		uassert.True(t, strings.Contains(out, "## Open disputes\n\n| Dispute | Job | Votes | Ends |\n|---|---|---:|---|\n| [3](:dispute/3) | [12](:job/12) | 2 of 3 | "+utc(nowUnix+2*daySec)+" |\n"))
+		uassert.True(t, strings.Contains(out, "## Queued changes\n\n| Change | Takes effect |\n|---|---|\n| Add Juror4 "+tick+short(testutils.TestAddress("juror4"))+tick+" | "+utc(nowUnix+2*daySec)+" |\n"))
 		uassert.True(t, strings.Contains(out, "\nChanges wait 3 days and never apply to disputes already open.\n"))
 		uassert.True(t, strings.HasSuffix(out, spec_footer))
 	})
@@ -121,7 +121,7 @@ func TestRenderCouncilEscapesNames(t *testing.T) {
 		uassert.False(t, strings.Contains(out, "[y](http://evil)"))
 		uassert.False(t, strings.Contains(strings.ReplaceAll(out, `\<`, ""), "<b>"))
 		for _, line := range strings.Split(out, "\n") {
-			if strings.Contains(line, short(juror1)) {
+			if strings.Contains(line, short(rjuror1)) {
 				uassert.Equal(t, 3, strings.Count(strings.ReplaceAll(line, `\|`, ""), "|"))
 			}
 		}
@@ -132,7 +132,7 @@ func TestRenderCouncilListsArePaged(t *testing.T) {
 	s := houseSource()
 	s.openDisp = nil
 	for i := 0; i < 25; i++ {
-		s.openDisp = append(s.openDisp, openDisputeRow{ID: uint64(100 + i), JobID: uint64(i + 1), Voted: 1, Eligible: 3, Ends: nowUnix + day})
+		s.openDisp = append(s.openDisp, openDisputeRow{ID: uint64(100 + i), JobID: uint64(i + 1), Voted: 1, Eligible: 3, Ends: nowUnix + daySec})
 	}
 	withSource(s, func() {
 		p1 := Render("council")
@@ -177,7 +177,7 @@ func TestRenderTreasuryIncomingIsPaged(t *testing.T) {
 	s := houseSource()
 	s.incoming = nil
 	for i := 0; i < 45; i++ {
-		s.incoming = append(s.incoming, incomingRow{At: nowUnix - int64(i)*day, Kind: "fee", JobID: uint64(i + 1), Amount: gnotU})
+		s.incoming = append(s.incoming, incomingRow{At: nowUnix - int64(i)*daySec, Kind: "fee", JobID: uint64(i + 1), Amount: gnotU})
 	}
 	withSource(s, func() {
 		p1 := Render("treasury")
