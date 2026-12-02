@@ -1,0 +1,4 @@
+register-agent 0xAAA111
+accept-registration 0xBBB222
+vouch-bob 0xCCC333
+vouch-carol 0xDDD444
