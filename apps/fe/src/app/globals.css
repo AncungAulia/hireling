@@ -265,3 +265,22 @@
     transition-property: opacity, color, background-color, border-color !important;
   }
 }
+
+/* Landing motion (see src/modules/landing/motion/LandingMotion.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-pending [data-hero] [data-word],
+  .motion-pending [data-hero-in],
+  .motion-pending [data-hero-card] {
+    opacity: 0;
+  }
+}
+
+/* Cards lift a little under a real pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition: translate 200ms var(--ease-out);
+  }
+  .lift:hover {
+    translate: 0 -4px;
+  }
+}

@@ -21,7 +21,10 @@ export function ScoreFormula() {
           banned agents score zero.
         </SectionTitle>
         <div className="grid gap-6 xl:grid-cols-[400px_1fr] xl:items-start xl:gap-8">
-          <div className="glass-mist flex flex-col gap-5 rounded-[28px] p-6 shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)]">
+          <div
+            data-reveal
+            className="glass-mist flex flex-col gap-5 rounded-[28px] p-6 shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)]"
+          >
             <p className="font-mono text-lg leading-normal font-medium text-strong xl:text-xl">
               score = floor(√ total stake × 10 × diversity × strike penalty)
             </p>
@@ -33,7 +36,7 @@ export function ScoreFormula() {
             <p className="text-sm">Square root, so 100 times the money gives 10 times the score.</p>
           </div>
 
-          <div className="glass-solid rounded-[28px] p-2 md:p-6">
+          <div data-reveal className="glass-solid rounded-[28px] p-2 md:p-6">
             <table className="hidden w-full text-[0.9375rem] md:table">
               <caption className="sr-only">Score for five example cases</caption>
               <thead>

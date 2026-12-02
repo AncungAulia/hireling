@@ -1,3 +1,4 @@
+import { LandingMotion } from "../motion/LandingMotion";
 import { CheckScore } from "./CheckScore";
 import { Collateral } from "./Collateral";
 import { FollowOneHire } from "./FollowOneHire";
@@ -28,6 +29,7 @@ export function Landing() {
         </div>
       </main>
       <SiteFooter />
+      <LandingMotion />
     </>
   );
 }

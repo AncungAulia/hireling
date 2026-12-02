@@ -54,19 +54,24 @@ function ChainPill({ className }: { className?: string }) {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="absolute inset-x-0 top-0 z-30 text-(--hero-ink)">
-      <Container className="relative mt-4 flex h-11 items-center justify-between md:mt-10 md:h-10 xl:mt-12">
-        <a href="#top" aria-label="Hireling, top of page">
+    <header data-header className="group/header fixed inset-x-0 top-0 z-30 text-(--hero-ink)">
+      <Container className="relative mt-4 flex h-11 items-center justify-between transition-transform duration-300 ease-out group-data-scrolled/header:-translate-y-1 motion-reduce:translate-none md:mt-10 md:h-10 md:group-data-scrolled/header:-translate-y-6 xl:mt-12 xl:group-data-scrolled/header:-translate-y-8">
+        {/* The pill behind the row once the page has scrolled (data-scrolled, set by LandingMotion). */}
+        <span
+          aria-hidden
+          className="glass-solid pointer-events-none absolute inset-y-[-6px] right-2 left-2 rounded-full opacity-0 shadow-[0_12px_40px_-16px_#02062880] transition-opacity duration-200 group-data-scrolled/header:opacity-100 md:right-6 md:left-6 xl:right-4 xl:left-4"
+        />
+        <a href="#top" aria-label="Hireling, top of page" className="relative">
           <Logo />
         </a>
-        <nav aria-label="Main" className="hidden items-center gap-8 text-sm md:flex">
+        <nav aria-label="Main" className="relative hidden items-center gap-8 text-sm md:flex">
           {NAV.map((item) => (
             <a key={item.label} href={item.href()} className="py-2 opacity-90 hover:opacity-100">
               {item.label}
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="relative flex items-center gap-2">
           <ChainPill className="hidden md:inline-flex" />
           <ThemeToggle />
           <Button
@@ -100,7 +105,7 @@ export function SiteHeader() {
           </nav>
         )}
       </Container>
-      <Container className="mt-6 flex justify-center md:hidden">
+      <Container className="mt-6 flex justify-center transition-[opacity,translate] duration-200 ease-out group-data-scrolled/header:pointer-events-none group-data-scrolled/header:-translate-y-2 group-data-scrolled/header:opacity-0 md:hidden">
         <ChainPill />
       </Container>
     </header>

@@ -16,6 +16,10 @@ export const viewport: Viewport = {
   themeColor: "#03050F",
 };
 
+// Hides the hero's animated parts until the landing's motion has set their start state, so they do
+// not flash on load. Only with motion allowed, and removed after 2.5 s in case the script never runs.
+const MOTION_PENDING = `if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.classList.add("motion-pending");setTimeout(function(){d.classList.remove("motion-pending")},2500)}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -23,6 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_PENDING }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <Providers>{children}</Providers>
       </body>

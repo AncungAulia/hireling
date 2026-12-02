@@ -258,7 +258,10 @@ export function TrustTravels() {
           Every line is GNOT someone locked behind an agent. Vouchers can vouch for more than one
           agent, so the guild becomes a web you can read.
         </SectionTitle>
-        <div className="relative xl:absolute xl:top-[58px] xl:left-[calc(50%-112px)] xl:w-[754px]">
+        <div
+          data-reveal
+          className="relative xl:absolute xl:top-[58px] xl:left-[calc(50%-112px)] xl:w-[754px]"
+        >
           <ExampleTag className="absolute -top-6 right-0 z-10" />
           <TrustGraph phone className="md:hidden" />
           <TrustGraph className="hidden md:block" />
@@ -267,11 +270,15 @@ export function TrustTravels() {
             alt=""
             width={512}
             height={512}
+            data-parallax="40"
             className="absolute bottom-[10px] left-[10px] hidden w-[110px] md:block xl:right-[-38px] xl:bottom-[-154px] xl:left-auto xl:w-40"
           />
         </div>
         <div className="grid gap-8 md:grid-cols-2 md:gap-6 xl:mt-[71px] xl:w-[300px] xl:grid-cols-1 xl:gap-[54px]">
-          <ul className="flex flex-col gap-[14px] rounded-[20px] border border-(--seal-line) bg-(image:--seal-bg) p-5 backdrop-blur-xl">
+          <ul
+            data-reveal
+            className="flex flex-col gap-[14px] rounded-[20px] border border-(--seal-line) bg-(image:--seal-bg) p-5 backdrop-blur-xl"
+          >
             {LEGEND.map((row) => (
               <li key={row.name} className="flex items-center gap-3">
                 <span className="flex w-6 shrink-0 justify-center">
@@ -284,7 +291,10 @@ export function TrustTravels() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-1.5 rounded-[20px] border border-(--seal-line) bg-(image:--seal-bg) p-5 backdrop-blur-xl">
+          <div
+            data-reveal
+            className="flex flex-col gap-1.5 rounded-[20px] border border-(--seal-line) bg-(image:--seal-bg) p-5 backdrop-blur-xl"
+          >
             <div className="flex items-baseline justify-between">
               <p className="text-[0.9375rem] font-bold text-strong">AuditBot&apos;s web</p>
               <ExampleTag />

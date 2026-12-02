@@ -45,3 +45,25 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 - Design tokens: `src/app/tokens.css` is a byte-for-byte copy of `design/tokens.css` (pinned by `src/app/tokens.test.ts`). Change the variable in `design/hireling.pen` first, then the CSS, then copy. The shadcn variable names are mapped onto these tokens in `src/app/globals.css`.
 - Dark is the default theme; light applies under `[data-theme="light"]` (`next-themes`, attribute `data-theme`).
 - The site is a static export (`output: "export"`): no server code, no route handlers.
+
+## Motion (landing)
+
+GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/LandingMotion.tsx`. Sections opt in with data attributes (`data-words`, `data-reveal`, `data-fill`, `data-clip`, `data-grow`, `data-draw`, `data-parallax`, `data-hero*`); the component explains each one. Pure maths (eases, reveal point, draw direction) lives in `src/lib/motion.ts` with tests.
+
+- Only `transform`, `opacity` and `clip-path` animate.
+- Eases: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering, `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for moving across. Never `ease-in`.
+- Everything runs inside `gsap.matchMedia()` with `prefers-reduced-motion: no-preference`; with reduced motion, content shows and Lenis is off.
+- A block already past its trigger on load shows at once.
+- Hover effects (`.lift`) only for `(hover: hover) and (pointer: fine)`.
+- Headings render through `MaskWords`, which keeps an `sr-only` copy of the full sentence.
+- Important numbers do not count up.
+- Check motion in a production build (`bun run build`, then serve `out/`), not in dev.
+
+| Moment | How often | Motion |
+|---|---|---|
+| Hero on load | Once per visit | Words rise, text fades up, cards rise with a stagger |
+| Header after 20 px | Every scroll | The row moves up and a glass pill fades in behind it |
+| Section enters | Once per section | Heading words rise; cards fade in with a 30 px rise |
+| "Why money" lead | Scrubbed | Words brighten one by one |
+| Coin image, pillars, hire path | Scrubbed | Clip-path reveal, pillars grow, path draws |
+| Decorative glows and coins | Scrubbed | Parallax |

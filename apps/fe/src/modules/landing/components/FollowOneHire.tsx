@@ -170,6 +170,7 @@ const MARKERS: Boxes[] = [
 const PATHS = [
   {
     show: "md:hidden",
+    draw: "down" as const,
     w: 390,
     h: 2600,
     money: "M36 271c0 53 0 53 0 106 0 182 6 182 6 363 0 171-12 171-12 342 0 179 6 179 6 357",
@@ -177,6 +178,7 @@ const PATHS = [
   },
   {
     show: "hidden md:block xl:hidden",
+    draw: "up" as const,
     w: 834,
     h: 2000,
     money: "M417 1295c0-205-18-205-18-411 0-23 36-23 36-46 0-73-36-73-36-146 0-161 36-161 36-322",
@@ -184,6 +186,7 @@ const PATHS = [
   },
   {
     show: "hidden xl:block",
+    draw: "right" as const,
     w: 1440,
     h: 1360,
     money: "M175 1020c345 0 685-320 1145-380",
@@ -215,6 +218,7 @@ export function FollowOneHire() {
           {PATHS.map((p) => (
             <svg
               key={p.w}
+              data-draw={p.draw}
               viewBox={`0 0 ${p.w} ${p.h}`}
               width={p.w}
               height={p.h}
@@ -265,6 +269,7 @@ export function FollowOneHire() {
         </Container>
 
         <div
+          data-reveal
           className={cn(PLACED, "flex items-center gap-1.5")}
           style={place([
             [0, 235, 171, 72],
@@ -281,6 +286,7 @@ export function FollowOneHire() {
         {MARKERS.map((box, i) => (
           <span
             key={i}
+            data-reveal
             className={cn(
               PLACED,
               "flex items-center justify-center rounded-full border border-(--seal-line) bg-(image:--seal-bg) font-mono text-[0.9375rem] font-bold text-strong backdrop-blur-xl",
@@ -295,9 +301,10 @@ export function FollowOneHire() {
         {STATIONS.map((s) => (
           <article
             key={s.title}
+            data-reveal
             className={cn(
               PLACED,
-              "flex flex-col gap-3 rounded-3xl border p-[22px] backdrop-blur-xl md:p-7",
+              "lift flex flex-col gap-3 rounded-3xl border p-[22px] backdrop-blur-xl md:p-7",
               s.settle
                 ? "border-white/30 bg-linear-to-br from-[#5566ff] to-[#2233d9] text-white md:p-8"
                 : "border-(--seal-line) bg-(image:--seal-bg) text-strong",
@@ -326,6 +333,7 @@ export function FollowOneHire() {
         ))}
 
         <div
+          data-reveal
           className={cn(
             PLACED,
             "flex flex-col gap-6 rounded-3xl border border-danger/40 bg-danger-soft p-6 md:p-8 xl:flex-row xl:items-center xl:gap-10",

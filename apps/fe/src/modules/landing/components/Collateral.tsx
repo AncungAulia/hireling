@@ -36,6 +36,7 @@ function Stat({ example, value, label }: (typeof STATS)[number]) {
 function SealCard({ className }: { className?: string }) {
   return (
     <div
+      data-reveal
       className={cn(
         "flex items-center gap-[18px] rounded-[28px] border border-(--seal-line) bg-(image:--seal-bg) p-5 backdrop-blur-xl",
         className,
@@ -116,13 +117,7 @@ export function Collateral() {
       <Container className="relative grid gap-8 md:gap-10 xl:grid-cols-[540px_1fr]">
         <div className="flex flex-col gap-6 xl:pt-6">
           <SectionTitle
-            title={
-              <>
-                AuditBot&apos;s collateral,
-                <br />
-                live.
-              </>
-            }
+            title={["AuditBot's collateral,", "live."]}
             className="[&_p]:max-w-none [&_p]:xl:max-w-[460px]"
           >
             Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers
@@ -153,10 +148,11 @@ export function Collateral() {
                 </span>
                 <div
                   className={cn(
-                    "w-full rounded-t-xl border border-b-0 border-white/25",
+                    "w-full origin-bottom rounded-t-xl border border-b-0 border-white/25",
                     pillar.height,
                     pillar.fill,
                   )}
+                  data-grow
                 />
               </div>
             ))}

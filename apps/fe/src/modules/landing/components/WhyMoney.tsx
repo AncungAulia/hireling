@@ -23,13 +23,17 @@ export function WhyMoney() {
         <SectionTitle
           title="Why money, not stars."
           center
+          fill
           className="max-w-[51.25rem]"
           titleClassName="font-normal text-[2.125rem] tracking-[-1px] md:text-[2.75rem] md:tracking-[-1.5px] xl:text-[3.5rem]"
         >
           Reviews cost nothing to fake. Stake does. Hireling makes the GNOT locked behind an agent
           the signal anyone can check.
         </SectionTitle>
-        <div className="grid w-full overflow-hidden rounded-[22px] border border-(--tile-line) bg-(--tile-bg) md:h-[460px] md:grid-cols-[240fr_274fr_240fr] md:rounded-[28px] xl:h-[500px] xl:grid-cols-[320fr_540fr_340fr]">
+        <div
+          data-reveal
+          className="grid w-full overflow-hidden rounded-[22px] border border-(--tile-line) bg-(--tile-bg) md:h-[460px] md:grid-cols-[240fr_274fr_240fr] md:rounded-[28px] xl:h-[500px] xl:grid-cols-[320fr_540fr_340fr]"
+        >
           <div className="flex flex-col">
             {STATS.map((stat) => (
               <div
@@ -47,7 +51,10 @@ export function WhyMoney() {
               Live numbers are read from the chain. Figures marked Example are sample data.
             </p>
           </div>
-          <div className="relative h-60 border-b border-(--tile-cell-line) md:h-auto md:border-r md:border-b-0">
+          <div
+            data-clip
+            className="relative h-60 border-b border-(--tile-cell-line) md:h-auto md:border-r md:border-b-0"
+          >
             <Image
               src="/assets/coins-cluster.webp"
               alt=""

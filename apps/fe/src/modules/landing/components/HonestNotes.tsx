@@ -26,7 +26,11 @@ export function HonestNotes() {
         <SectionTitle title="What to know first." />
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {NOTES.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="glass-solid flex flex-col gap-4 rounded-3xl p-6">
+            <li
+              key={title}
+              data-reveal
+              className="lift glass-solid flex flex-col gap-4 rounded-3xl p-6"
+            >
               <span className="flex size-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-strong light:border-(--seal-line) light:bg-white/70">
                 <Icon className="size-5" aria-hidden />
               </span>

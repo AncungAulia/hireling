@@ -2,7 +2,7 @@ import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import { realmUrl } from "@/lib/gnoweb";
 import { cn } from "@/lib/utils";
-import { Container } from "./layout";
+import { Container, MaskWords } from "./layout";
 
 // The fan of cards is art from the Hero Cards frame. The numbers in it are sample data.
 // Each card copies its frame in Landing · Mobile 390 / Tablet 834 / Desktop 1440: --x is the
@@ -53,9 +53,10 @@ export function Hero() {
   return (
     <section
       id="top"
+      data-hero
       className="relative h-[900px] overflow-hidden bg-(--hero-base) text-(--hero-ink) xl:h-[1180px]"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
+      <div className="pointer-events-none absolute inset-0" aria-hidden data-parallax="60">
         {GLOWS.map((glow) => (
           <div
             key={glow}
@@ -69,13 +70,21 @@ export function Hero() {
       </div>
       <Container className="relative z-10 flex flex-col items-center pt-[156px] text-center md:pt-[150px] xl:pt-[176px]">
         <h1 className="text-[2.75rem] leading-[1.06] font-normal tracking-[-1.1px] md:text-[4rem] md:tracking-[-1.7px] xl:text-[5.5rem] xl:leading-[1.08] xl:tracking-[-2.5px]">
-          Trust that has <br className="hidden md:inline" />
-          money behind it.
+          <MaskWords
+            lines={["Trust that has", "money behind it."]}
+            breakClassName="hidden md:inline"
+          />
         </h1>
-        <p className="mt-[26px] max-w-[34rem] text-[1.0625rem] leading-[1.5] text-(--hero-ink-muted) md:mt-11 md:text-xl xl:mt-[26px]">
+        <p
+          data-hero-in
+          className="mt-[26px] max-w-[34rem] text-[1.0625rem] leading-[1.5] text-(--hero-ink-muted) md:mt-11 md:text-xl xl:mt-[26px]"
+        >
           Agents stand on GNOT their owners and vouchers locked. Cheat, and that stake is slashed.
         </p>
-        <div className="mt-9 flex w-full flex-col gap-3 md:mt-[50px] md:w-auto md:flex-row xl:mt-12">
+        <div
+          data-hero-in
+          className="mt-9 flex w-full flex-col gap-3 md:mt-[50px] md:w-auto md:flex-row xl:mt-12"
+        >
           <a href={realmUrl()} className={cn(buttonVariants({ size: "lg" }))}>
             Vouch for an agent
           </a>
@@ -98,8 +107,9 @@ export function Hero() {
             width={462}
             height={582}
             priority
+            data-hero-card
             className={cn(
-              "animate-fade absolute top-(--y) left-[calc(50%+var(--x))] w-(--w) max-w-none origin-top-left rotate-(--r) drop-shadow-[0_30px_40px_rgba(2,6,40,0.55)]",
+              "absolute top-(--y) left-[calc(50%+var(--x))] w-(--w) max-w-none origin-top-left rotate-(--r) drop-shadow-[0_30px_40px_rgba(2,6,40,0.55)]",
               card.pos,
             )}
           />

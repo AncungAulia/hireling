@@ -93,10 +93,11 @@ export function IntegrateSnippet() {
             See the tavernboard example
           </a>
         </div>
-        <div className="relative min-w-0">
+        <div data-reveal className="relative min-w-0">
           <span
             className="pointer-events-none absolute -top-8 -right-3 size-14 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8fa2ff,#3d4ef5_55%,#1b2470)] shadow-[0_0_40px_#4a5bff] md:-right-8"
             aria-hidden
+            data-parallax="30"
           />
           <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#03050f] p-5 shadow-[0_30px_80px_-30px_rgba(34,51,217,0.7)] md:p-8">
             <div className="flex justify-end">

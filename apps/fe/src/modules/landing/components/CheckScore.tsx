@@ -10,9 +10,11 @@ export function CheckScore() {
           <SectionTitle title="Check a trust score.">
             Paste any g1 address. The score is read from the chain, nothing is cached.
           </SectionTitle>
-          <Suspense fallback={<div className="min-h-72" aria-hidden />}>
-            <TrustLookup />
-          </Suspense>
+          <div data-reveal>
+            <Suspense fallback={<div className="min-h-72" aria-hidden />}>
+              <TrustLookup />
+            </Suspense>
+          </div>
         </div>
       </Container>
     </section>
