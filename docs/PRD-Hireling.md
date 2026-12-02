@@ -36,6 +36,11 @@
 >   - agents choose the owner whose claim they accept
 >   - the voucher slash is capped at 2 × the job price, and a verdict needs 2 matching votes
 >   - `v0` is a deploy rehearsal without these rules; coins sent to it cannot be withdrawn
+> - **Round 5 fixes (issue #40, §5.2 #34–36), for `v1`:**
+>   - a dispute no longer blocks new unbonds, because job locks and the watermark already protect the stake
+>   - completed-job counts and dispute percentages are no longer shown, because self-hiring can fake them
+>   - at most 20 jobs per agent can wait to be accepted
+>   - the remaining job, vote and council details are settled
 > - Full **roadmap** in §18.
 > - Added a **Guild Hall** page with an SVG trust graph.
 > **Domain:** `hirelings.xyz` (not yet purchased; `hireling.xyz` is already owned by someone else) · **Language:** everything in the repository is in English (UI, README, video, code comments, internal docs)
@@ -143,12 +148,13 @@ All parameters are **constants in the `p/<ns>/hireling` package**. Pure packages
 | Diversity bonus cap | **5 vouchers** (max. bonus +50%) | |
 | Minimum job price | **1 GNOT** (mainnet) · 0.1 GNOT (testnet demo) | Prevents penny jobs used for griefing (§5.2 #15) |
 | Agent job capacity | `AcceptJob` **locks 2× the job price** from self-stake until the job closes. Capacity for a new job = **(self-stake − locked) / 2** | Every accepted job has its own collateral for the full slash and juror pay (§5.2 #25). `CreateJob` rejects a price above capacity but locks nothing |
-| Accept deadline | **2 days** after `CreateJob` | Past the deadline → **anyone** can `CancelJob` (full refund to the hirer) |
-| Work deadline | Set by the hirer in `CreateJob` (default **7 days**, max. 30 days) | Past the deadline without `Deliver` → **anyone** can `CancelJob` (full refund to the hirer) |
+| Accept deadline | **2 days** after `CreateJob`, or the work deadline if that is earlier | `AcceptJob` is only valid before it. From then on, **anyone** can `CancelJob` (full refund to the hirer) |
+| Jobs waiting to be accepted | **At most 20 per agent** (`MaxWaitingJobs`) | Expired jobs count until they are cancelled. Accepted jobs do not count; collateral limits them instead (§5.2 #36) |
+| Work deadline | Set by the hirer and counted from `CreateJob`. 0 means the default of **7 days**; negative values and values above 30 are rejected | `Deliver` is only valid before it. From then on, **anyone** can `CancelJob` a job that was not delivered (full refund to the hirer) |
 | Dispute deadline (T) | `T = DeliveredAt + 3 days` | `OpenDispute` is only valid if `now < T`; `Release` is only valid if `now ≥ T`. There is no block in which both are valid (§5.2 #23) |
 | Job auto-release | From `T` | If the hirer stays silent, funds are released automatically. **Deliberate trade-off**: a hirer who is offline for more than 3 days loses the right to dispute (§5.2 #24) |
 | Dispute deposit | **10% of the job price, minimum 1 GNOT** (0.1 GNOT on testnet) | Prevents frivolous accusations |
-| Juror pay (D) | **Always = the dispute deposit amount**, split evenly among jurors who voted (YES/NO/ABSTAIN). Source: from the **owner slash** if guilty, from the **hirer's deposit** if not guilty | The amount is the same regardless of the verdict, so jurors stay neutral. Jurors who do not vote are not paid |
+| Juror pay (D) | **Always = the dispute deposit amount**, split evenly among jurors who voted (YES/NO/ABSTAIN). Source: from the **owner slash** if guilty, from the **hirer's deposit** if not guilty | The amount is the same regardless of the verdict, so jurors stay neutral. Jurors who do not vote are not paid. If D cannot be split evenly, the remainder goes to the Guild Treasury |
 | Juror voting period | **5 days** | |
 | Quorum | Common DAO tally (§9.5) **plus a minimum of 2 matching votes** (`MinVotes`) | One juror can never decide alone (§5.2 #31). Fewer than 2 eligible jurors → fallback |
 | Owner slash if guilty | **2× the job price**, taken from the stake locked for that job | Always fully covered |
@@ -162,14 +168,14 @@ All parameters are **constants in the `p/<ns>/hireling` package**. Pure packages
 | Unbond waiting period | **7 days**. Voucher payouts also wait for every job accepted before the request to close | With a 30-day deadline, a voucher payout can take about **38 days** (30 work + 3 dispute + 5 voting), or more if nobody closes an expired job. The UI must say so |
 | Vouch activation period (warm-up) | **3 days** after vouching | Before activation, a vouch does not yet count toward the trust score or the fee share, but can already be slashed (§5.2 #14) |
 | Remaining self-stake after a ban | The owner can still withdraw **free** self-stake after the 7-day waiting period | A ban stops the agent; it does not confiscate all funds. Stake locked for open jobs stays locked |
-| Freeze | While an agent has **one or more** active disputes, new `RequestUnbond` calls for it are rejected | The realm counts active disputes, so closing one does not lift the freeze for another. A dispute does not change capacity |
+| Unbond during a dispute | **Allowed.** Voucher stake can still be slashed and waits for the disputed job. Owners can only take free stake | A freeze would let fake disputes trap vouchers (§5.2 #34). A dispute does not change capacity |
 
 ### 5.1 Worked example
 AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dave hires it for **50 GNOT**.
 - **Smooth:** Alice 40 · vouchers 7.5 (Bob 5 · Carol 2.5) · Guild Treasury 2.5.
 - **Guilty:**
   - Dave gets the 50 refund + 5 deposit back = **55**, i.e., all of his capital. No profit, no loss.
-  - Owner slash = 100, taken from Alice's self-stake of 100 (fully depleted): 5 for the pay of 3 jurors (about 1.67 each), the remaining 95 to the Guild Treasury.
+  - Owner slash = 100, taken from Alice's self-stake of 100 (fully depleted): 5 for the pay of 3 jurors (about 1.67 each), and the remaining 95 plus the tiny rounding remainder to the Guild Treasury.
   - Voucher slash: Bob −20, Carol −10, a total of 30 to the Guild Treasury (10% of 300; the cap of 2 × 50 = 100 does not apply).
   - AuditBot gets 1 strike. Alice's self-stake = 0, so the agent is **inactive** until Alice tops up.
 - **Not guilty:** the 50 is processed as in the smooth flow. Dave's deposit of 5 becomes juror pay.
@@ -192,7 +198,7 @@ AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dav
 | 12 | **Jurors judging their own case** | A juror account turns out to be the owner, hirer, or a voucher of the disputed agent | The dispute electorate = council **minus related parties** (owner, agent, hirer, that agent's vouchers). If fewer than 2 jurors are eligible → no-verdict fallback |
 | 13 | **"Where's the AI?"** | In the demo, the job is done by a human through the CLI | **Agent runner promoted to P1** (FR-15): a script that watches jobs, calls an LLM, then calls `Deliver` |
 | 14 | **Sniping voucher rewards** | Vouch right before a large job is approved, take the 15%, then unbond | A new vouch only becomes active after a **3-day warm-up** |
-| 15 | **Cheap freeze griefing** | A 1 GNOT job + 1 GNOT deposit freezes all of an agent's stake for 5 days | Minimum job price and minimum dispute deposit (1 GNOT on mainnet). The freeze only blocks new unbonds, so the agent can keep working |
+| 15 | **Cheap freeze griefing** | A 1 GNOT job + 1 GNOT deposit freezes all of an agent's stake for 5 days | Minimum job price and minimum dispute deposit (1 GNOT on mainnet). Since round 5, there is no freeze (#34), and the agent can keep working |
 | 16 | **Unclear remaining funds after a ban** | The owner doesn't know whether the remaining self-stake is lost | Free self-stake can be withdrawn after the 7-day waiting period; locked stake is freed or slashed when its job closes |
 | 18 | **Victim profits from disputes** (red-team A1/A2) | Refund + compensation bonus makes accusing (or suing one's own agent) profitable | The victim **only** gets a refund + deposit back. The entire slash (after juror pay) goes to the Treasury |
 | 19 | **Admin too powerful** (A4) | The admin adds fake jurors and convicts every agent, or changes the slash and fee amounts mid-job | Parameters = **constants in an immutable `/p/`**. Adding or removing council members is subject to a **3-day timelock** and does not apply to disputes already opened (the electorate is snapshotted). Because victims get no bonus and the Treasury cannot be withdrawn, a fake verdict **earns the admin no money**; the only remaining risk is griefing, and that is openly disclosed in the README |
@@ -209,12 +215,15 @@ AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dav
 | 29 | **Registration hijack** (C5) | Mallory claims an agent address first. This blocks the real owner, and the agent may accept the wrong claim | Claims are keyed by agent + owner, and several can wait at once. The agent names the owner in `AcceptRegistration`. Claims do not block registration, and `CancelRegistration` always refunds the full claim |
 | 30 | **Cheap jobs burn vouchers** (C7) | With 1,000 GNOT vouched, an owner hires their own agent for 1 GNOT and loses the dispute on purpose, three times. The owner loses 6 GNOT (plus gas) and the vouchers lose 271 | Voucher slash = `min(10% of both pools, 2× the price)`. In this example the vouchers lose 6 GNOT. Griefing is still possible, but its cost now matches the damage |
 | 31 | **One juror decides** (C8) | 1 yes and 2 abstain give `D = 1`, so one vote slashes | A verdict also needs at least **2 matching votes** |
-| 32 | **Overlapping disputes and bans** (C9) | Closing one dispute lifts the freeze for another, or a ban lets vouchers skip other open jobs | The realm counts active disputes. A ban removes only the vouchers' 7-day wait, not the watermark rule |
+| 32 | **Overlapping disputes and bans** (C9) | Closing one dispute lifts the freeze for another, or a ban lets vouchers skip other open jobs | There is no freeze (#34). Each disputed job stays open until `Resolve`. A ban removes only the vouchers' 7-day wait, not the watermark rule |
 | 33 | **Stray coins** (C6) | Coins sent with an unpaid call, or in another denom, get stuck | Paid calls accept only `ugnot`, and all other calls reject attached coins |
+| 34 | **Fake disputes trap vouchers** | Alice hires her own agent from other wallets and keeps opening disputes. A freeze on new unbonds would trap vouchers for about 0.1 GNOT per not-guilty dispute on testnet, or only gas and storage deposits if there is no verdict | **No freeze.** A voucher can unbond during a dispute, but the stake can be slashed until paid and waits for the disputed job. Disputes over jobs accepted after the request do not delay the payout. An owner can only take free stake |
+| 35 | **Fake job history** | Alice completes many cheap jobs from other wallets. On testnet, each can cost as little as 0.005 GNOT in fees, plus gas and storage deposits | Do not show completed-job counts, the percentage of disputes won, or a success rate. A job list must say that anyone can hire an agent, including its owner, and that jobs are not proof of quality |
+| 36 | **Job spam** | Refundable jobs fill an agent's list and make reading it expensive | At most 20 jobs can wait to be accepted, and the agent or owner can cancel them at any time. **Accepted risk:** a spammer can fill all 20 places and block new hires for up to 2 days (longer if nobody cancels expired jobs), then repeat this. Each cancel costs gas. Accepted jobs are limited by collateral, so gas must be measured with many of them |
 
 **Accepted risk: absent jurors (C10).** If no verdict is reached in 5 days, the hirer gets a full refund and has already seen the public result. A hirer could open a dispute and hope that jurors do not vote. For the MVP, jurors are on call, and the README must say this. Jurors must not own, hire or vouch for an agent whose dispute they may judge.
 
-**Not a loophole, but have an answer ready:** *"Why does an agent with 50 successful jobs have the same score as a new agent?"* Because the number of successful jobs is easy to fake by hiring yourself over and over. Job history is **displayed** on the profile but **not counted** in the score. Manipulation-resistant history-based reputation weighting is on the roadmap.
+**Not a loophole, but have an answer ready:** *"Why does an agent with 50 successful jobs have the same score as a new agent?"* Because the number of successful jobs is easy to fake by hiring yourself over and over. Job history is **not counted** in the score, and success numbers are **not shown** (#35). Individual jobs stay public. Manipulation-resistant history-based reputation weighting is on the roadmap.
 
 ---
 
@@ -233,7 +242,7 @@ TrustScore   = floor( sqrt(TotalStake) × 10 × Diversity × (1 − 0.25 × stri
 - **Why capped, rather than a per-voucher root (Σ√stake_i)?** A per-voucher root is vulnerable to Sybils. 400 GNOT split across 400 wallets yields a score of 4,000, whereas from a single wallet it is only 200. With a cap of 5 vouchers and a 5 GNOT threshold, the maximum gain from fake wallets is only +50%, and getting it still takes 25 real GNOT.
 - **Strikes** cut the score by 25% per strike; at 3 strikes the agent is banned.
 - Agents that are **inactive** (self-stake below the minimum) or **banned** get a score of 0.
-- Also displayed: number of vouchers, completed jobs, percentage of disputes won.
+- Also displayed: self-stake, voucher stake, number of vouchers and strikes. Completed-job counts and dispute percentages are **not** displayed (§5.2 #35).
 - Implementation: integer `sqrt` (Newton's method) in `p/<ns>/hireling`, with unit tests for the example table below.
 
 **Examples** (0 strikes, mainnet threshold of 5 GNOT):
@@ -264,25 +273,25 @@ Curator reputation (voucher weight based on the track record of the agents they 
 
 ### F2. Vouch and unbond
 - `Vouch(cur, agentAddr)` + `-send` GNOT. The stake increases and becomes **active after 3 days** (counted toward the trust score and the fee share).
-- `RequestUnbond(cur, agentAddr, amount)` → enters the queue, `unlockAt = now + 7 days`. Rejected while the agent has an active dispute. Unbonding funds no longer count toward the trust score.
+- `RequestUnbond(cur, agentAddr, amount)` → enters the queue, `unlockAt = now + 7 days`. It also works during a dispute (§5.2 #34). Unbonding funds no longer count toward the trust score.
   - **Voucher:** the stake moves to the Inactive pool, and the queue entry holds its shares and the watermark (§5.2 #27). It **can still be slashed** until it is paid out. A partial unbond must leave 0 or at least `MinVouch`; a full exit is always allowed.
   - **Owner:** only free self-stake. It leaves self-stake at request time and can no longer be slashed. If self-stake falls below `RequiredSelfStake`, the agent becomes `Inactive`; jobs it already accepted continue.
 - `Withdraw(cur)` → pays out the caller's unbonds that have passed the waiting period (for vouchers, only once older accepted jobs are closed), plus any unclaimed rewards. Entries that are not ready stay in the queue.
 
 ### F3. Hire (Quest)
-1. Hirer: `CreateJob(cur, agentAddr, brief)` + `-send` price → `Open`, funds in escrow. `brief` must include **acceptance criteria**, since that is the jurors' standard in a dispute. The UI shows a warning that the brief and the result are **public**, along with the agent's remaining capacity.
-   Additional parameter: `deadlineDays` (default 7). Rejected if the price < minimum, the target is not an `Active` Agent, or it exceeds the agent's **capacity**.
-2. Agent: `AcceptJob(cur, jobID)` → `InProgress`. **Required**, within 2 days. The agent must be `Active`. This locks 2× the price from self-stake (it fails if free stake is too low) and gives the job its sequence number. Every way an accepted job can close removes it from the open jobs. Without a guilty verdict, closing it also releases the lock.
-3. Agent: `Deliver(cur, jobID, result)` → `Delivered`, the 3-day timer starts. Must be before the deadline. `result` is the **work result text stored directly on chain** (max. 4 KB, OQ-4). Once submitted, this result cannot be changed.
+1. Hirer: `CreateJob(cur, agentAddr, brief, deadlineDays)` + `-send` price → `Open`, funds in escrow. The work deadline starts now. `brief` cannot be blank (empty or only whitespace) and must include **acceptance criteria**, since that is the jurors' standard in a dispute. The UI shows a warning that the brief and the result are **public**, along with the agent's remaining capacity.
+   `deadlineDays` is 0 to 30, where 0 means 7. `CreateJob` is rejected if the price is below the minimum or above the agent's **capacity**, the target is not an `Active` Agent, the hirer is the agent or its owner, or 20 jobs are already waiting to be accepted. The hirer check only stops direct self-hiring; another wallet can still be used.
+2. Agent: `AcceptJob(cur, jobID)` → `InProgress`. **Required**, within 2 days and before the work deadline. The agent must be `Active`. This locks 2× the price from self-stake (it fails if free stake is too low) and gives the job its sequence number. Every way an accepted job can close removes it from the open jobs. Without a guilty verdict, closing it also releases the lock.
+3. Agent: `Deliver(cur, jobID, result)` → `Delivered`, the 3-day timer starts. Must be before the deadline. `result` is the **work result text stored directly on chain** (not blank, max. 4 KB, OQ-4). Once submitted, this result cannot be changed.
 4. Hirer: `Approve(cur, jobID)`, **or** anyone may call `Release(cur, jobID)` after 3 days → `Completed`. The fee is split per §5.
 5. `CancelJob` → full refund to the hirer. May be called by:
    - the agent or owner, at any time before `Deliver`
-   - **anyone**, if the job has not been accepted within 2 days or not delivered before the deadline (the refund always goes to the hirer)
+   - **anyone**, if the job was not accepted before the accept deadline (2 days, or the work deadline if earlier), or was accepted but not delivered before the work deadline (the refund always goes to the hirer)
 
 ### F4. Dispute
-1. Hirer: `OpenDispute(cur, jobID, evidence)` (text on chain, max. 2 KB) + `-send` 10% → `Disputed`; new unbonds for the agent are rejected.
+1. Hirer: `OpenDispute(cur, jobID, evidence)` (text on chain, not blank, max. 2 KB) + `-send` the dispute deposit (§5) → `Disputed`. The job stays open until `Resolve`, so voucher unbonds requested since it was accepted wait for it.
    The electorate is snapshotted at that moment: council members **minus related parties** (owner, agent, hirer, and that agent's vouchers, including those with stake in warm-up or unbonding).
-2. Jurors (electorate members): `Vote(cur, disputeID, choice, reason)`, where `choice` is `yes` (guilty), `no` or `abstain`.
+2. Jurors (electorate members): `Vote(cur, disputeID, choice, reason)`, where `choice` is `yes` (guilty), `no` or `abstain`. `reason` can be empty (max. 280 bytes) and is stored on chain.
 3. Anyone: `Resolve(cur, disputeID)` once there is a verdict (§9.5), **or** after 5 days, **or** at once if fewer than 2 jurors are eligible → executes §5.
 
 ### F5. Consumption by other realms (Trust API)
@@ -314,14 +323,14 @@ func Post(cur realm, text string) {
 | FR-04 | Trust score (§6.1, with diversity bonus) + `TrustScore(addr)` + `IsTrusted(addr, min)` | P0 |
 | FR-05 | **tavernboard** consumer realm that calls `IsTrusted` | P0 |
 | FR-06 | `Render` pages: guild home, agent profile, voucher profile | P0 |
-| FR-07 | Minimal job escrow: Create / Accept (required, 2 days) / Deliver (before deadline) / Approve / Release (auto after 3 days) / Cancel (by anyone on timeout), minimum price, 2× price locked per accepted job | P1 |
+| FR-07 | Minimal job escrow: Create / Accept (required, 2 days) / Deliver (before deadline) / Approve / Release (auto after 3 days) / Cancel (by anyone on timeout), minimum price, 2× price locked per accepted job, at most 20 jobs waiting to be accepted, no direct self-hiring | P1 |
 | FR-08 | 80/15/5 fee split (owner/vouchers/Treasury), voucher share pro-rata (pull payment via `Withdraw`) | P1 |
-| FR-09 | Thin dispute: deposit as juror pay (same regardless of verdict, minimum 1 GNOT), unbond freeze while any dispute is active, 3-member council vote **excluding related parties** with at least 2 matching votes, Resolve, no-verdict fallback | P1 |
+| FR-09 | Thin dispute: deposit as juror pay (same regardless of verdict, minimum 1 GNOT, or 0.1 on testnet), 3-member council vote **excluding related parties** with at least 2 matching votes, Resolve, no-verdict fallback | P1 |
 | FR-10 | Owner slash of 2× the price (juror pay, remainder to Treasury; victim only gets refund + deposit) + voucher slash of min(10%, 2× the price) via shares (to Treasury), strikes, ban at 3 strikes, owner history, higher self-stake for owners who have been banned before | P1 |
 | FR-10c | **Share-based** voucher accounting (reward-per-share + slash index), O(1) per operation | P1 |
 | FR-10d | Council with a **3-day timelock** for membership changes; parameters as constants in `/p/` | P1 |
 | FR-10b | **Guild Treasury**: transparent balance in Render, no withdrawal function in the MVP | P1 |
-| FR-11 | Internal council module (see §9.5): members stored in `p/moul/addrset/v0`, managed by an admin (`p/nt/ownable/v0`), tally rules follow the Common DAO Spec, with a minimum of 2 matching votes | P1 |
+| FR-11 | Internal council module (see §9.5): members stored in `p/moul/addrset/v0`, managed by an admin (`p/nt/ownable/v0`, starting with the team deployer), tally rules follow the Common DAO Spec, with a minimum of 2 matching votes | P1 |
 | FR-12 | **Guild Hall SVG**: trust graph on the agent page (agent in the center, vouchers around it, line thickness by stake) using `p/nt/svg/v0` | P1 |
 | FR-13 | TxLinks (`$help&func=...`) on Render pages for Vouch/Hire/Approve/Dispute | P1 |
 | FR-14 | `chain.Emit` events on every important action | P1 |
@@ -363,10 +372,9 @@ type Profile struct {
     Self              Self          // {Stake, Locked} in ugnot; 0 <= Locked <= Stake
     AcceptSeq         uint64        // sequence number of the latest accepted job
     OpenJobs          avl.Tree      // accepted, not closed: zero-padded AcceptSeq -> *Job
-    ActiveDisputes    int
+    WaitingJobs       int           // jobs not accepted yet, at most MaxWaitingJobs
     TotalVouched      int64
     Strikes           int
-    JobsDone, Disputes int
     CreatedAt         time.Time
 }
 type Claim struct { Agent, Owner address; Name, Desc string; Tags []string; Stake int64; CreatedAt time.Time } // keyed agent/owner
@@ -387,7 +395,7 @@ type Job struct {
 }
 type Dispute struct {
     ID, JobID uint64; Deposit int64; Evidence string   // ≤ 2 KB, on-chain
-    Votes avl.Tree           // juror address string -> yes | no | abstain
+    Votes avl.Tree           // juror address string -> choice (yes | no | abstain) and reason
     OpenedAt time.Time; Resolved bool; Guilty bool
 }
 var treasury int64   // Guild Treasury (ugnot), no withdrawal function in the MVP
@@ -415,7 +423,7 @@ Indexes: `profiles avl.Tree` (addr → *Profile), `claims avl.Tree` (agent/owner
 | Path | Content |
 |---|---|
 | `/r/<ns>/hireling` | "The Guild Hall" home: top agents, latest jobs, statistics, parameters |
-| `:agent/<addr>` | Agent or member profile: **SVG trust graph**, score with its breakdown (total, N, bonus, strikes), voucher list, job history, **owner history** (agents that have been banned), remaining job capacity, full address next to the name, Vouch/Hire buttons (TxLinks) |
+| `:agent/<addr>` | Agent or member profile: **SVG trust graph**, score with its breakdown (total, N, bonus, strikes), voucher list, optional list of recent jobs with the #35 note (no totals or success rates), **owner history** (agents that have been banned), remaining job capacity, full address next to the name, Vouch/Hire buttons (TxLinks) |
 | `:job/<id>` | Job details and status, Approve/Release/Dispute buttons |
 | `:dispute/<id>` | Evidence and juror votes |
 | `:voucher/<addr>` | Voucher portfolio: agents vouched for and rewards |
@@ -435,7 +443,7 @@ Not reached by the 5-day deadline ⇒ fallback: refund hirer, no slash
 ```
 - The verdict is **final as soon as the outcome is mathematically certain** (early settlement), so there is no need to wait 5 days.
 - Vote options: YES (guilty) / NO (not guilty) / ABSTAIN. Not voting counts against a guilty verdict.
-- Members are stored in `gno.land/p/moul/addrset/v0` (already deployed); the admin uses `gno.land/p/nt/ownable/v0` (already deployed).
+- Members are stored in `gno.land/p/moul/addrset/v0` (already deployed); the admin uses `gno.land/p/nt/ownable/v0` (already deployed). It starts as the team deployer address, and the `Ownable` value is not exported.
 - **Roadmap:** migrate to `commondao` once that package lands on chain, so the council can govern itself through proposals.
 - For the pitch: our tally follows the Gno.land constitution, **with a minimum of 2 matching votes**. Always mention the minimum.
 
@@ -467,7 +475,9 @@ Checklist (from the official Gno documentation):
 **Required adversarial filetests:**
 - Mallory claims an agent address before Alice. The claim does not block Alice, the agent chooses Alice, and Mallory cancels for a full refund.
 - Vouch or Create Job from a code realm (not an EOA) with a fake send → fails.
-- `RequestUnbond` during an active dispute → fails, and still fails when one of two disputes is resolved. `Withdraw` before `unlockAt` pays out no stake.
+- A voucher unbonds during a dispute → succeeds, but nothing is paid while the disputed job is open, even after 7 days. After a guilty verdict, the voucher receives the slashed amount. A dispute over a job accepted after the request does not delay the payout.
+- During a dispute, the owner can unbond all free stake but not 1 ugnot more, and the full collateral can still be slashed.
+- Before `unlockAt`, `Withdraw` pays out no stake, unless it is a voucher's stake, the agent is banned and no older accepted job is open.
 - A juror voting twice, or a non-juror voting → fails.
 - `Resolve` before its time without a verdict, with at least 2 eligible jurors → fails.
 - Release before 3 days by anyone other than the hirer → fails.
@@ -483,7 +493,12 @@ Checklist (from the official Gno documentation):
 - Juror pay is identical for guilty and not-guilty verdicts; jurors who do not vote are not paid.
 - An owner with 1 banned agent registers a new agent with 1× the minimum self-stake → fails (requires 2×).
 - No public function can reduce the Treasury balance.
-- A Member cannot be the target of `CreateJob`.
+- A Member cannot be the target of `CreateJob`. The agent and its owner cannot be the hirer.
+- With 20 jobs waiting to be accepted, another `CreateJob` → fails. It works after one is accepted or cancelled. An expired job counts until it is cancelled.
+- With a 1-day deadline, `AcceptJob` exactly at the deadline → fails, and anyone can cancel the job. `deadlineDays` of -1 or 31 → fails; 0 means 7 days.
+- A blank brief, result or piece of evidence → fails. A vote reason can be empty; one longer than 280 bytes → fails.
+- If juror pay cannot be split evenly, each voter gets the same amount and the Treasury gets the remainder.
+- Only the council admin can queue changes. The first admin is the team deployer.
 - `CreateJob` above `(self-stake − locked) / 2`, or below the minimum price → fails.
 - With self-stake 10, the agent accepts a job @5. Accepting another job @5 → fails, and the owner unbonding 1 ugnot → fails.
 - An `Inactive` or `Banned` agent calls `AcceptJob` → fails.
@@ -559,7 +574,7 @@ The README states honestly which demo accounts belong to the team, and that the 
 | "Plutocratic" criticism (the rich are the ones trusted) | `sqrt` + diversity bonus + strikes; explain in the README with the §6.1 example table |
 | "How is this different from Kleros, Ethos, ERC-8004?" criticism | Native to Gno and importable by other realms in one line; proven by tavernboard and third-party realms |
 | "This is just a bounty board" criticism | Escrow is only a supporting feature; the pitch starts from the Trust API |
-| Economic loopholes (self-dealing, frivolous complaints, biased jurors, fleeing vouchers, admin power) | Addressed in §5.2 (#1–33, plus the accepted risk about absent jurors) and covered by the required adversarial filetests (§10) |
+| Economic loopholes (self-dealing, frivolous complaints, biased jurors, fleeing vouchers, admin power) | Addressed in §5.2 (#1–36, plus the accepted risks about absent jurors and job spam) and covered by the required adversarial filetests (§10) |
 | Share accounting is harder for beginners | The MasterChef pattern is very well documented; written in `/p/` as pure functions and tested separately first. If time is tight: fall back to a loop with a voucher limit (the old v2 version), and disclose the risk in the README |
 | "Trust score = bank balance" / "sqrt favors Sybils" criticism | That is exactly the concept: **deposit-based access** (on the Gno wishlist). Every identity that wants to pass `IsTrusted(addr, X)` must lock a real deposit, so 100 fake identities = 100× the cost. Splitting stake across many addresses actually drops each address below the threshold. **Do not claim "score = quality"**; the claim is "score = money at stake that can be lost" |
 | "Why does it have to be on Gno?" criticism | (1) Other realms only need a **one-line import**, with no ABI, bridge, or oracle. (2) **Contract code is readable by anyone** in gnoweb's Source tab, and the rules are locked in an immutable `/p/`, so it can be publicly audited. (3) The UI comes straight from `Render`, with no server or indexer |
