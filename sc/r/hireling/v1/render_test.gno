@@ -587,3 +587,17 @@ func TestRenderHasNoPendingStatus(t *testing.T) {
 		uassert.False(t, strings.Contains(out, "Accept registration"))
 	})
 }
+
+func TestStatsLiteSVGShowsOnlyCountedValues(t *testing.T) {
+	st := homeStats{Lite: true, Profiles: 7, JobsTotal: 12, JobsDisputed: 2, Treasury: 3 * gnotU, TreasuryTrail: []int64{gnotU, 3 * gnotU}}
+	out := statsSVG(st)
+	for _, want := range []string{">Profiles</text>", ">7</text>", ">Jobs</text>", ">12</text>", ">Disputes</text>", ">2</text>", ">Treasury</text>", ">3</text>"} {
+		uassert.True(t, strings.Contains(out, want), want)
+	}
+	for _, gone := range []string{"At stake", "Owners ", "Vouchers ", "agent</text>", "In progress"} {
+		uassert.False(t, strings.Contains(out, gone), gone)
+	}
+	uassert.True(t, len(out) <= 14*1024)
+	alt := statsAlt(st)
+	uassert.True(t, strings.Contains(alt, "7 profiles registered. 12 jobs created so far. 2 disputes open now. 3 GNOT in the Guild Treasury."), alt)
+}

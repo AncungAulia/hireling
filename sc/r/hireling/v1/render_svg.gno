@@ -275,6 +275,9 @@ const statsStyle = ".card{fill:#FFFFFF;stroke:#E1E5F2}.tx{fill:#0B1033}.mu{fill:
 	".xs{font:400 11px " + fontStack + "}.xb{font:600 11px " + fontStack + "}.n{font:400 12px " + fontStack + "}"
 
 func statsSVG(st homeStats) string {
+	if st.Lite {
+		return statsLiteSVG(st)
+	}
 	d := newSVG(915, 300, statsStyle)
 	cards := [][3]string{
 		{"At stake", "GNOT locked", gnotNumber(st.TotalStake)},
@@ -283,17 +286,7 @@ func statsSVG(st homeStats) string {
 		{"Treasury", "GNOT, no withdrawal", gnotNumber(st.Treasury)},
 	}
 	for k, c := range cards {
-		x0 := 233 * k
-		ak := "a" + si(k)
-		d.rect(x0, 0, 216, 300, 20, "class=\"card\" stroke-width=\"1\"")
-		d.clip("c"+si(k), x0, 0, 216, 300, 20)
-		d.circle(x0+186, 20, 90, "class=\""+ak+"\" opacity=\"0.08\"")
-		d.unclip()
-		d.text(x0+20, 38, c[0], "class=\"tx t\"")
-		d.path("M"+si(x0+180)+" 36L"+si(x0+192)+" 24M"+si(x0+183)+" 24L"+si(x0+192)+" 24L"+si(x0+192)+" 33",
-			"class=\"s"+si(k)+"\" stroke-width=\"2\" fill=\"none\"")
-		d.text(x0+20, 74, c[1], "class=\"mu l\"")
-		d.text(x0+18, 124, c[2], "class=\"tx b\"")
+		statsCard(d, k, c)
 	}
 
 	// At stake: owners vs vouchers.
@@ -367,8 +360,50 @@ func statsSVG(st homeStats) string {
 	}
 	d.text(466+20, 276, plural(st.JobsDisputed, "job")+" went to the council", "class=\"mu n\"")
 
+	statsTreasury(d, st.TreasuryTrail)
+	return d.String()
+}
+
+// statsCard draws card k: its title, unit line and big number.
+func statsCard(d *svgDoc, k int, c [3]string) {
+	x0 := 233 * k
+	ak := "a" + si(k)
+	d.rect(x0, 0, 216, 300, 20, "class=\"card\" stroke-width=\"1\"")
+	d.clip("c"+si(k), x0, 0, 216, 300, 20)
+	d.circle(x0+186, 20, 90, "class=\""+ak+"\" opacity=\"0.08\"")
+	d.unclip()
+	d.text(x0+20, 38, c[0], "class=\"tx t\"")
+	d.path("M"+si(x0+180)+" 36L"+si(x0+192)+" 24M"+si(x0+183)+" 24L"+si(x0+192)+" 24L"+si(x0+192)+" 33",
+		"class=\"s"+si(k)+"\" stroke-width=\"2\" fill=\"none\"")
+	d.text(x0+20, 74, c[1], "class=\"mu l\"")
+	d.text(x0+18, 124, c[2], "class=\"tx b\"")
+}
+
+// statsLiteSVG is the stats card for a source that cannot give the stake
+// split or the agent and job-state counts without reading every profile or
+// job. It shows only what the realm counts in constant time: profiles, jobs
+// created, open disputes and the Treasury with its trail.
+func statsLiteSVG(st homeStats) string {
+	d := newSVG(915, 300, statsStyle)
+	cards := [][3]string{
+		{"Profiles", "registered", groupThousands(si(st.Profiles))},
+		{"Jobs", "created so far", groupThousands(si(st.JobsTotal))},
+		{"Disputes", "open now", groupThousands(si(st.JobsDisputed))},
+		{"Treasury", "GNOT, no withdrawal", gnotNumber(st.Treasury)},
+	}
+	for k, c := range cards {
+		statsCard(d, k, c)
+	}
+	d.text(20, 276, "Agents and members together", "class=\"mu n\"")
+	d.text(233+20, 276, "Every hire, whatever its state", "class=\"mu n\"")
+	d.text(466+20, 276, "Waiting for the council", "class=\"mu n\"")
+	statsTreasury(d, st.TreasuryTrail)
+	return d.String()
+}
+
+// statsTreasury draws the running total of incoming funds in the fourth card.
+func statsTreasury(d *svgDoc, trail []int64) {
 	// Treasury: running total of incoming funds.
-	trail := st.TreasuryTrail
 	if len(trail) > 7 {
 		trail = trail[len(trail)-7:]
 	}
@@ -397,7 +432,6 @@ func statsSVG(st homeStats) string {
 	} else {
 		d.text(x0+20, 276, "Fees and slashes land here", "class=\"mu n\"")
 	}
-	return d.String()
 }
 
 // ringPoint is the end of an arc that starts at 12 o'clock and runs
@@ -418,6 +452,10 @@ func ringPoint(cx, cy, r, pct int) (int, int) {
 func openJobs(st homeStats) int { return st.JobsWaiting + st.JobsInProgress + st.JobsDisputed }
 
 func statsAlt(st homeStats) string {
+	if st.Lite {
+		return plural(st.Profiles, "profile") + " registered. " + plural(st.JobsTotal, "job") + " created so far. " +
+			plural(st.JobsDisputed, "dispute") + " open now. " + gnotText(st.Treasury) + " in the Guild Treasury."
+	}
 	pct := 0
 	if total := st.OwnerStake + st.VoucherStake; total > 0 {
 		pct = int(st.VoucherStake * 100 / total)

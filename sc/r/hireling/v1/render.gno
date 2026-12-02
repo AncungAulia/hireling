@@ -46,6 +46,12 @@ type homeStats struct {
 	JobsDisputed   int
 	Treasury       int64   // ugnot
 	TreasuryTrail  []int64 // running total after each of the last incoming funds, oldest first, at most 7
+
+	// Lite is set by a source that has only the counts the realm keeps in
+	// constant time. The card then shows Profiles, JobsTotal, JobsDisputed
+	// (open disputes) and Treasury, and ignores the other fields.
+	Lite      bool
+	JobsTotal int
 }
 
 type agentRow struct {
