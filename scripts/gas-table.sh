@@ -70,7 +70,7 @@ GNO_VERSION="$(gno version | sed 's/^gno version: //')"
 # acct7 agent whose claim acct0 cancels in the history (gives acct0 a balance)
 # acct8 council member added through the history (see the council note below)
 # acct9 load agent (owned by acct0): 20 waiting and many in-progress jobs
-# acct10 agent owned by a council address (jobs with few eligible jurors)
+# acct10 agent with a job hired by acct8 before it joined the council (one eligible juror)
 NACCT=11
 mkdir -p "$KEYS"
 for i in $(seq 0 $((NACCT - 1))); do
@@ -194,35 +194,49 @@ mkdispute() {
 	gtx "$2" "$3" "$HIR" OpenDispute "${DEPOSIT}ugnot" "$4" "the haiku has four lines"
 }
 
-# Agent ten, owned by council member Dilly (forged). Its only job is hired by the
-# admin address (forged), so 2 of the 3 council members are related to the job
-# and 1 is eligible: fewer than MinVotes, no verdict possible. The council has
-# only the 3 seeded members at that time.
-gtxas 15 "$COUNCIL_DILLY" "$HIR" RegisterAgent "$((10 * GNOT))ugnot" "${ADDR[10]}" agent-ten "owned by a council member" "demo"
-gtx 15 10 "$HIR" AcceptRegistration "" "$COUNCIL_DILLY"
+# Council wallets only vote (#57): a council wallet cannot register, vouch or
+# hire, and a new member must have no profile and no owner record. So the history
+# gives acct8 its role BEFORE it joins and never lets a member act afterwards.
+# Agent ten (owned by acct0) has one job, hired by acct8 while acct8 is not a
+# member. Then the admin queues "add acct8, remove Dilly, remove Wikan" and the
+# changes are applied: the council is the admin and acct8. acct8 is the hirer, so
+# the admin is the only eligible juror when the dispute opens: fewer than
+# MinVotes, no verdict possible. Dilly and Wikan are added back later (clean
+# wallets), which gives the 4-member council of the other disputes.
+gtx 15 0 "$HIR" RegisterAgent "$((10 * GNOT))ugnot" "${ADDR[10]}" agent-ten "agent with a one-juror dispute" "demo"
+gtx 15 10 "$HIR" AcceptRegistration "" "${ADDR[0]}"
 JID=$((JID + 1))
 J_FEW=$JID
-gtxas 13 "$COUNCIL_ADMIN" "$HIR" CreateJob "${PRICE}ugnot" "${ADDR[10]}" "write a haiku about the tavern" 0
-gtx 13 10 "$HIR" AcceptJob "" "$J_FEW"
+gtx 14 8 "$HIR" CreateJob "${PRICE}ugnot" "${ADDR[10]}" "write a haiku about the tavern" 0
+gtx 14 10 "$HIR" AcceptJob "" "$J_FEW"
 gtx 12 10 "$HIR" Deliver "" "$J_FEW" "an old tavern, warm light"
+# Change ids: 1 add acct8, 2 remove Dilly, 3 remove Wikan (queued 14 days ago,
+# timelock 3 days, applied 11 days ago); 4 add Dilly, 5 add Wikan (queued 11 days
+# ago, after the removals, applied 8 days ago); 6 add acct7 (queued 4 days ago,
+# left ready for the ApplyCouncilChange measurement).
+gtxas 14 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "${ADDR[8]}" true
+gtxas 14 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "$COUNCIL_DILLY" false
+gtxas 14 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "$COUNCIL_WIKAN" false
+for c in 1 2 3; do gtx 11 5 "$HIR" ApplyCouncilChange "" "$c"; done
+gtxas 11 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "$COUNCIL_DILLY" true
+gtxas 11 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "$COUNCIL_WIKAN" true
 DID=$((DID + 1))
 D_FEW=$DID
-gtxas 11 "$COUNCIL_ADMIN" "$HIR" OpenDispute "${DEPOSIT}ugnot" "$J_FEW" "the haiku has four lines"
+gtx 10 8 "$HIR" OpenDispute "${DEPOSIT}ugnot" "$J_FEW" "the haiku has four lines"
 
-# Dispute opened 9 days ago on agent one's job: nobody votes, the vote window (5
+# Dilly and Wikan come back (applied 8 days ago): the council has 4 members again.
+for c in 4 5; do gtx 8 5 "$HIR" ApplyCouncilChange "" "$c"; done
+
+# Dispute opened 7 days ago on agent one's job: nobody votes, the vote window (5
 # days) has ended, so Resolve settles it without a verdict.
-mkjob J_LATE 9 4 1
-gtx 9 1 "$HIR" AcceptJob "" "$J_LATE"
-gtx 9 1 "$HIR" Deliver "" "$J_LATE" "an old tavern, warm light"
-mkdispute D_LATE 9 4 "$J_LATE"
+mkjob J_LATE 7 4 1
+gtx 7 1 "$HIR" AcceptJob "" "$J_LATE"
+gtx 7 1 "$HIR" Deliver "" "$J_LATE" "an old tavern, warm light"
+mkdispute D_LATE 7 4 "$J_LATE"
 
-# Council change: the admin queues acct8 12 days ago (timelock 3 days), anyone
-# applies it 8 days ago. Then a second change (acct7) stays queued, ready, for
-# the ApplyCouncilChange measurement. Change ids are 1 and 2.
-gtxas 12 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "${ADDR[8]}" true
-gtx 8 5 "$HIR" ApplyCouncilChange "" 1
-gtxas 5 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "${ADDR[7]}" true
-CHANGE_PENDING=2
+# acct7 is queued for the ApplyCouncilChange row (ready since 1 day ago).
+gtxas 4 "$COUNCIL_ADMIN" "$HIR" QueueCouncilChange "" "${ADDR[7]}" true
+CHANGE_PENDING=6
 
 # Agent one's jobs, hirer acct4 (acct4 is not on the council).
 mkjob J_RELEASE 6 4 1 # delivered 4 days ago: T (3 days) has passed
@@ -233,7 +247,7 @@ mkjob J_COMPLETE 3 4 1 # approved after acct2's vouch is Active: a voucher rewar
 gtx 3 1 "$HIR" AcceptJob "" "$J_COMPLETE"
 gtx 3 1 "$HIR" Deliver "" "$J_COMPLETE" "an old tavern, warm light"
 gtx 1 4 "$HIR" Approve "" "$J_COMPLETE"
-# Disputes with the 4-member council (3 seeded + acct8).
+# Disputes with the 4-member council (admin, Dilly, Wikan, acct8).
 mkjob J_GUILTY 4 4 1
 gtx 4 1 "$HIR" AcceptJob "" "$J_GUILTY"
 gtx 3 1 "$HIR" Deliver "" "$J_GUILTY" "an old tavern, warm light"
@@ -427,7 +441,7 @@ if [ "${#NOTMEASURED[@]}" -gt 0 ]; then
 	for n in "${NOTMEASURED[@]}"; do echo "- $n"; done
 	echo
 fi
-echo "Gas from \`gnokey maketx call -simulate only\` on a local gnodev chain ($GNO_VERSION, $(date -u +%Y-%m-%d)). Fee = gas x price, price $PRICE_UGNOT ugnot per $GAS_UNITS gas, source: $PRICE_SOURCE. The price is dynamic on Onyx. Reads are ABCI queries, not transactions: they cost no gas and no fee. The fee covers gas only. Storage deposit is charged apart, from the STORAGE FEE and STORAGE REFUND lines of the same simulation (negative = refund); the sent GNOT (stake, vouch) is not a fee. Withdraw is measured twice: an owner with a claimable balance and one ready unbond entry, and a voucher with one reward harvest (the voucher share of one completed job); a voucher unbond entry is not measured separately. Job and dispute rows start from a history of 0.1 GNOT jobs. Vote, Resolve and ApplyCouncilChange need council state: the history queues and applies a council change as the admin and votes as two council members, by forging the caller of genesis txs on this throwaway chain (genesis txs have no signature check); the measured calls are real signed simulations by dev keys. In the guilty Resolve the agent has a voucher pool to slash. The numbers depend on the council having 4 members at the measured disputes."
+echo "Gas from \`gnokey maketx call -simulate only\` on a local gnodev chain ($GNO_VERSION, $(date -u +%Y-%m-%d)). Fee = gas x price, price $PRICE_UGNOT ugnot per $GAS_UNITS gas, source: $PRICE_SOURCE. The price is dynamic on Onyx. Reads are ABCI queries, not transactions: they cost no gas and no fee. The fee covers gas only. Storage deposit is charged apart, from the STORAGE FEE and STORAGE REFUND lines of the same simulation (negative = refund); the sent GNOT (stake, vouch) is not a fee. Withdraw is measured twice: an owner with a claimable balance and one ready unbond entry, and a voucher with one reward harvest (the voucher share of one completed job); a voucher unbond entry is not measured separately. Job and dispute rows start from a history of 0.1 GNOT jobs. Vote, Resolve and ApplyCouncilChange need council state: the history queues and applies council changes as the admin (council wallets only vote, so wallets act first and join later) and votes as two council members, by forging the caller of genesis txs on this throwaway chain (genesis txs have no signature check); the measured calls are real signed simulations by dev keys. In the guilty Resolve the agent has a voucher pool to slash. The numbers depend on the council having 4 members at the measured disputes."
 echo
 
 # --- OpenJobIDs under load ---------------------------------------------------
