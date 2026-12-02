@@ -149,12 +149,14 @@ func acceptAs(cur realm, agent, owner address) {
 }
 
 // seamAcceptJob simulates job.gno accepting a job of the given price: it locks
-// the collateral, takes the next sequence number and opens the job.
+// the collateral, takes the next sequence number and opens the job. Like
+// job.gno, the OpenJobs value is a job id (uint64); there is no real job, so the
+// sequence number stands in for it. Only the keys are read by stake.gno.
 func seamAcceptJob(agent address, price int64) uint64 {
 	p := getProfile(agent)
 	p.Self.Lock(price)
 	p.AcceptSeq++
-	p.OpenJobs.Set(seqKey(p.AcceptSeq), price)
+	p.OpenJobs.Set(seqKey(p.AcceptSeq), p.AcceptSeq)
 	return p.AcceptSeq
 }
 

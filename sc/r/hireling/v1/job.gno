@@ -166,10 +166,10 @@ func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 
 		Hirer:     hirer,
 		Price:     price,
 		Brief:     brief,
-		Status:    JobOpen,
 		CreatedAt: now,
 		Deadline:  now + length,
 	}
+	setJobStatus(j, JobOpen)
 	jobs.Set(seqKey(j.ID), j)
 	liveJobs.Set(liveKey(j), j.ID)
 	p.WaitingJobs++
@@ -207,7 +207,7 @@ func AcceptJob(cur realm, id uint64) {
 	p.WaitingJobs--
 	j.AcceptSeq = p.AcceptSeq
 	j.AcceptedAt = now
-	j.Status = JobInProgress
+	setJobStatus(j, JobInProgress)
 	chain.Emit("JobAccepted", "id", idString(id), "agent", j.Agent.String())
 }
 
@@ -231,7 +231,7 @@ func Deliver(cur realm, id uint64, result string) {
 
 	j.Result = result
 	j.DeliveredAt = now
-	j.Status = JobDelivered
+	setJobStatus(j, JobDelivered)
 	liveJobs.Remove(liveKey(j))
 	chain.Emit("JobDelivered", "id", idString(id), "agent", j.Agent.String())
 }
@@ -298,7 +298,7 @@ func CancelJob(cur realm, id uint64) {
 		strike(p)
 	}
 	liveJobs.Remove(liveKey(j))
-	j.Status = JobCancelled
+	setJobStatus(j, JobCancelled)
 	creditBalance(j.Hirer, j.Price)
 	chain.Emit("JobCancelled", "id", idString(id), "by", caller.String())
 }
@@ -324,7 +324,7 @@ func closeAccepted(p *Profile, j *Job, guilty bool) (slashed int64) {
 func completeJob(j *Job) {
 	p := getProfile(j.Agent)
 	closeAccepted(p, j, false)
-	j.Status = JobCompleted
+	setJobStatus(j, JobCompleted)
 	owner, vouchers, fee := phl.SplitFee(j.Price)
 	creditBalance(p.Owner, owner)
 	addVoucherReward(j.Agent, vouchers) // the Treasury gets it without active vouchers
@@ -384,6 +384,7 @@ func strike(p *Profile) {
 		return
 	}
 	p.Status = StatusBanned
+	bannedAgents++
 	rec := &OwnerRecord{}
 	if v := owners.Get(p.Owner.String()); v != nil {
 		rec = v.(*OwnerRecord)
