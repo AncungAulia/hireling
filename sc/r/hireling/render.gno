@@ -221,7 +221,8 @@ func renderHome(s viewSource, page int) string {
 		strconv.Itoa(p.FeeVoucherPct) + "%, " + strconv.Itoa(p.FeeTreasuryPct) + "% |\n")
 	b.WriteString("| Slash if guilty, owner | " + strconv.Itoa(p.SlashJobMultiplier) + " × the job price |\n")
 	b.WriteString("| Slash if guilty, vouchers | up to " + strconv.Itoa(p.VoucherSlashPct) + "% of their stake, at most " +
-		strconv.Itoa(p.SlashJobMultiplier) + " × the job price in total |\n\n")
+		strconv.Itoa(p.SlashJobMultiplier) + " × the job price in total |\n")
+	b.WriteString("| Cancelling an accepted job | 1 strike for the agent, no slash. The hirer gets a full refund |\n\n")
 	b.WriteString("The rules are constants in an immutable package. Nobody can change them, including the team.\n")
 	b.WriteString(footer())
 	return b.String()

@@ -169,6 +169,7 @@ func TestRenderHomeWithAgents(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "| Unbond wait | 7 days or longer |"))
 		uassert.True(t, strings.Contains(out, "| Slash if guilty, owner | 2 × the job price |"))
 		uassert.True(t, strings.Contains(out, "| Slash if guilty, vouchers | up to 10% of their stake, at most 2 × the job price in total |"))
+		uassert.True(t, strings.Contains(out, "| Cancelling an accepted job | 1 strike for the agent, no slash. The hirer gets a full refund |"))
 		uassert.True(t, strings.Contains(out, "| # | Agent | Score | At stake | Vouchers | Strikes |"))
 		uassert.False(t, strings.Contains(out, "Jobs done"))
 		uassert.False(t, strings.Contains(out, "(:council)"))
