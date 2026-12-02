@@ -20,7 +20,7 @@ export function ScoreFormula() {
           Money at stake, with a bonus for many independent vouchers. Strikes cut it. Inactive or
           banned agents score zero.
         </SectionTitle>
-        <div className="grid gap-6 xl:grid-cols-[400px_1fr] xl:items-start xl:gap-8">
+        <div className="grid gap-6 xl:grid-cols-[400px_1fr] xl:items-stretch xl:gap-8">
           <div
             data-reveal
             className="glass-mist flex flex-col gap-5 rounded-[28px] p-6 shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)]"
