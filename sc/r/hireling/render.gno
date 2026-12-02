@@ -138,6 +138,8 @@ type viewSource interface {
 	portfolio(addr address, offset, limit int) ([]vouchRow, int)
 	pendingRewards(addr address) int64
 	job(id uint64) (jobView, bool)
+	dispute(id uint64) (disputeView, bool)
+	disputeVotes(id uint64, offset, limit int) ([]voteRow, int)
 	params() paramsView
 	now() int64
 }
@@ -152,6 +154,8 @@ func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil,
 func (emptySource) portfolio(address, int, int) ([]vouchRow, int)  { return nil, 0 }
 func (emptySource) pendingRewards(address) int64                   { return 0 }
 func (emptySource) job(uint64) (jobView, bool)                     { return jobView{}, false }
+func (emptySource) dispute(uint64) (disputeView, bool)             { return disputeView{}, false }
+func (emptySource) disputeVotes(uint64, int, int) ([]voteRow, int) { return nil, 0 }
 func (emptySource) params() paramsView                             { return paramsView{} }
 func (emptySource) now() int64                                     { return time.Now().Unix() }
 
@@ -172,6 +176,8 @@ func Render(path string) string {
 		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page)
 	case strings.HasPrefix(route, "job/"):
 		return renderJob(source, strings.TrimPrefix(route, "job/"))
+	case strings.HasPrefix(route, "dispute/"):
+		return renderDispute(source, strings.TrimPrefix(route, "dispute/"), page)
 	case strings.HasPrefix(route, "voucher/"):
 		return renderVoucher(source, strings.TrimPrefix(route, "voucher/"), page)
 	}

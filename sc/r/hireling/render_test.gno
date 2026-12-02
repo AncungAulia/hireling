@@ -31,7 +31,9 @@ type fakeSource struct {
 	folio    map[address][]vouchRow
 	rewards  map[address]int64
 
-	jobViews map[uint64]jobView
+	jobViews     map[uint64]jobView
+	disputeViews map[uint64]disputeView
+	voteRows     map[uint64][]voteRow
 }
 
 func (f *fakeSource) stats() homeStats {

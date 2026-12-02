@@ -156,3 +156,130 @@ func quote(text string) string {
 	b.WriteString("\n")
 	return b.String()
 }
+
+// Disputes
+
+// disputeView is one dispute. Voted and Eligible come from the electorate
+// snapshot taken when it was opened. Ready is true when Resolve would work
+// now: a verdict is certain, the voting time is over, or fewer than
+// MinVotes jurors are eligible. Result is set once Resolved.
+type disputeView struct {
+	ID         uint64
+	JobID      uint64
+	Hirer      address
+	HirerName  string
+	Agent      address
+	AgentName  string
+	Price      int64 // ugnot, of the job
+	Deposit    int64 // ugnot
+	Evidence   string
+	VotingEnds int64
+	Voted      int
+	Eligible   int
+	Resolved   bool
+	Result     string // "guilty" | "not_guilty" | "no_verdict"
+	Ready      bool
+}
+
+// voteRow is one juror of the electorate. Choice is "yes" (guilty), "no",
+// "abstain" or "" while the juror has not voted.
+type voteRow struct {
+	Juror  address
+	Name   string
+	Choice string
+	Reason string // user text
+}
+
+func notValidDispute() string {
+	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Guild Hall](:).\n" + footer()
+}
+
+func renderDispute(s viewSource, raw string, page int) string {
+	id, err := strconv.ParseUint(raw, 10, 64)
+	if err != nil {
+		return notValidDispute()
+	}
+	num := strconv.FormatUint(id, 10)
+	d, ok := s.dispute(id)
+	if !ok {
+		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Guild Hall](:).\n" + footer()
+	}
+	now := s.now()
+	p := s.params()
+	job := strconv.FormatUint(d.JobID, 10)
+	var b strings.Builder
+	b.WriteString("# Dispute " + num + "\n\n")
+	b.WriteString(who(d.HirerName, d.Hirer) + " against " + who(d.AgentName, d.Agent) + " on [job " + job + "](:job/" + job + ").\n\n")
+	ends := "Voting ends "
+	if d.Resolved || d.VotingEnds <= now {
+		ends = "Voting ended "
+	}
+	b.WriteString("Deposit " + gnot(d.Deposit) + ". " + ends + utc(d.VotingEnds) + ".\n\n")
+	b.WriteString("## Evidence\n" + quote(d.Evidence))
+
+	b.WriteString("## Votes\n\n")
+	rows, total := s.disputeVotes(id, (page-1)*pageSize, pageSize)
+	if total == 0 {
+		b.WriteString("No juror can vote on this dispute, so Resolve refunds the hirer in full.\n\n")
+	} else {
+		b.WriteString("| Juror | Vote | Reason |\n|---|---|---|\n")
+		for _, r := range rows {
+			b.WriteString("| " + cellWho(r.Name, r.Juror) + " | " + voteWords(r.Choice) + " | " + sanitize.TableCell(r.Reason) + " |\n")
+		}
+		b.WriteString(pagerLinks(":dispute/"+num, page, total, "jurors"))
+	}
+	b.WriteString(strconv.Itoa(d.Voted) + " of " + strconv.Itoa(d.Eligible) + " voted. A verdict needs a majority of eligible jurors who did not abstain, and at least 2 matching votes. Jurors who have not voted still count.\n\n")
+
+	if d.Resolved {
+		b.WriteString("## Outcome\n\n" + outcome(d, p))
+	} else {
+		b.WriteString("## Actions\n\n")
+		if now < d.VotingEnds {
+			b.WriteString(button(txlink.Call("Vote", "disputeID", num, "choice", "yes"), "Vote guilty", "caution") + "  " +
+				button(txlink.Call("Vote", "disputeID", num, "choice", "no"), "Vote not guilty", "success") + "  " +
+				button(txlink.Call("Vote", "disputeID", num, "choice", "abstain"), "Abstain", "outline") + "\n\n")
+		}
+		if d.Ready {
+			b.WriteString(button(txlink.Call("Resolve", "disputeID", num), "Resolve dispute "+num, "info") + "\n\n")
+		}
+		b.WriteString(alert("WARNING", "Jurors who are the owner, the agent, the hirer or a voucher of the agent cannot vote."))
+	}
+	b.WriteString(footer())
+	return b.String()
+}
+
+func voteWords(choice string) string {
+	switch choice {
+	case "yes":
+		return "<gno-icon name=\"caution\" /> guilty"
+	case "no":
+		return "<gno-icon name=\"close-circle\" /> not guilty"
+	case "abstain":
+		return "abstained"
+	}
+	return "<gno-icon name=\"clock\" /> waiting"
+}
+
+// outcome has one sentence per effect of the verdict (PRD §5).
+func outcome(d disputeView, p paramsView) string {
+	back := "The hirer gets the job price back, " + gnot(d.Price) + ", and the deposit, " + gnot(d.Deposit) + "."
+	var b strings.Builder
+	switch d.Result {
+	case "guilty":
+		b.WriteString("Guilty.\n\n" + back + " No bonus.\n\n")
+		b.WriteString("The owner loses " + gnot(int64(p.SlashJobMultiplier)*d.Price) + ", taken from the stake locked for this job.\n\n")
+		b.WriteString("Vouchers lose up to " + strconv.Itoa(p.VoucherSlashPct) + "% of their stake, at most " +
+			strconv.Itoa(p.SlashJobMultiplier) + "× the job price in total.\n\n")
+		b.WriteString("The agent gets 1 strike.\n\n")
+		b.WriteString("The jurors who voted share the deposit equally. The rest of the slash goes to the [Guild Treasury](:treasury).\n\n")
+	case "not_guilty":
+		b.WriteString("Not guilty.\n\n")
+		b.WriteString("The job is paid out as if nobody had disputed it. The hirer loses the deposit, " + gnot(d.Deposit) + ".\n\n")
+		b.WriteString("The jurors who voted share the deposit equally.\n\n")
+		b.WriteString("No slash and no strike.\n\n")
+	default:
+		b.WriteString("No verdict.\n\n" + back + "\n\n")
+		b.WriteString("No slash, no strike, and the jurors are not paid.\n\n")
+	}
+	return b.String()
+}
