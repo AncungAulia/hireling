@@ -64,7 +64,10 @@ export function SiteHeader() {
         <a href="#top" aria-label="Hireling, top of page" className="relative">
           <Logo />
         </a>
-        <nav aria-label="Main" className="relative hidden items-center gap-8 text-sm md:flex">
+        <nav
+          aria-label="Main"
+          className="relative hidden items-center gap-8 text-sm md:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+        >
           {NAV.map((item) => (
             <a key={item.label} href={item.href()} className="py-2 opacity-90 hover:opacity-100">
               {item.label}
