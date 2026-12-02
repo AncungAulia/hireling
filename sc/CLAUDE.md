@@ -62,7 +62,7 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 
 Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0` (v1 is not deployed).
 
-`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`. `r/hireling` is not ported to it yet. `p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). `r/hireling/v0` and `r/tavernboard/v0` are still stubs (bodies panic with `hireling: not implemented`).
+`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`, plus `MaxWaitingJobs` (20, issue #40). `r/hireling` is not ported to it yet. `p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). `r/hireling/v0` and `r/tavernboard/v0` are still stubs (bodies panic with `hireling: not implemented`).
 
 ## Deployed
 
