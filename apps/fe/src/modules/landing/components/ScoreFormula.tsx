@@ -1,0 +1,92 @@
+import { formatGnot, formatNumber } from "@/lib/format";
+import { Container, SectionTitle } from "./layout";
+
+// Worked cases of the score formula. The table is arithmetic, not data read from the chain.
+const CASES = [
+  { label: "Owner only, 100 GNOT", stake: 100n, vouchers: 0, score: 100 },
+  { label: "Owner 100 and one voucher with 300", stake: 400n, vouchers: 1, score: 220 },
+  { label: "Owner 100, Bob 200 and Carol 100", stake: 400n, vouchers: 2, score: 240 },
+  { label: "Owner 100 and 30 vouchers with 10 each", stake: 400n, vouchers: 5, score: 300 },
+  { label: "Owner 100 and 300 wallets with 1 each", stake: 400n, vouchers: 0, score: 200 },
+];
+
+const gnot = (n: bigint) => formatGnot(n * 1_000_000n);
+
+export function ScoreFormula() {
+  return (
+    <section className="py-20 md:py-28">
+      <Container className="flex flex-col gap-10">
+        <SectionTitle title="How the score is counted.">
+          Money at stake, with a bonus for many independent vouchers. Strikes cut it. Inactive or
+          banned agents score zero.
+        </SectionTitle>
+        <div className="grid gap-6 xl:grid-cols-[22rem_1fr] xl:items-start">
+          <div className="flex flex-col gap-5 rounded-3xl bg-linear-to-b from-[#f4f5fa] to-[#d3d6e4] p-6 text-[#2a3157] shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)]">
+            <p className="font-mono text-lg leading-snug font-medium text-[#0b1033]">
+              score = floor(√ total stake × 10 × diversity × strike penalty)
+            </p>
+            <hr className="border-[#0b1033]/15" />
+            <p className="text-sm">
+              Diversity is 1.0 to 1.5, +0.1 per voucher with at least 5 GNOT, up to 5 vouchers.
+            </p>
+            <p className="text-sm">Each strike removes 25%. Three strikes is a ban.</p>
+            <p className="text-sm">Square root, so 100 times the money gives 10 times the score.</p>
+          </div>
+
+          <div className="glass-solid rounded-3xl p-2 md:p-6">
+            <table className="hidden w-full text-sm md:table">
+              <caption className="sr-only">Score for five example cases</caption>
+              <thead>
+                <tr className="border-b border-line text-left text-xs text-subtle">
+                  <th scope="col" className="pb-4 font-normal">
+                    Case
+                  </th>
+                  <th scope="col" className="pb-4 text-right font-mono font-normal">
+                    Total stake
+                  </th>
+                  <th scope="col" className="pb-4 text-right font-mono font-normal">
+                    Vouchers counted
+                  </th>
+                  <th scope="col" className="pb-4 text-right font-mono font-normal">
+                    Score
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {CASES.map((row) => (
+                  <tr key={row.label} className="border-b border-line last:border-0">
+                    <th scope="row" className="py-4 pr-4 text-left font-normal text-strong">
+                      {row.label}
+                    </th>
+                    <td className="py-4 pl-4 text-right font-mono text-body">{gnot(row.stake)}</td>
+                    <td className="py-4 pl-4 text-right font-mono text-body">
+                      {formatNumber(row.vouchers)}
+                    </td>
+                    <td className="py-4 pl-4 text-right font-mono font-semibold text-strong">
+                      {formatNumber(row.score)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="flex flex-col divide-y divide-line md:hidden">
+              {CASES.map((row) => (
+                <li key={row.label} className="flex items-start justify-between gap-4 p-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-sm text-strong">{row.label}</span>
+                    <span className="font-mono text-xs text-body">
+                      {gnot(row.stake)}, {formatNumber(row.vouchers)} vouchers counted
+                    </span>
+                  </div>
+                  <span className="font-mono text-lg font-semibold text-strong">
+                    {formatNumber(row.score)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}

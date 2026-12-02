@@ -1,0 +1,33 @@
+import { CheckScore } from "./CheckScore";
+import { Collateral } from "./Collateral";
+import { FollowOneHire } from "./FollowOneHire";
+import { Hero } from "./Hero";
+import { HonestNotes } from "./HonestNotes";
+import { IntegrateSnippet } from "./IntegrateSnippet";
+import { ScoreFormula } from "./ScoreFormula";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+import { TrustTravels } from "./TrustTravels";
+import { WhyMoney } from "./WhyMoney";
+
+export function Landing() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="flex flex-1 flex-col">
+        <Hero />
+        <WhyMoney />
+        <div className="flutes">
+          <Collateral />
+          <TrustTravels />
+          <FollowOneHire />
+          <ScoreFormula />
+          <IntegrateSnippet />
+          <CheckScore />
+          <HonestNotes />
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

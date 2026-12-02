@@ -82,7 +82,9 @@
   --on-cta: #0b1033;
   --glass-card-bg: color-mix(in srgb, #ffffff 7%, transparent);
   --glass-card-line: color-mix(in srgb, #ffffff 20%, transparent);
-  --hero-bg: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 45%, #05072e 100%);
+  --hero-bg:
+    radial-gradient(70% 55% at 50% 30%, color-mix(in srgb, var(--hero-bottom) 85%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 55%, var(--bg) 100%);
   --hero-ink: var(--on-hero);
   --hero-ink-muted: var(--on-hero-muted);
   --flute: color-mix(in srgb, #ffffff 5%, transparent);
@@ -94,7 +96,9 @@
   --on-cta: var(--on-primary);
   --glass-card-bg: color-mix(in srgb, #ffffff 72%, transparent);
   --glass-card-line: #ffffff;
-  --hero-bg: linear-gradient(180deg, #eef1fa 0%, #dfe5fb 55%, #eef1fa 100%);
+  --hero-bg:
+    radial-gradient(70% 55% at 50% 30%, #bcc7ff 0%, transparent 70%),
+    linear-gradient(180deg, #eef1fa 0%, #dfe5fb 55%, var(--bg) 100%);
   --hero-ink: var(--text-strong);
   --hero-ink-muted: var(--text-muted);
   --flute: color-mix(in srgb, var(--signal) 9%, transparent);
@@ -131,7 +135,25 @@
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @layer components {
+  .animate-fade {
+    animation: fade-in 500ms var(--ease-out) both;
+  }
+  .animate-marquee {
+    animation: marquee 60s linear infinite;
+  }
   /* The fluted-glass field: vertical ribs with a soft blue glow behind them. */
   .flutes {
     background-image:
@@ -158,5 +180,8 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-property: opacity, color, background-color, border-color !important;
+  }
+  .animate-marquee {
+    animation: none !important;
   }
 }

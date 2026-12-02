@@ -1,0 +1,20 @@
+import { Suspense } from "react";
+import { TrustLookup } from "@/modules/profiles";
+import { Container, SectionTitle } from "./layout";
+
+export function CheckScore() {
+  return (
+    <section id="lookup" className="py-20 md:py-28">
+      <Container>
+        <div className="flex flex-col gap-8 xl:max-w-[63rem]">
+        <SectionTitle title="Check a trust score.">
+          Paste any g1 address. The score is read from the chain, nothing is cached.
+        </SectionTitle>
+        <Suspense fallback={<div className="min-h-72" aria-hidden />}>
+          <TrustLookup />
+        </Suspense>
+        </div>
+      </Container>
+    </section>
+  );
+}
