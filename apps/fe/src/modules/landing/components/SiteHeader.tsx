@@ -55,12 +55,12 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header data-header className="group/header fixed inset-x-0 top-0 z-30 text-(--hero-ink)">
+      {/* Glass behind the row once the page has scrolled (data-scrolled, set by LandingMotion): it
+          appears as wide as the screen and narrows into a pill (.nav-pill in globals.css). */}
+      <span aria-hidden className="nav-pill">
+        <span className="nav-pill-ring" />
+      </span>
       <Container className="relative mt-4 flex h-11 items-center justify-between md:mt-10 md:h-10 xl:mt-12">
-        {/* The pill behind the row once the page has scrolled (data-scrolled, set by LandingMotion). */}
-        <span
-          aria-hidden
-          className="glass-solid pointer-events-none absolute inset-y-[-6px] right-2 left-2 rounded-full opacity-0 shadow-[0_12px_40px_-16px_#02062880] transition-opacity duration-200 ease-out group-data-scrolled/header:opacity-100 md:right-6 md:left-6 xl:right-4 xl:left-4"
-        />
         <a href="#top" aria-label="Hireling, top of page" className="relative">
           <Logo />
         </a>

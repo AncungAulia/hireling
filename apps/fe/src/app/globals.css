@@ -284,3 +284,60 @@
     translate: 0 -4px;
   }
 }
+
+/* Header pill: full-width glass that narrows into a pill around the header row on scroll. Only
+   clip-path and opacity animate. --side is the gap between the pill and the screen edge. */
+.nav-pill {
+  --side: 8px;
+  position: absolute;
+  inset-inline: 0;
+  top: 10px;
+  height: 56px;
+  pointer-events: none;
+  background: var(--seal-bg);
+  backdrop-filter: blur(40px);
+  opacity: 0;
+  clip-path: inset(0 0 0 0 round 0px);
+  transition:
+    clip-path 250ms var(--ease-out),
+    opacity 200ms ease;
+}
+.nav-pill-ring {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--side);
+  border: 1px solid var(--seal-line);
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+[data-scrolled] .nav-pill {
+  opacity: 1;
+  clip-path: inset(0 var(--side) 0 var(--side) round 9999px);
+  transition:
+    clip-path 450ms var(--ease-out),
+    opacity 200ms ease;
+}
+[data-scrolled] .nav-pill-ring {
+  opacity: 1;
+  transition: opacity 200ms ease 300ms;
+}
+@media (min-width: 48rem) {
+  .nav-pill {
+    --side: 24px;
+    top: 34px;
+    height: 52px;
+  }
+}
+@media (min-width: 80rem) {
+  .nav-pill {
+    --side: max(16px, calc((100% - 1264px) / 2 + 16px));
+    top: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  [data-scrolled] .nav-pill {
+    transition: opacity 200ms ease;
+  }
+}

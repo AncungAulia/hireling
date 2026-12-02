@@ -113,6 +113,8 @@ export function Collateral() {
         <div className="absolute top-[520px] left-[calc(50%-395px)] h-[800px] w-[900px] rounded-[50%] bg-(image:--col-glow-1) blur-[80px] md:top-[560px] md:left-[calc(50%-177px)] xl:top-[180px] xl:left-[calc(50%-80px)]" />
         <div className="absolute top-[820px] left-[calc(50%-115px)] h-[420px] w-[520px] rounded-[50%] bg-(image:--col-glow-2) blur-[70px] md:top-[900px] md:left-[calc(50%+3px)] xl:top-[420px] xl:left-[calc(50%+180px)]" />
         <div className="section-flutes absolute inset-0" />
+        {/* Softens the edge where the plain "Why money" section meets the flutes. */}
+        <div className="absolute inset-x-0 top-0 h-[120px] bg-linear-to-b from-(--bg) to-transparent" />
       </div>
       <Container className="relative grid gap-8 md:gap-10 xl:grid-cols-[540px_1fr]">
         <div className="flex flex-col gap-6 xl:pt-6">
