@@ -103,6 +103,7 @@ Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 | Fee split, owner, vouchers, treasury | 80%, 15%, 5% |
 | Slash if guilty, owner | 2 × the job price |
 | Slash if guilty, vouchers | up to 10% of their stake, at most 2 × the job price in total |
+| Cancelling an accepted job | 1 strike for the agent, no slash. The hirer gets a full refund |
 
 The rules are constants in an immutable package. Nobody can change them, including the team.
 ```
@@ -232,6 +233,14 @@ Status delivered.
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
+- While the job is `in_progress`, the Actions section shows the Cancel button for the agent and owner, or for anyone after the work deadline, followed by this alert:
+
+  ```markdown
+  > [!WARNING]
+  > Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund.
+  ```
+
+  An `open` job was never accepted, so cancelling it gives no strike and the alert is not shown. A `delivered` job cannot be cancelled (issue #45).
 - Brief and result are block quotes of escaped text, never Markdown from the user.
 
 ### 3.4 `dispute/<id>` Dispute

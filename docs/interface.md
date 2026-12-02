@@ -65,17 +65,17 @@ func Tally(eligible, yes, no, abstain int) Outcome
 ### Registry (PRD F1, F1b)
 
 ```go
-func RegisterAgent(cur realm, agent address, name, desc, tags string)  // owner; -send self-stake ≥ RequiredSelfStake; creates a claim keyed by agent + owner
+func RegisterAgent(cur realm, agent address, name, desc, tags string)  // owner; -send self-stake ≥ RequiredSelfStake; creates a claim keyed by agent + owner; rejects council wallets
 func CancelRegistration(cur realm, agent address)                      // the claim's owner; refunds the claim to their claimable balance
-func AcceptRegistration(cur realm, owner address)                      // the agent key; turns that owner's claim into an Active profile
-func RegisterMember(cur realm, name, desc string)                      // -send self-stake ≥ MinSelfStake
+func AcceptRegistration(cur realm, owner address)                      // the agent key; turns that owner's claim into an Active profile; rejects council wallets
+func RegisterMember(cur realm, name, desc string)                      // -send self-stake ≥ MinSelfStake; rejects council wallets
 func TopUpSelfStake(cur realm, target address)                         // owner; -send amount
 ```
 
 ### Stake (PRD F2)
 
 ```go
-func Vouch(cur realm, target address)                       // -send ≥ MinVouch; inactive until VouchWarmup has passed
+func Vouch(cur realm, target address)                       // -send ≥ MinVouch; inactive until VouchWarmup has passed; rejects council wallets
 func Activate(cur realm, target address)                    // anyone; moves warmed-up vouches to the active pool
 func RequestUnbond(cur realm, target address, amount int64) // voucher: leaves 0 or ≥ MinVouch; owner: free self-stake only; also works during a dispute
 func Withdraw(cur realm)                                    // pays out unbonds that are ready (PRD F2) + pending rewards + claimable balance
@@ -84,12 +84,12 @@ func Withdraw(cur realm)                                    // pays out unbonds 
 ### Jobs (PRD F3)
 
 ```go
-func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 // -send price ≤ capacityLeft; hirer is not the agent or owner; at most MaxWaitingJobs open jobs; locks nothing; returns job id
+func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 // -send price ≤ capacityLeft; hirer is not the agent or owner; at most MaxWaitingJobs open jobs; locks nothing; returns job id; rejects council wallets
 func AcceptJob(cur realm, id uint64)        // agent key, profile Active, before the accept deadline; locks JobCollateral(price)
 func Deliver(cur realm, id uint64, result string) // agent key, before the work deadline; result ≤ MaxResult
 func Approve(cur realm, id uint64)          // hirer
 func Release(cur realm, id uint64)          // anyone, only when now ≥ T (DeliveredAt + DisputeWindow)
-func CancelJob(cur realm, id uint64)        // agent/owner before Deliver; anyone from the accept deadline (open job) or work deadline (in_progress job); the hirer is refunded
+func CancelJob(cur realm, id uint64)        // agent/owner before Deliver; anyone from the accept deadline (open job) or work deadline (in_progress job); the hirer is refunded; an in_progress job also gives the agent 1 strike (no slash, lock released)
 ```
 
 - **Work deadline:** `CreatedAt + deadlineDays`. `deadlineDays` is 0 to 30, and 0 means 7 (`DefaultDeadline`).
@@ -104,8 +104,8 @@ func OpenDispute(cur realm, jobID uint64, evidence string) uint64 // hirer, only
 func Vote(cur realm, disputeID uint64, choice, reason string)     // choice: "yes" (guilty) | "no" | "abstain"; reason may be empty, ≤ MaxDesc
 func Resolve(cur realm, disputeID uint64)                         // anyone, once there is a verdict, after VoteWindow, or if < MinVotes jurors are eligible
 
-func QueueCouncilChange(cur realm, member address, add bool) uint64 // admin; takes effect after CouncilTimelock
-func ApplyCouncilChange(cur realm, changeID uint64)                 // anyone, after the timelock
+func QueueCouncilChange(cur realm, member address, add bool) uint64 // admin; takes effect after CouncilTimelock; an added member must have no profile and no owner record
+func ApplyCouncilChange(cur realm, changeID uint64)                 // anyone, after the timelock; re-checks an added member
 ```
 
 The first admin is the team deployer address. If juror pay cannot be split evenly, the remainder goes to the Treasury.
