@@ -12,6 +12,11 @@ import { cn, linkProps } from "@/lib/utils";
 import { useParams } from "@/modules/params";
 import { Container } from "./layout";
 
+// Once the header is a pill, the controls inside it drop their own outline and tint, so they read
+// as part of the pill instead of pills within a pill.
+const IN_PILL =
+  "transition-[transform,background-color,border-color] duration-300 ease-out group-data-scrolled/header:border-transparent group-data-scrolled/header:bg-transparent group-data-scrolled/header:backdrop-blur-none";
+
 const NAV = [
   { label: "Guild Hall", href: () => realmUrl() },
   { label: "Agents", href: () => "#lookup" },
@@ -80,12 +85,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="relative flex items-center gap-2">
-          <ChainPill className="hidden md:inline-flex" />
-          <ThemeToggle />
+          <ChainPill className={cn("hidden md:inline-flex", IN_PILL)} />
+          <ThemeToggle className={IN_PILL} />
           <Button
             variant="outline"
             size="icon"
-            className="md:hidden"
+            className={cn("md:hidden", IN_PILL)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
