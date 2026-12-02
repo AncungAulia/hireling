@@ -87,3 +87,8 @@ export function MaskWords({
     </>
   );
 }
+
+/** The frames' flute pattern behind a section's content. The section needs `relative isolate`. */
+export function SectionFlutes() {
+  return <div aria-hidden className="section-flutes pointer-events-none absolute inset-0 -z-10" />;
+}

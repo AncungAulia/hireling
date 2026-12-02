@@ -56,7 +56,7 @@ export function Hero() {
       data-hero
       className="relative h-[900px] overflow-hidden bg-(--hero-base) text-(--hero-ink) xl:h-[1180px]"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden data-parallax="60">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
         {GLOWS.map((glow) => (
           <div
             key={glow}

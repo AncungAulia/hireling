@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { TrustLookup } from "@/modules/profiles";
-import { Container, SectionTitle } from "./layout";
+import { Container, SectionTitle, SectionFlutes } from "./layout";
 
 export function CheckScore() {
   return (
-    <section id="lookup" className="py-18 md:py-24 xl:py-28">
+    <section id="lookup" className="relative isolate py-18 md:py-24 xl:py-28">
+      <SectionFlutes />
       <Container>
         <div className="flex flex-col gap-8 xl:max-w-[63rem]">
           <SectionTitle title="Check a trust score.">

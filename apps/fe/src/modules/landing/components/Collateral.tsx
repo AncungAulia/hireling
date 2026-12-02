@@ -112,6 +112,7 @@ export function Collateral() {
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="absolute top-[520px] left-[calc(50%-395px)] h-[800px] w-[900px] rounded-[50%] bg-(image:--col-glow-1) blur-[80px] md:top-[560px] md:left-[calc(50%-177px)] xl:top-[180px] xl:left-[calc(50%-80px)]" />
         <div className="absolute top-[820px] left-[calc(50%-115px)] h-[420px] w-[520px] rounded-[50%] bg-(image:--col-glow-2) blur-[70px] md:top-[900px] md:left-[calc(50%+3px)] xl:top-[420px] xl:left-[calc(50%+180px)]" />
+        <div className="fade-to-bg absolute inset-x-0 bottom-0 h-60 xl:h-80" />
         <div className="section-flutes absolute inset-0" />
         {/* Softens the edge where the plain "Why money" section meets the flutes. */}
         <div className="fade-from-bg absolute inset-x-0 top-0 h-60 xl:h-80" />

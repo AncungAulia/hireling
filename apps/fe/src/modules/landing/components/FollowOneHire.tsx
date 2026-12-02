@@ -1,7 +1,7 @@
 import { CircleAlert, Lock, Percent, Scissors, Undo2 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { Container, SectionTitle } from "./layout";
+import { Container, SectionTitle, SectionFlutes } from "./layout";
 
 // A worked example with named people. Every number is what the contract does for a 50 GNOT job.
 // Layout: the Follow One Hire frames place every part on a stage as wide as the frame
@@ -196,7 +196,8 @@ const PATHS = [
 
 export function FollowOneHire() {
   return (
-    <section className="relative h-[2197px] overflow-hidden md:h-[1724px] xl:h-[1340px]">
+    <section className="relative isolate h-[2197px] overflow-hidden md:h-[1724px] xl:h-[1340px]">
+      <SectionFlutes />
       <div className="absolute inset-y-0 left-1/2 w-[390px] -translate-x-1/2 md:w-[834px] xl:w-[1440px]">
         <div className="pointer-events-none" aria-hidden>
           <div

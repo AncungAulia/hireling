@@ -251,6 +251,9 @@ export function TrustTravels() {
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="absolute top-[150px] left-[calc(50%-465px)] size-[900px] rounded-[50%] bg-(image:--col-glow-1) blur-[80px] md:top-[200px] md:left-[calc(50%-450px)] xl:top-0 xl:left-[calc(50%-120px)]" />
         <div className="absolute top-[420px] left-[calc(50%-95px)] size-[500px] rounded-[50%] bg-(image:--col-glow-2) blur-[70px] md:top-[380px] md:left-[calc(50%-37px)] xl:top-0 xl:left-[calc(50%+300px)]" />
+        {/* The glows fade out at the section's edges (under the flutes) instead of being cut. */}
+        <div className="fade-from-bg absolute inset-x-0 top-0 h-60 xl:h-80" />
+        <div className="fade-to-bg absolute inset-x-0 bottom-0 h-60 xl:h-80" />
         <div className="section-flutes absolute inset-0" />
       </div>
       <Container className="relative flex flex-col gap-8 md:gap-10 xl:gap-0">

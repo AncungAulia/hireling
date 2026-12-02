@@ -18,7 +18,7 @@ export function Landing() {
       <main className="flex flex-1 flex-col">
         <Hero />
         <WhyMoney />
-        <div className="flutes">
+        <div>
           <Collateral />
           <TrustTravels />
           <FollowOneHire />

@@ -1,5 +1,5 @@
 import { formatGnot, formatNumber } from "@/lib/format";
-import { Container, SectionTitle } from "./layout";
+import { Container, SectionTitle, SectionFlutes } from "./layout";
 
 // Worked cases of the score formula. The table is arithmetic, not data read from the chain.
 const CASES = [
@@ -14,7 +14,8 @@ const gnot = (n: bigint) => formatGnot(n * 1_000_000n);
 
 export function ScoreFormula() {
   return (
-    <section className="py-18 md:py-24 xl:py-28">
+    <section className="relative isolate py-18 md:py-24 xl:py-28">
+      <SectionFlutes />
       <Container className="flex flex-col gap-10">
         <SectionTitle title="How the score is counted.">
           Money at stake, with a bonus for many independent vouchers. Strikes cut it. Inactive or

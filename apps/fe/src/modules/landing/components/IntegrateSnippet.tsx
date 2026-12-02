@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { env } from "@/lib/env";
 import { tavernboardUrl } from "@/lib/gnoweb";
 import { cn } from "@/lib/utils";
-import { Container, SectionTitle } from "./layout";
+import { Container, SectionTitle, SectionFlutes } from "./layout";
 
 // The real import path of the deployed version, so a copied snippet works as it is.
 const SNIPPET = `import "${env.realmPath}"
@@ -77,7 +77,8 @@ function CopyButton({ text }: { text: string }) {
 
 export function IntegrateSnippet() {
   return (
-    <section id="integrate" className="relative py-18 md:py-24 xl:py-28">
+    <section id="integrate" className="relative isolate py-18 md:py-24 xl:py-28">
+      <SectionFlutes />
       <Container className="grid gap-10 xl:grid-cols-[440px_680px] xl:items-center xl:justify-between">
         <div className="flex min-w-0 flex-col gap-8">
           <SectionTitle title="One line in any realm.">

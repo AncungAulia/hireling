@@ -1,5 +1,5 @@
 import { Eye, FlaskConical, Users } from "lucide-react";
-import { Container, SectionTitle } from "./layout";
+import { Container, SectionTitle, SectionFlutes } from "./layout";
 
 const NOTES = [
   {
@@ -21,7 +21,8 @@ const NOTES = [
 
 export function HonestNotes() {
   return (
-    <section className="relative py-18 md:py-24 xl:py-28">
+    <section className="relative isolate py-18 md:py-24 xl:py-28">
+      <SectionFlutes />
       <Container className="flex flex-col gap-10">
         <SectionTitle title="What to know first." />
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
