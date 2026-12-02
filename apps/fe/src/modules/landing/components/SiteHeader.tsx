@@ -55,11 +55,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header data-header className="group/header fixed inset-x-0 top-0 z-30 text-(--hero-ink)">
-      <Container className="relative mt-4 flex h-11 items-center justify-between transition-[translate] duration-200 ease-out group-data-scrolled/header:-translate-y-1 group-data-scrolled/header:duration-300 motion-reduce:translate-none md:mt-10 md:h-10 md:group-data-scrolled/header:-translate-y-6 xl:mt-12 xl:group-data-scrolled/header:-translate-y-6">
+      <Container className="relative mt-4 flex h-11 items-center justify-between md:mt-10 md:h-10 xl:mt-12">
         {/* The pill behind the row once the page has scrolled (data-scrolled, set by LandingMotion). */}
         <span
           aria-hidden
-          className="glass-solid pointer-events-none absolute inset-y-[-6px] right-2 left-2 scale-x-[1.04] scale-y-[1.15] rounded-full opacity-0 shadow-[0_12px_40px_-16px_#02062880] transition-[opacity,scale] duration-200 ease-out group-data-scrolled/header:scale-100 group-data-scrolled/header:opacity-100 group-data-scrolled/header:duration-300 motion-reduce:scale-100 md:right-6 md:left-6 xl:right-4 xl:left-4"
+          className="glass-solid pointer-events-none absolute inset-y-[-6px] right-2 left-2 rounded-full opacity-0 shadow-[0_12px_40px_-16px_#02062880] transition-opacity duration-200 ease-out group-data-scrolled/header:opacity-100 md:right-6 md:left-6 xl:right-4 xl:left-4"
         />
         <a href="#top" aria-label="Hireling, top of page" className="relative">
           <Logo />
@@ -108,7 +108,7 @@ export function SiteHeader() {
           </nav>
         )}
       </Container>
-      <Container className="mt-6 flex justify-center transition-[opacity,translate] duration-200 ease-out group-data-scrolled/header:pointer-events-none group-data-scrolled/header:-translate-y-2 group-data-scrolled/header:opacity-0 md:hidden">
+      <Container className="mt-6 flex justify-center transition-opacity duration-200 ease-out group-data-scrolled/header:pointer-events-none group-data-scrolled/header:opacity-0 md:hidden">
         <ChainPill />
       </Container>
     </header>
