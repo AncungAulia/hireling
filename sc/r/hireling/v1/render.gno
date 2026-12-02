@@ -12,9 +12,8 @@ package hireling
 // (v1.8.0-rc.1): <gno-button>, <gno-icon> and > [!NOTE] alerts. The images
 // are SVGs built in render_svg.gno.
 //
-// Render reads the realm through viewSource. The registry and stake code
-// (Wikan, issue #4) provides the real source; until it lands, source is
-// emptySource and every page shows its empty state.
+// Render reads the realm through viewSource: realmSource (render_realm.gno) in
+// the realm, fakeSource (and emptySource) in the unit tests.
 
 import (
 	"strconv"
@@ -205,7 +204,7 @@ func (emptySource) params() paramsView                             { return para
 func (emptySource) now() int64                                     { return time.Now().Unix() }
 func (emptySource) rankingNote() string                            { return "" }
 
-var source viewSource = emptySource{}
+var source viewSource = realmSource{}
 
 // Render is called by gnoweb with the path after the realm, for example
 // "agent/g1…?page=2".

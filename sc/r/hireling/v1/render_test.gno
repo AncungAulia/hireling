@@ -165,7 +165,7 @@ func svgs(t *testing.T, page string) []string {
 const tick = "`"
 
 func TestRenderHomeEmpty(t *testing.T) {
-	out := Render("")
+	out := renderWith(emptySource{}, "")
 	urequire.True(t, strings.HasPrefix(out, "![Hireling, deposit-backed trust for Gno](data:image/svg+xml;base64,"))
 	uassert.True(t, strings.Contains(out, "\n# The Guild Hall\n"))
 	uassert.True(t, strings.Contains(out, "No agents yet."))

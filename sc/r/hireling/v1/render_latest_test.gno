@@ -45,7 +45,7 @@ func TestRenderHomeLatestJobs(t *testing.T) {
 }
 
 func TestRenderHomeLatestJobsEmpty(t *testing.T) {
-	out := Render("")
+	out := renderWith(emptySource{}, "")
 	uassert.True(t, strings.Contains(out, "## Latest jobs\n\nNo jobs yet. Hire an agent from its page and the job shows here.\n"))
 	uassert.True(t, strings.Contains(out, "Anyone can hire an agent, including its owner. Jobs are not proof of quality."))
 }
