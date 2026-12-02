@@ -208,13 +208,17 @@ Status delivered.
 ## Actions
 
 <gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />  <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
-
-> [!WARNING]
-> Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund.
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
-- The Cancelling warning shows only while the job is `in_progress`. An `open` job was never accepted, so cancelling it gives no strike and the warning is not shown.
+- While the job is `in_progress`, the Actions section shows the Cancel button for the agent and owner, or for anyone after the work deadline, followed by this alert:
+
+  ```markdown
+  > [!WARNING]
+  > Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund.
+  ```
+
+  An `open` job was never accepted, so cancelling it gives no strike and the alert is not shown. A `delivered` job cannot be cancelled (issue #45).
 - Brief and result are block quotes of escaped text, never Markdown from the user.
 
 ### 3.4 `dispute/<id>` Dispute
