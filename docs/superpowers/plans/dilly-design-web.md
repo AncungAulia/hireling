@@ -35,7 +35,7 @@ The design for all of it lives in `design/hireling.pen` (#15 and #18, merged 2 D
 | R4 TxLinks, paid actions included | code written with web links to `hirelings.xyz`; TxLinks with an amount to be switched on once Adena signing is tested (not proven yet) | #17 |
 | R0 read contract with Wikan | open: accessors, `ProfileJSON` for an unknown address, and the bounded sorting decision (proposal pending, to agree with Wikan on #17) | #4, #17 |
 | R2 job, dispute, council, treasury pages | waiting for Ancung's escrow and disputes in `v1` | |
-| E1, E2 engine | **done** in #25 (commit range `87ccda7..360596a`, Ancung approved). Items not proven on Onyx stay open, see E1 to E3. | #25 |
+| E1, E2 engine | **done** in #25 (commit range `87ccda7..360596a`, waiting for Ancung's re-review). Items not proven on Onyx stay open, see E1 to E3. | #25 |
 | E3 engine chain adapter | code and fixture tests done in #25; the live run on Onyx is open (needs `v1` deployed) | #25 |
 | W1 to W3 landing in `apps/fe` | design is merged, so these are unblocked; they still come after R1 to R4 and E3 (cut order) | |
 | D4, W4, W5 paid-action screens | **fallback only**: built only if signing a TxLink with an amount from gnoweb with Adena fails (not proven yet) | |
@@ -60,7 +60,7 @@ Today is 2 Dec. Deadline 18 Dec 01:00 UTC; freeze 16 Dec. Wikan's `v1` has no co
 | R3 Guild Hall SVG (FR-12) on `v1` | P1 | R1 | proposed 9 Dec (was 8 Dec) |
 | R2 Render: job, dispute, council, treasury | P1 | Ancung's escrow and disputes in `v1` | 10 Dec (unchanged) |
 | R4 TxLinks and paid-action links (FR-13) | P1 | Adena signing test (not proven yet); R2 for job and dispute actions | 12 Dec (unchanged) |
-| E1, E2 | done | | PR #25 approved, commit range `87ccda7..360596a` |
+| E1, E2 | done, in review | | PR #25, commit range `87ccda7..360596a`, waiting for Ancung's re-review |
 | E3 live run on Onyx | P1 | `v1` deployed by Ancung (no date yet) | 14 Dec (unchanged, depends on the `v1` deploy) |
 | W1 to W3 Landing page in `apps/fe` | P2, cuttable | R1 to R4 and E3 first | 15 Dec (unchanged) |
 | D4, W4, W5 Paid-action screens | P2, fallback only | the Adena signing test fails | 15 Dec |
@@ -278,14 +278,14 @@ func TestRenderEscapesUserText(t *testing.T) {
 
 Commands run from `engine/`. "Verify" means `bun test && bun run typecheck` passes, output pasted in the PR. Pin `"packageManager": "bun@1.4.5"`.
 
-**State (2 Dec):** E1 to E3 code and tests are **done in PR #25** (commit range `87ccda7..360596a`, approved by Ancung; `bun test` gave 164 pass, 0 fail, `bunx tsc --noEmit` clean, on bun 1.4.5). The fixes from Ancung's #25 review are listed under "Review fixes done" below. Items **not proven on Onyx** stay open and are checked in the first live run after `v1` is deployed (E3 step 4):
+**State (2 Dec):** E1 to E3 code and tests are **done in PR #25** (commit range `87ccda7..360596a`, waiting for Ancung's re-review; `bun test` gave 164 pass, 0 fail, `bunx tsc --noEmit` clean, on bun 1.4.5). The fixes from Ancung's #25 review are listed under "Review fixes done" below. Items **not proven on Onyx** stay open and are checked in the first live run after `v1` is deployed (E3 step 4):
 - whether Onyx accepts the simulate payload (`provider.estimateGas`, `.app/simulate`);
 - gas numbers on the final `v1` code (gas_wanted is 15M, configurable);
 - whether a failed tx costs the full fee on Onyx;
 - the `ProfileJSON` and bank balance formats on the deployed `v1` realm;
 - the real OpenRouter call on a public realm (E2 step 4).
 
-Known limit: the result cache is in memory, so after a restart a reviewed but undelivered job is reviewed again (one extra LLM call per restart). Also still to do: put the bun version in `engine/CLAUDE.md` (Ancung's note on #25; a plain `bun install` was needed on bun 1.3.13).
+Known limit: the result cache is in memory, so after a restart a reviewed but undelivered job is reviewed again (one extra LLM call per restart).
 
 **Review fixes done in #25 (`87ccda7..360596a`), each with tests:**
 - [x] Per-job backoff with attempt limits for `AcceptJob`, `Deliver` and failed reviews (3 attempts). If `Deliver` has already given up, no paid review is started. The limits are kept in a small state file (`STATE_FILE`, gitignored), so they hold after a restart; a missing or corrupt file starts empty.
