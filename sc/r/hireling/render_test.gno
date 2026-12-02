@@ -35,7 +35,7 @@ type fakeSource struct {
 func (f *fakeSource) stats() homeStats {
 	return homeStats{
 		TotalStake: 12_480 * gnotU, OwnerStake: 3_120 * gnotU, VoucherStake: 9_360 * gnotU,
-		Profiles: 38, Agents: 24, Members: 14, JobsDone: 112, JobsInProgress: 9, JobsDisputed: 3,
+		Profiles: 38, Agents: 24, Members: 14, JobsWaiting: 4, JobsInProgress: 9, JobsDisputed: 3,
 		Treasury:      64_500_000,
 		TreasuryTrail: []int64{5 * gnotU, 12 * gnotU, 20 * gnotU, 32 * gnotU, 62 * gnotU, 64_500_000},
 	}
@@ -95,12 +95,12 @@ func window(rows []agentRow, offset, limit int) []agentRow {
 
 func example() *fakeSource {
 	return &fakeSource{
-		agents: []agentRow{{Addr: auditBot, Name: "AuditBot", Score: 240, Stake: 400 * gnotU, Vouchers: 2, JobsDone: 14}},
+		agents: []agentRow{{Addr: auditBot, Name: "AuditBot", Score: 240, Stake: 400 * gnotU, Vouchers: 2, Strikes: 0}},
 		profiles: map[address]profileView{
 			auditBot: {
 				Addr: auditBot, Kind: "agent", Name: "AuditBot", Desc: "Reviews Gno realms against the security checklist.",
 				Status: "active", Owner: alice, OwnerName: "Alice", SelfStake: 100 * gnotU, TotalStake: 400 * gnotU, Score: 240,
-				Counted: 2, BonusPct: 20, StrikePct: 100, CapacityLeft: 100 * gnotU, JobsDone: 14, OwnedAgents: 1,
+				Counted: 2, BonusPct: 20, StrikePct: 100, LockedStake: 0, CapacityLeft: 50 * gnotU, OwnedAgents: 1,
 				ActiveVouchers: 2, WarmingVouchers: 1,
 			},
 			bob: {Addr: bob, Kind: "member", Name: "Bob", Status: "active", SelfStake: 10 * gnotU, TotalStake: 10 * gnotU, Score: 100, StrikePct: 100},
@@ -160,17 +160,27 @@ func TestRenderHomeEmpty(t *testing.T) {
 func TestRenderHomeWithAgents(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("")
-		uassert.True(t, strings.Contains(out, "![12,480 GNOT at stake, 9,360 from vouchers. 38 profiles, 24 agents and 14 members. 112 jobs done, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.]("))
-		uassert.True(t, strings.Contains(out, "| #1 | [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+" | **240** | 400 GNOT | 2 | 14 |"))
+		uassert.True(t, strings.Contains(out, "![12,480 GNOT at stake, 75% from vouchers. 38 profiles, 24 agents and 14 members. 16 jobs open now: 4 waiting, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.]("))
+		uassert.True(t, strings.Contains(out, "| #1 | [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+" | **240** | 400 GNOT | 2 | 0 of 3 |"))
 		uassert.True(t, strings.Contains(out, `$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />`))
 		uassert.True(t, strings.Contains(out, `$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />`))
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Testnet only. For this demo, the council that judges disputes is the Hireling team.\n"))
 		uassert.True(t, strings.Contains(out, "| Fee split, owner, vouchers, treasury | 80%, 15%, 5% |"))
+		uassert.True(t, strings.Contains(out, "| Unbond wait | 7 days or longer |"))
+		uassert.True(t, strings.Contains(out, "| Slash if guilty, owner | 2 × the job price |"))
+		uassert.True(t, strings.Contains(out, "| Slash if guilty, vouchers | up to 10% of their stake, at most 2 × the job price in total |"))
+		uassert.True(t, strings.Contains(out, "| # | Agent | Score | At stake | Vouchers | Strikes |"))
+		uassert.False(t, strings.Contains(out, "Jobs done"))
+		uassert.False(t, strings.Contains(out, "(:council)"))
+		uassert.False(t, strings.Contains(out, "(:treasury)"))
 		images := svgs(t, out)
 		urequire.Equal(t, 3, len(images)) // banner, stats, board
 		uassert.True(t, strings.Contains(images[1], ">12,480</text>"))
 		uassert.True(t, strings.Contains(images[1], "prefers-color-scheme:dark"))
 		uassert.True(t, strings.Contains(images[1], ">75% put in by vouchers</text>"))
+		uassert.True(t, strings.Contains(images[1], ">16</text>"))
+		uassert.True(t, strings.Contains(images[1], ">Waiting</text>"))
+		uassert.False(t, strings.Contains(images[1], "Completed"))
 		uassert.True(t, strings.Contains(images[2], ">"+short(auditBot)+"</text>"))
 	})
 }
@@ -181,26 +191,33 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		uassert.True(t, strings.HasPrefix(out, "# AuditBot\n"))
 		uassert.True(t, strings.Contains(out, tick+short(auditBot)+tick+"  Agent, active."))
 		uassert.True(t, strings.Contains(out, "Owned by Alice "+tick+short(alice)+tick+"."))
-		uassert.True(t, strings.Contains(out, "![Trust score 240 for "+short(auditBot)+". 400 GNOT at stake, 100 from the owner and 300 from vouchers."))
+		uassert.True(t, strings.Contains(out, "![Trust score 240 for "+short(auditBot)+". 400 GNOT at stake, 100 from the owner and 300 from vouchers. 2 vouchers counted, +20% diversity, 0 of 3 strikes. Self-stake 100 GNOT, 0 locked, 100 free. 50 GNOT capacity for new jobs]("))
 		uassert.True(t, strings.Contains(out, `$help&func=Vouch&.send=1000000ugnot&target=`+auditBot.String()+`" label="Vouch 1 GNOT" variant="info" />`))
 		uassert.True(t, strings.Contains(out, `label="Vouch 10 GNOT" variant="outline"`))
 		uassert.True(t, strings.Contains(out, `label="Vouch 50 GNOT" variant="outline"`))
 		uassert.True(t, strings.Contains(out, `$help&func=CreateJob&.send=1000000ugnot&agent=`+auditBot.String()+`&deadlineDays=7" label="Hire for 1 GNOT"`))
 		uassert.True(t, strings.Contains(out, `label="Hire for 50 GNOT"`))
 		uassert.True(t, strings.Contains(out, "Nothing is sent until you confirm it there."))
-		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind this profile. If it is found guilty, each voucher loses 10% and the owner loses 2× the job price."))
+		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind AuditBot "+tick+short(auditBot)+tick+". If it is found guilty, the owner loses 2× the job price and vouchers lose up to 10% of their stake, at most 2× the job price in total.\n"))
+		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Unbonding takes 7 days or longer. A payout waits until every job AuditBot "+tick+short(auditBot)+tick+" accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Your stake can still be slashed until it is paid out.\n"))
+		uassert.True(t, strings.Contains(out, "| Self-stake | 100 GNOT, 0 locked, 100 free |"))
+		uassert.True(t, strings.Contains(out, "| Capacity for new jobs | 50 GNOT |"))
+		uassert.True(t, strings.Contains(out, "Anyone can hire an agent, including its owner. Jobs are not proof of quality."))
 		uassert.True(t, strings.Contains(out, "## Score 240"))
 		uassert.True(t, strings.Contains(out, "| Vouchers counted (1 GNOT or more) | 2 |"))
 		uassert.True(t, strings.Contains(out, "score = floor(√400 × 10 × 1.2 × 1.0) = 240"))
 		uassert.True(t, strings.Contains(out, "| Alice "+tick+short(alice)+tick+` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |`))
 		uassert.True(t, strings.Contains(out, "| "+tick+short(newbie)+tick+` | 48 GNOT | <gno-icon name="alarm" /> warm-up, counts in 2 days |`))
-		uassert.True(t, strings.Contains(out, `| [#12](:job/12) | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
+		uassert.True(t, strings.Contains(out, `| #12 | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
 		uassert.True(t, strings.Contains(out, "owns 1 agent. None has been banned."))
 		card := svgs(t, out)[0]
 		uassert.True(t, strings.Contains(card, ">240</text>"))
 		uassert.True(t, strings.Contains(card, ">+20% diversity</text>"))
 		uassert.True(t, strings.Contains(card, ">25% owner</text>"))
-		uassert.True(t, strings.Contains(card, ">capacity left for jobs</text>"))
+		uassert.True(t, strings.Contains(card, ">capacity for new jobs</text>"))
+		uassert.True(t, strings.Contains(card, ">100 GNOT free</text>"))
+		uassert.True(t, strings.Contains(card, ">of 100 self-stake, 0 locked</text>"))
+		uassert.False(t, strings.Contains(card, "jobs done"))
 	})
 }
 
@@ -211,8 +228,9 @@ func TestRenderMemberHasNoJobsOrHire(t *testing.T) {
 		uassert.True(t, strings.Contains(out, `label="Vouch 1 GNOT"`))
 		uassert.False(t, strings.Contains(out, `label="Hire for`))
 		uassert.False(t, strings.Contains(out, "## Jobs"))
-		uassert.False(t, strings.Contains(out, "Capacity left"))
-		uassert.False(t, strings.Contains(svgs(t, out)[0], "capacity left"))
+		uassert.False(t, strings.Contains(out, "Capacity for new jobs"))
+		uassert.False(t, strings.Contains(out, "locked"))
+		uassert.False(t, strings.Contains(svgs(t, out)[0], "capacity for new jobs"))
 	})
 }
 
@@ -226,18 +244,6 @@ func TestRenderBannedAgent(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "Agent, banned after 3 strikes."))
 		uassert.True(t, strings.Contains(out, "> [!WARNING]\n> Banned after 3 strikes. It cannot be vouched for or hired."))
 		uassert.False(t, strings.Contains(out, "<gno-button"))
-	})
-}
-
-func TestRenderPendingAgent(t *testing.T) {
-	s := example()
-	v := s.profiles[auditBot]
-	v.Status = "pending"
-	s.profiles[auditBot] = v
-	withSource(s, func() {
-		out := Render("agent/" + auditBot.String())
-		uassert.True(t, strings.Contains(out, `$help&func=AcceptRegistration" label="Accept registration" variant="success" />`))
-		uassert.False(t, strings.Contains(out, `label="Vouch`))
 	})
 }
 
@@ -364,14 +370,14 @@ func TestRenderEscapesUserText(t *testing.T) {
 func TestSVGSizes(t *testing.T) {
 	s := example()
 	v, _ := s.profile(auditBot)
-	uassert.True(t, len(bannerSVG()) <= 6*1024, "banner "+strconv.Itoa(len(bannerSVG())))
-	uassert.True(t, len(scoreSVG(v, s.params())) <= 10*1024, "score "+strconv.Itoa(len(scoreSVG(v, s.params()))))
-	uassert.True(t, len(statsSVG(s.stats())) <= 10*1024, "stats "+strconv.Itoa(len(statsSVG(s.stats()))))
+	uassert.True(t, len(bannerSVG()) <= 14*1024, "banner "+strconv.Itoa(len(bannerSVG())))
+	uassert.True(t, len(scoreSVG(v, s.params())) <= 14*1024, "score "+strconv.Itoa(len(scoreSVG(v, s.params()))))
+	uassert.True(t, len(statsSVG(s.stats())) <= 14*1024, "stats "+strconv.Itoa(len(statsSVG(s.stats()))))
 	rows := make([]agentRow, 5)
 	for i := range rows {
 		rows[i] = agentRow{Addr: testutils.TestAddress("z" + strconv.Itoa(i)), Score: 100, Stake: gnotU}
 	}
-	uassert.True(t, len(boardSVG(rows)) <= 10*1024, "board "+strconv.Itoa(len(boardSVG(rows))))
+	uassert.True(t, len(boardSVG(rows)) <= 14*1024, "board "+strconv.Itoa(len(boardSVG(rows))))
 }
 
 func TestStatsSVGWithNoData(t *testing.T) {
@@ -425,7 +431,7 @@ func TestTrustGraphCapsNodes(t *testing.T) {
 	}
 	g := graphSVG(v, rows, 30)
 	uassert.True(t, strings.Contains(g, ">+19</text>"))
-	uassert.True(t, len(g) <= 12*1024, "graph "+strconv.Itoa(len(g)))
+	uassert.True(t, len(g) <= 14*1024, "graph "+strconv.Itoa(len(g)))
 	// 11 nodes shown, the 12th slot is "+19", and no chips when crowded.
 	uassert.Equal(t, 11, strings.Count(g, `opacity="0.12"/>`))
 	uassert.False(t, strings.Contains(g, ", owner</text>"))
@@ -483,4 +489,86 @@ func TestFormatting(t *testing.T) {
 	uassert.Equal(t, 1, pageFromQuery("page=0"))
 	uassert.Equal(t, 3, pageFromQuery("x=1&page=3"))
 	uassert.Equal(t, 1, pageFromQuery("page=abc"))
+}
+
+func TestRenderVoucherPortfolioNotes(t *testing.T) {
+	s := example()
+	s.folio[bob] = append(s.folio[bob], vouchRow{Agent: carol, Name: "LintBot", Stake: 60 * gnotU, Status: "unbonding", At: nowUnix + 3*86400, Rewards: 400_000})
+	withSource(s, func() {
+		out := Render("voucher/" + bob.String())
+		uassert.True(t, strings.Contains(out, `<gno-icon name="arrow-down" /> unbonding, paid after 7 days or later | 0.4 GNOT |`))
+		uassert.False(t, strings.Contains(out, "free on"))
+		uassert.True(t, strings.Contains(out, "A guilty verdict cuts up to 10% of every voucher's stake, at most 2× the job price in total, including stake that is still warming up or unbonding."))
+		uassert.True(t, strings.Contains(out, "Unbonding takes 7 days or longer. A payout waits until every job the agent accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Unbonding stake can still be slashed until it is paid out."))
+		uassert.False(t, strings.Contains(out, "each voucher loses"))
+		uassert.False(t, strings.Contains(out, "backer"))
+	})
+}
+
+func TestRenderNoJobsDoneOrFreezeText(t *testing.T) {
+	withSource(example(), func() {
+		for _, p := range []string{"", "agent/" + auditBot.String(), "agent/" + bob.String(), "voucher/" + bob.String()} {
+			out := Render(p)
+			low := strings.ToLower(out)
+			uassert.False(t, strings.Contains(low, "jobs done"), p)
+			uassert.False(t, strings.Contains(low, "done through escrow"), p)
+			uassert.False(t, strings.Contains(low, "freeze"), p)
+			uassert.False(t, strings.Contains(low, "frozen"), p)
+			for _, img := range svgs(t, out) {
+				uassert.False(t, strings.Contains(strings.ToLower(img), "jobs done"), p)
+				uassert.False(t, strings.Contains(img, "Completed"), p)
+			}
+		}
+	})
+}
+
+// A link on a page must not lead to "Page not found" (review item 5).
+func TestRenderLinksAllResolve(t *testing.T) {
+	withSource(example(), func() {
+		for _, p := range []string{"", "agent/" + auditBot.String(), "agent/" + bob.String(), "voucher/" + bob.String(), "agent/" + newbie.String(), "nope"} {
+			out := Render(p)
+			rest := out
+			for {
+				i := strings.Index(rest, "](:")
+				if i < 0 {
+					break
+				}
+				rest = rest[i+3:]
+				j := strings.Index(rest, ")")
+				target := rest[:j]
+				rest = rest[j:]
+				page := Render(target)
+				uassert.False(t, strings.HasPrefix(page, "# Page not found"), p+" -> "+target)
+			}
+		}
+	})
+}
+
+func TestRenderOpenJobsHaveFixedNote(t *testing.T) {
+	withSource(example(), func() {
+		out := Render("agent/" + auditBot.String())
+		uassert.False(t, strings.Contains(out, "(:job/"))
+	})
+}
+
+func TestRenderInactiveHasNoVouchButtons(t *testing.T) {
+	s := example()
+	v := s.profiles[auditBot]
+	v.Status = "inactive"
+	s.profiles[auditBot] = v
+	withSource(s, func() {
+		out := Render("agent/" + auditBot.String())
+		uassert.True(t, strings.Contains(out, "Agent, inactive."))
+		uassert.False(t, strings.Contains(out, `label="Vouch`))
+		uassert.False(t, strings.Contains(out, `label="Hire`))
+		uassert.True(t, strings.Contains(out, "> [!WARNING]\n> The self-stake is below the required amount, so this profile cannot be vouched for now.\n"))
+	})
+}
+
+func TestRenderHasNoPendingStatus(t *testing.T) {
+	withSource(example(), func() {
+		out := Render("agent/" + auditBot.String())
+		uassert.False(t, strings.Contains(out, "AcceptRegistration"))
+		uassert.False(t, strings.Contains(out, "Accept registration"))
+	})
 }

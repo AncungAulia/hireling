@@ -41,7 +41,7 @@ type homeStats struct {
 	Profiles       int
 	Agents         int
 	Members        int
-	JobsDone       int
+	JobsWaiting    int // open or delivered, nobody is working on it yet
 	JobsInProgress int
 	JobsDisputed   int
 	Treasury       int64   // ugnot
@@ -54,7 +54,7 @@ type agentRow struct {
 	Score    int64
 	Stake    int64 // ugnot, total at stake
 	Vouchers int   // vouchers counted
-	JobsDone int
+	Strikes  int
 }
 
 type profileView struct {
@@ -62,7 +62,7 @@ type profileView struct {
 	Kind            string // "agent" | "member"
 	Name            string
 	Desc            string
-	Status          string // "pending" | "active" | "inactive" | "banned"
+	Status          string // "active" | "inactive" | "banned"
 	Owner           address
 	OwnerName       string
 	SelfStake       int64 // ugnot
@@ -72,10 +72,10 @@ type profileView struct {
 	BonusPct        int // diversity bonus, percent
 	StrikePct       int // strike factor, percent (100 = no penalty)
 	Strikes         int
-	CapacityLeft    int64 // ugnot
-	JobsDone        int
-	ActiveVouchers  int // vouchers whose stake counts now, owner excluded
-	WarmingVouchers int // vouchers still in warm-up
+	LockedStake     int64 // ugnot of the self-stake locked by accepted jobs
+	CapacityLeft    int64 // ugnot, capacity for new jobs, taken from the realm (capacityLeft), never computed here
+	ActiveVouchers  int   // vouchers whose stake counts now, owner excluded
+	WarmingVouchers int   // vouchers still in warm-up
 	OwnedAgents     int
 	BannedAgents    []nameAddr
 }
@@ -91,7 +91,7 @@ type voucherRow struct {
 	Amount  int64  // ugnot
 	Status  string // "active" | "warmup" | "unbonding"
 	IsOwner bool
-	At      int64 // unix: warm-up ends (warmup) or stake is free (unbonding)
+	At      int64 // unix: warm-up ends (warmup); not used for the others
 }
 
 type jobRow struct {
@@ -198,11 +198,12 @@ func renderHome(s viewSource, page int) string {
 			}
 			b.WriteString(image(boardAlt(top), boardSVG(top)) + "\n\n")
 		}
-		b.WriteString("| # | Agent | Score | At stake | Vouchers | Jobs done |\n|---|---|---:|---:|---:|---:|\n")
+		limit := s.params().StrikeLimit
+		b.WriteString("| # | Agent | Score | At stake | Vouchers | Strikes |\n|---|---|---:|---:|---:|---:|\n")
 		for i, r := range rows {
 			rank := (page-1)*pageSize + i + 1
 			b.WriteString("| #" + strconv.Itoa(rank) + " | " + linkWho(r.Name, r.Addr) + " | **" + itoa(r.Score) + "** | " +
-				gnot(r.Stake) + " | " + strconv.Itoa(r.Vouchers) + " | " + strconv.Itoa(r.JobsDone) + " |\n")
+				gnot(r.Stake) + " | " + strconv.Itoa(r.Vouchers) + " | " + strconv.Itoa(r.Strikes) + " of " + strconv.Itoa(limit) + " |\n")
 		}
 		b.WriteString(pagerLinks(":", page, total, "agents"))
 	}
@@ -215,11 +216,12 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("| Minimum self-stake | " + gnot(p.MinSelfStake) + " |\n")
 	b.WriteString("| Minimum vouch | " + gnot(p.MinVouch) + " |\n")
 	b.WriteString("| Vouch warm-up | " + plural(p.WarmupDays, "day") + " |\n")
-	b.WriteString("| Unbond wait | " + plural(p.UnbondDays, "day") + " |\n")
+	b.WriteString("| Unbond wait | " + plural(p.UnbondDays, "day") + " or longer |\n")
 	b.WriteString("| Fee split, owner, vouchers, treasury | " + strconv.Itoa(p.FeeOwnerPct) + "%, " +
 		strconv.Itoa(p.FeeVoucherPct) + "%, " + strconv.Itoa(p.FeeTreasuryPct) + "% |\n")
-	b.WriteString("| Slash if guilty | " + strconv.Itoa(p.SlashJobMultiplier) + " × price from the owner, " +
-		strconv.Itoa(p.VoucherSlashPct) + "% from each voucher |\n\n")
+	b.WriteString("| Slash if guilty, owner | " + strconv.Itoa(p.SlashJobMultiplier) + " × the job price |\n")
+	b.WriteString("| Slash if guilty, vouchers | up to " + strconv.Itoa(p.VoucherSlashPct) + "% of their stake, at most " +
+		strconv.Itoa(p.SlashJobMultiplier) + " × the job price in total |\n\n")
 	b.WriteString("The rules are constants in an immutable package. Nobody can change them, including the team.\n")
 	b.WriteString(footer())
 	return b.String()
@@ -247,14 +249,13 @@ func renderAgent(s viewSource, raw string, page int) string {
 	if isAgent {
 		b.WriteString("Owned by " + who(v.OwnerName, v.Owner) + ".\n\n")
 	}
-	b.WriteString(image(scoreAlt(v), scoreSVG(v, p)) + "\n\n")
+	b.WriteString(image(scoreAlt(v, p), scoreSVG(v, p)) + "\n\n")
 
 	switch v.Status {
 	case "banned":
 		b.WriteString(alert("WARNING", "Banned after "+plural(v.Strikes, "strike")+". It cannot be vouched for or hired."))
-	case "pending":
-		b.WriteString(alert("WARNING", "Waiting for the agent key to accept the registration."))
-		b.WriteString(button(txlink.Call("AcceptRegistration"), "Accept registration", "success") + "\n\n")
+	case "inactive":
+		b.WriteString(alert("WARNING", "The self-stake is below the required amount, so this profile cannot be vouched for now."))
 	default:
 		b.WriteString(vouchButtons(addr, p) + "\n\n")
 		if isAgent && v.Status == "active" {
@@ -265,8 +266,14 @@ func renderAgent(s viewSource, raw string, page int) string {
 			}
 		}
 		b.WriteString("Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.\n\n")
-		b.WriteString(alert("TIP", "Vouching puts your GNOT behind this profile. If it is found guilty, each voucher loses "+
-			strconv.Itoa(p.VoucherSlashPct)+"% and the owner loses "+strconv.Itoa(p.SlashJobMultiplier)+"× the job price."))
+		tip := "Vouching puts your GNOT behind " + who(v.Name, addr) + "."
+		note := "Unbonding takes " + plural(p.UnbondDays, "day") + " or longer."
+		if isAgent {
+			tip += " If it is found guilty, " + slashText(p)
+			note = payoutNote(p, who(v.Name, addr), "Your stake")
+		}
+		b.WriteString(alert("TIP", tip))
+		b.WriteString(alert("NOTE", note))
 	}
 
 	graphRows, graphTotal := s.vouchers(addr, 0, graphMaxNodes)
@@ -278,7 +285,12 @@ func renderAgent(s viewSource, raw string, page int) string {
 	b.WriteString("| Diversity bonus | +" + strconv.Itoa(v.BonusPct) + "% |\n")
 	b.WriteString("| Strikes | " + strconv.Itoa(v.Strikes) + " of " + strconv.Itoa(p.StrikeLimit) + " |\n")
 	if isAgent {
-		b.WriteString("| Capacity left for new jobs | " + gnot(v.CapacityLeft) + " |\n")
+		b.WriteString("| Self-stake | " + gnot(v.SelfStake) + ", " + gnotNumber(v.LockedStake) + " locked, " +
+			gnotNumber(freeStake(v)) + " free |\n")
+		b.WriteString("| Capacity for new jobs | " + gnot(v.CapacityLeft) + " |\n")
+		b.WriteString("\nCapacity for new jobs = free self-stake / 2, because each accepted job locks 2 × its price.\n")
+	} else {
+		b.WriteString("| Self-stake | " + gnot(v.SelfStake) + " |\n")
 	}
 	b.WriteString("\nscore = floor(√" + gnotNumber(v.TotalStake) + " × 10 × " + pctFactor(100+v.BonusPct) +
 		" × " + pctFactor(v.StrikePct) + ") = " + itoa(v.Score) + "\n\n")
@@ -295,7 +307,7 @@ func renderAgent(s viewSource, raw string, page int) string {
 			if r.IsOwner {
 				name += " (owner)"
 			}
-			b.WriteString("| " + name + " | " + gnot(r.Amount) + " | " + stakeStatus(r.Status, r.At, now) + " |\n")
+			b.WriteString("| " + name + " | " + gnot(r.Amount) + " | " + stakeStatus(r.Status, r.At, now, p.UnbondDays) + " |\n")
 		}
 		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "vouchers"))
 	}
@@ -308,12 +320,14 @@ func renderAgent(s viewSource, raw string, page int) string {
 		} else {
 			b.WriteString("| Job | Price | Status | Updated |\n|---|---:|---|---|\n")
 			for _, j := range jobs {
+				// No link to the job page while that route does not exist (review item 5).
 				id := strconv.FormatUint(j.ID, 10)
-				b.WriteString("| [#" + id + "](:job/" + id + ") | " + gnot(j.Price) + " | " +
+				b.WriteString("| #" + id + " | " + gnot(j.Price) + " | " +
 					withIcon(j.Status, strings.ReplaceAll(j.Status, "_", " ")) + " | " + utc(j.Updated) + " |\n")
 			}
 			b.WriteString("\n")
 		}
+		b.WriteString(jobsNote + "\n\n")
 
 		b.WriteString("## Owner history\n\n")
 		line := who(v.OwnerName, v.Owner) + " owns " + plural(v.OwnedAgents, "agent") + ". "
@@ -362,10 +376,11 @@ func renderVoucher(s viewSource, raw string, page int) string {
 		gnot(ready) + " ready to withdraw.\n\n")
 
 	now := s.now()
+	unbond := s.params().UnbondDays
 	b.WriteString("## Agents vouched for\n\n| Agent | Stake | Status | Rewards earned |\n|---|---:|---|---:|\n")
 	for _, r := range rows {
 		b.WriteString("| " + linkWho(r.Name, r.Agent) + " | " + gnot(r.Stake) + " | " +
-			stakeStatus(r.Status, r.At, now) + " | " + gnot(r.Rewards) + " |\n")
+			stakeStatus(r.Status, r.At, now, unbond) + " | " + gnot(r.Rewards) + " |\n")
 	}
 	b.WriteString(pagerLinks(":voucher/"+addr.String(), page, total, "agents"))
 	b.WriteString("## Rewards\n\n")
@@ -374,8 +389,10 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	} else {
 		b.WriteString("Nothing to withdraw yet.\n\n")
 	}
-	b.WriteString(alert("NOTE", "A guilty verdict cuts "+strconv.Itoa(s.params().VoucherSlashPct)+
-		"% of each voucher's stake, including stake that is still warming up or unbonding."))
+	sp := s.params()
+	b.WriteString("A guilty verdict cuts up to " + strconv.Itoa(sp.VoucherSlashPct) + "% of every voucher's stake, at most " +
+		strconv.Itoa(sp.SlashJobMultiplier) + "× the job price in total, including stake that is still warming up or unbonding.\n\n")
+	b.WriteString(payoutNote(sp, "the agent", "Unbonding stake") + "\n")
 	b.WriteString(footer())
 	return b.String()
 }
@@ -384,8 +401,9 @@ func notAddress() string {
 	return "# Not a valid address\n\nA Gno address starts with g1 and has 40 characters.\n" + footer()
 }
 
+// The footer leaves out Council and Treasury until those routes exist (review item 5).
 func footer() string {
-	return "\n---\n\n[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)\n\n" +
+	return "\n---\n\n[The Guild Hall](:)  [Source](./$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
@@ -494,12 +512,40 @@ func statusLine(v profileView) string {
 	return kind + ", " + v.Status + "."
 }
 
-func stakeStatus(status string, at, now int64) string {
+const jobsNote = "Anyone can hire an agent, including its owner. Jobs are not proof of quality."
+
+// slashText says who loses what after a guilty verdict (#26, #40).
+func slashText(p paramsView) string {
+	m := strconv.Itoa(p.SlashJobMultiplier)
+	return "the owner loses " + m + "× the job price and vouchers lose up to " + strconv.Itoa(p.VoucherSlashPct) +
+		"% of their stake, at most " + m + "× the job price in total."
+}
+
+// payoutNote explains the unbonding wait. A payout waits for every older job
+// to be closed, so the 38 days is the 7-day wait plus the longest job
+// deadline (30 days) plus one day (Ancung's review of #17).
+func payoutNote(p paramsView, agent, subject string) string {
+	return "Unbonding takes " + plural(p.UnbondDays, "day") + " or longer. A payout waits until every job " + agent +
+		" accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. " +
+		subject + " can still be slashed until it is paid out."
+}
+
+// freeStake is the part of the self-stake that no accepted job locks.
+func freeStake(v profileView) int64 {
+	if v.LockedStake > v.SelfStake {
+		return 0
+	}
+	return v.SelfStake - v.LockedStake
+}
+
+// stakeStatus: an unbonding stake shows no date, because the payout also
+// waits for older jobs to close (spec: "paid after 7 days or later").
+func stakeStatus(status string, at, now int64, unbondDays int) string {
 	switch status {
 	case "warmup":
 		return withIcon(status, "warm-up, counts "+inDays(at, now))
 	case "unbonding":
-		return withIcon(status, "unbonding, free on "+day(at))
+		return withIcon(status, "unbonding, paid after "+plural(unbondDays, "day")+" or later")
 	}
 	return withIcon(status, status)
 }
@@ -649,10 +695,6 @@ func plural(n int, noun string) string {
 
 func utc(unix int64) string {
 	return time.Unix(unix, 0).UTC().Format("2 Jan 2006, 15:04 UTC")
-}
-
-func day(unix int64) string {
-	return time.Unix(unix, 0).UTC().Format("2 Jan 2006")
 }
 
 func inDays(at, now int64) string {

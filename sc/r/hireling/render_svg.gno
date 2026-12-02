@@ -175,7 +175,10 @@ func scoreSVG(v profileView, p paramsView) string {
 
 	stats := [][2]string{{gnot(v.TotalStake), "at stake"}, {si(v.Counted), "vouchers counted"}}
 	if v.Kind == "agent" {
-		stats = append(stats, [2]string{gnot(v.CapacityLeft), "capacity left for jobs"}, [2]string{si(v.JobsDone), "jobs done"})
+		stats = append(stats, [2]string{gnot(v.CapacityLeft), "capacity for new jobs"},
+			[2]string{gnot(freeStake(v)) + " free", "of " + gnotNumber(v.SelfStake) + " self-stake, " + gnotNumber(v.LockedStake) + " locked"})
+	} else {
+		stats = append(stats, [2]string{gnot(v.SelfStake), "self-stake"})
 	}
 	for i, s := range stats {
 		d.text(40+210*i, 242, s[0], "class=\"n\"")
@@ -184,13 +187,14 @@ func scoreSVG(v profileView, p paramsView) string {
 	return d.String()
 }
 
-func scoreAlt(v profileView) string {
+func scoreAlt(v profileView, p paramsView) string {
 	owner := v.SelfStake
 	alt := "Trust score " + itoa(v.Score) + " for " + short(v.Addr) + ". " + gnot(v.TotalStake) + " at stake, " +
 		gnotNumber(owner) + " from the owner and " + gnotNumber(v.TotalStake-owner) + " from vouchers. " +
-		plural(v.Counted, "voucher") + " counted, +" + si(v.BonusPct) + "% diversity, " + plural(v.Strikes, "strike")
+		plural(v.Counted, "voucher") + " counted, +" + si(v.BonusPct) + "% diversity, " + si(v.Strikes) + " of " + si(p.StrikeLimit) + " strikes."
 	if v.Kind == "agent" {
-		alt += ", " + gnot(v.CapacityLeft) + " capacity left, " + plural(v.JobsDone, "job") + " done"
+		alt += " Self-stake " + gnot(v.SelfStake) + ", " + gnotNumber(v.LockedStake) + " locked, " + gnotNumber(freeStake(v)) +
+			" free. " + gnot(v.CapacityLeft) + " capacity for new jobs"
 	}
 	return alt
 }
@@ -275,7 +279,7 @@ func statsSVG(st homeStats) string {
 	cards := [][3]string{
 		{"At stake", "GNOT locked", gnotNumber(st.TotalStake)},
 		{"Profiles", "registered", groupThousands(si(st.Profiles))},
-		{"Jobs", "done through escrow", groupThousands(si(st.JobsDone))},
+		{"Jobs", "open now", groupThousands(si(openJobs(st)))},
 		{"Treasury", "GNOT, no withdrawal", gnotNumber(st.Treasury)},
 	}
 	for k, c := range cards {
@@ -339,9 +343,9 @@ func statsSVG(st homeStats) string {
 	d.text(233+20, 276, "Humans can be vouched too", "class=\"mu n\"")
 
 	// Jobs: one bar per state.
-	jobs := []int{st.JobsDone, st.JobsInProgress, st.JobsDisputed}
+	jobs := []int{st.JobsWaiting, st.JobsInProgress, st.JobsDisputed}
 	ops := []string{"1", "0.6", "0.35"}
-	names := []string{"Completed", "In progress", "Disputed"}
+	names := []string{"Waiting", "In progress", "Disputed"}
 	most := 1
 	for _, j := range jobs {
 		if j > most {
@@ -410,11 +414,18 @@ func ringPoint(cx, cy, r, pct int) (int, int) {
 	return cx + r*sin[i]/1000, cy - r*cos[i]/1000
 }
 
+// openJobs counts the jobs that are not finished.
+func openJobs(st homeStats) int { return st.JobsWaiting + st.JobsInProgress + st.JobsDisputed }
+
 func statsAlt(st homeStats) string {
-	return gnot(st.TotalStake) + " at stake, " + gnotNumber(st.VoucherStake) + " from vouchers. " +
+	pct := 0
+	if total := st.OwnerStake + st.VoucherStake; total > 0 {
+		pct = int(st.VoucherStake * 100 / total)
+	}
+	return gnot(st.TotalStake) + " at stake, " + si(pct) + "% from vouchers. " +
 		plural(st.Profiles, "profile") + ", " + plural(st.Agents, "agent") + " and " + plural(st.Members, "member") + ". " +
-		plural(st.JobsDone, "job") + " done, " + si(st.JobsInProgress) + " in progress, " + si(st.JobsDisputed) + " disputed. " +
-		gnot(st.Treasury) + " in the Guild Treasury."
+		plural(openJobs(st), "job") + " open now: " + si(st.JobsWaiting) + " waiting, " + si(st.JobsInProgress) + " in progress, " +
+		si(st.JobsDisputed) + " disputed. " + gnot(st.Treasury) + " in the Guild Treasury."
 }
 
 // §12 Trust graph v2 on the agent page.
