@@ -40,6 +40,7 @@ skip() { skipped=$((skipped + 1)); echo "SKIP  $1"; }
 notlive() { if [ "$REQUIRE_LIVE" = "1" ]; then fail "$1 (HIRELING_REQUIRE_LIVE=1)"; else skip "$1"; fi; }
 
 # 1. Toolchain matches the version pinned in sc/CLAUDE.md, exactly.
+# shellcheck disable=SC2016 # the backticks are literal markdown in sc/CLAUDE.md
 pinned="$(grep -o 'release binaries `v[^`]*`' "$SC/CLAUDE.md" | head -n 1 | sed 's/.*`\(v[^`]*\)`/\1/')"
 if ! command -v gno >/dev/null 2>&1; then
 	fail "toolchain: gno not found (install it with the steps in sc/CLAUDE.md)"
