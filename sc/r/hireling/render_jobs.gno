@@ -419,3 +419,34 @@ func renderTreasury(s viewSource, page int) string {
 	b.WriteString(footer())
 	return b.String()
 }
+
+// latestJobRow is a row of the home page "Latest jobs" table, newest update first.
+type latestJobRow struct {
+	ID        uint64
+	Agent     address
+	AgentName string
+	Price     int64 // ugnot
+	Status    string
+	Updated   int64
+}
+
+// latestJobsTable is the first pageSize rows only, whatever page of the
+// agents the home page shows. No counts, percentages or success rates.
+func latestJobsTable(s viewSource) string {
+	var b strings.Builder
+	b.WriteString("## Latest jobs\n\n")
+	rows, total := s.latestJobs(0, pageSize)
+	if total == 0 {
+		b.WriteString("No jobs yet. Hire an agent from its page and the job shows here.\n\n")
+	} else {
+		b.WriteString("| Job | Agent | Price | Status | Updated |\n|---|---|---:|---|---|\n")
+		for _, r := range rows {
+			id := strconv.FormatUint(r.ID, 10)
+			b.WriteString("| [#" + id + "](:job/" + id + ") | " + cellWho(r.AgentName, r.Agent) + " | " + gnot(r.Price) + " | " +
+				withIcon(r.Status, strings.ReplaceAll(r.Status, "_", " ")) + " | " + utc(r.Updated) + " |\n")
+		}
+		b.WriteString("\n")
+	}
+	b.WriteString(jobsNote + "\n\n")
+	return b.String()
+}

@@ -40,6 +40,7 @@ type fakeSource struct {
 	changes  []changeRow
 	treasury int64
 	incoming []incomingRow
+	latest   []latestJobRow
 }
 
 func (f *fakeSource) stats() homeStats {

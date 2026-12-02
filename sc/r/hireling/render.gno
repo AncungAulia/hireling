@@ -144,6 +144,7 @@ type viewSource interface {
 	queuedChanges(offset, limit int) ([]changeRow, int)
 	treasuryBalance() int64
 	treasuryIncoming(offset, limit int) ([]incomingRow, int)
+	latestJobs(offset, limit int) ([]latestJobRow, int)
 	dispute(id uint64) (disputeView, bool)
 	disputeVotes(id uint64, offset, limit int) ([]voteRow, int)
 	params() paramsView
@@ -165,6 +166,7 @@ func (emptySource) openDisputes(int, int) ([]openDisputeRow, int)  { return nil,
 func (emptySource) queuedChanges(int, int) ([]changeRow, int)      { return nil, 0 }
 func (emptySource) treasuryBalance() int64                         { return 0 }
 func (emptySource) treasuryIncoming(int, int) ([]incomingRow, int) { return nil, 0 }
+func (emptySource) latestJobs(int, int) ([]latestJobRow, int)      { return nil, 0 }
 func (emptySource) dispute(uint64) (disputeView, bool)             { return disputeView{}, false }
 func (emptySource) disputeVotes(uint64, int, int) ([]voteRow, int) { return nil, 0 }
 func (emptySource) params() paramsView                             { return paramsView{} }
@@ -232,6 +234,8 @@ func renderHome(s viewSource, page int) string {
 		}
 		b.WriteString(pagerLinks(":", page, total, "agents"))
 	}
+
+	b.WriteString(latestJobsTable(s))
 
 	b.WriteString("## Check any address in your realm\n\n")
 	b.WriteString("    if !hireling.IsTrusted(caller, 100) { panic(\"trust score too low\") }\n\n")
