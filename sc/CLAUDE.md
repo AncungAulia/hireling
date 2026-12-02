@@ -90,6 +90,23 @@ Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `t
 - `pay(amt)` attaches ugnot like `-send`. `testing.SkipHeights` (5 s per height, `days(n)`) clears the origin send, so call `pay` again after `days()`.
 - Assert aborts with `mustAbort(t, cur, label, func(cur realm) { F(cur, ...) })`, which uses `revive`. Closures need the parameter named `cur`.
 
+## v1 local chain check (2 Dec 2026)
+
+`gnodev` with temporary keys, code of #51 and #53 plus `r/tavernboard/v1` from #38 (`41296bc`). **105/105 checks passed** on two chains: chain A with the real council (job flow, rejected calls sent with `-simulate skip`, the 20-job limit, a #45 cancel strike, tavernboard), chain B with the three juror addresses replaced by temporary keys (guilty and not-guilty verdicts, the juror-pay remainder, an owner unbond during a dispute, a ban after 3 strikes). Every node panic line came from an expected `hireling:` or `tavernboard:` rejection. A rejected `AcceptJob` left `JobJSON` and `ProfileJSON` unchanged but cost the full gas fee.
+
+| Call | Gas | Storage deposit (GNOT, 100 ugnot/byte) |
+|---|---:|---:|
+| Deploy `p/hireling/v1` | 82.3M | 2.00 |
+| Deploy `r/hireling/v1` (without Render) | 245–249M | 10.56 |
+| Deploy `r/tavernboard/v1` | 29.3M | 0.72 |
+| `CreateJob` | 9.3–14.9M | 0.37–0.57 |
+| `AcceptJob` | 8.8–10.1M | 0.10–0.21 |
+| `OpenDispute` | 11.6–13.4M | 0.45–0.65 |
+| `Vote` | 9.0–9.8M | 0.005–0.037 |
+| `Resolve` | 13.7–16.7M | −0.10 to 0.51 |
+
+Render (#17) will add to the `r/hireling/v1` deploy cost; measure it again before the Onyx deploy. **Not proven yet:** Onyx, the real juror keys, 3-day activation and 7-day payouts on a running chain.
+
 ## Deployed
 
 Nothing deployed yet. Record each deployment here: package path, version, date, transaction hash.
