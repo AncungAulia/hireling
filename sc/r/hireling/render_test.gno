@@ -34,6 +34,12 @@ type fakeSource struct {
 	jobViews     map[uint64]jobView
 	disputeViews map[uint64]disputeView
 	voteRows     map[uint64][]voteRow
+
+	council  []councilRow
+	openDisp []openDisputeRow
+	changes  []changeRow
+	treasury int64
+	incoming []incomingRow
 }
 
 func (f *fakeSource) stats() homeStats {
@@ -85,7 +91,7 @@ func (f *fakeSource) params() paramsView {
 	return paramsView{
 		MinSelfStake: 10 * gnotU, MinVouch: 1 * gnotU, MinJobPrice: 1 * gnotU, DefaultDeadline: 7, DiversityThreshold: 1 * gnotU,
 		WarmupDays: 3, UnbondDays: 7, FeeOwnerPct: 80, FeeVoucherPct: 15, FeeTreasuryPct: 5,
-		SlashJobMultiplier: 2, VoucherSlashPct: 10, StrikeLimit: 3,
+		SlashJobMultiplier: 2, VoucherSlashPct: 10, StrikeLimit: 3, TimelockDays: 3,
 	}
 }
 
@@ -181,8 +187,8 @@ func TestRenderHomeWithAgents(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "| Cancelling an accepted job | 1 strike for the agent, no slash. The hirer gets a full refund |"))
 		uassert.True(t, strings.Contains(out, "| # | Agent | Score | At stake | Vouchers | Strikes |"))
 		uassert.False(t, strings.Contains(out, "Jobs done"))
-		uassert.False(t, strings.Contains(out, "(:council)"))
-		uassert.False(t, strings.Contains(out, "(:treasury)"))
+		uassert.True(t, strings.Contains(out, "[Council](:council)"))
+		uassert.True(t, strings.Contains(out, "[Treasury](:treasury)"))
 		images := svgs(t, out)
 		urequire.Equal(t, 3, len(images)) // banner, stats, board
 		uassert.True(t, strings.Contains(images[1], ">12,480</text>"))
@@ -535,7 +541,7 @@ func TestRenderNoJobsDoneOrFreezeText(t *testing.T) {
 // A link on a page must not lead to "Page not found" (review item 5).
 func TestRenderLinksAllResolve(t *testing.T) {
 	withSource(example(), func() {
-		for _, p := range []string{"", "agent/" + auditBot.String(), "agent/" + bob.String(), "voucher/" + bob.String(), "agent/" + newbie.String(), "nope"} {
+		for _, p := range []string{"", "agent/" + auditBot.String(), "agent/" + bob.String(), "voucher/" + bob.String(), "agent/" + newbie.String(), "council", "treasury", "job/12", "dispute/3", "nope"} {
 			out := Render(p)
 			rest := out
 			for {

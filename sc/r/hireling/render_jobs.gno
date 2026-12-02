@@ -283,3 +283,139 @@ func outcome(d disputeView, p paramsView) string {
 	}
 	return b.String()
 }
+
+// Council and treasury
+
+type councilRow struct {
+	Addr  address
+	Name  string
+	Since int64
+}
+
+type openDisputeRow struct {
+	ID       uint64
+	JobID    uint64
+	Voted    int
+	Eligible int
+	Ends     int64
+}
+
+// changeRow is a queued council change, waiting for the timelock.
+type changeRow struct {
+	ID     uint64
+	Member address
+	Name   string
+	Add    bool // false: remove
+	At     int64
+}
+
+// incomingRow is one payment into the Guild Treasury: a job fee (JobID) or a
+// slash after a dispute (DisputeID).
+type incomingRow struct {
+	At        int64
+	Kind      string // "fee" | "slash"
+	JobID     uint64
+	DisputeID uint64
+	Amount    int64 // ugnot
+}
+
+// The three council lists page on their own query parameter, so paging one
+// keeps the other two where they are.
+const (
+	paramJurors   = "jurors"
+	paramDisputes = "disputes"
+	paramChanges  = "changes"
+)
+
+func renderCouncil(s viewSource, query string) string {
+	jp, dp, cp := pageParam(query, paramJurors), pageParam(query, paramDisputes), pageParam(query, paramChanges)
+	var b strings.Builder
+	b.WriteString("# Council\n\n")
+	b.WriteString("Three jurors judge disputes. In this demo the jurors are the Hireling team. A self-governing council is on the roadmap.\n\n")
+
+	members, mt := s.councilMembers((jp-1)*pageSize, pageSize)
+	if mt == 0 {
+		b.WriteString("No jurors yet.\n\n")
+	} else {
+		b.WriteString("| Juror | Since |\n|---|---|\n")
+		for _, m := range members {
+			b.WriteString("| " + cellWho(m.Name, m.Addr) + " | " + date(m.Since) + " |\n")
+		}
+		b.WriteString(pagerParam(councilBase(paramJurors, jp, dp, cp), paramJurors, jp, mt, "jurors"))
+	}
+
+	b.WriteString("## Open disputes\n\n")
+	disputes, dt := s.openDisputes((dp-1)*pageSize, pageSize)
+	if dt == 0 {
+		b.WriteString("No open disputes.\n\n")
+	} else {
+		b.WriteString("| Dispute | Job | Votes | Ends |\n|---|---|---:|---|\n")
+		for _, d := range disputes {
+			id, job := strconv.FormatUint(d.ID, 10), strconv.FormatUint(d.JobID, 10)
+			b.WriteString("| [" + id + "](:dispute/" + id + ") | [" + job + "](:job/" + job + ") | " +
+				strconv.Itoa(d.Voted) + " of " + strconv.Itoa(d.Eligible) + " | " + utc(d.Ends) + " |\n")
+		}
+		b.WriteString(pagerParam(councilBase(paramDisputes, jp, dp, cp), paramDisputes, dp, dt, "disputes"))
+	}
+
+	b.WriteString("## Queued changes\n\n")
+	changes, ct := s.queuedChanges((cp-1)*pageSize, pageSize)
+	if ct == 0 {
+		b.WriteString("No changes are queued.\n\n")
+	} else {
+		b.WriteString("| Change | Takes effect |\n|---|---|\n")
+		for _, c := range changes {
+			verb := "Remove "
+			if c.Add {
+				verb = "Add "
+			}
+			b.WriteString("| " + verb + cellWho(c.Name, c.Member) + " | " + utc(c.At) + " |\n")
+		}
+		b.WriteString(pagerParam(councilBase(paramChanges, jp, dp, cp), paramChanges, cp, ct, "changes"))
+	}
+	b.WriteString("Changes wait " + plural(s.params().TimelockDays, "day") + " and never apply to disputes already open.\n")
+	b.WriteString(footer())
+	return b.String()
+}
+
+// councilBase is ":council" plus the pages of the two lists that are not
+// being paged, when they are not on page 1.
+func councilBase(skip string, jp, dp, cp int) string {
+	var q []string
+	if skip != paramJurors && jp > 1 {
+		q = append(q, paramJurors+"="+strconv.Itoa(jp))
+	}
+	if skip != paramDisputes && dp > 1 {
+		q = append(q, paramDisputes+"="+strconv.Itoa(dp))
+	}
+	if skip != paramChanges && cp > 1 {
+		q = append(q, paramChanges+"="+strconv.Itoa(cp))
+	}
+	if len(q) == 0 {
+		return ":council"
+	}
+	return ":council?" + strings.Join(q, "&")
+}
+
+func renderTreasury(s viewSource, page int) string {
+	var b strings.Builder
+	b.WriteString("# Guild Treasury\n\n")
+	b.WriteString(gnot(s.treasuryBalance()) + ". The treasury has no withdrawal function, so nobody can take it out, including the team.\n\n")
+	b.WriteString("## Incoming funds\n\n")
+	rows, total := s.treasuryIncoming((page-1)*pageSize, pageSize)
+	if total == 0 {
+		b.WriteString("No funds yet. Job fees and slashes show here.\n\n")
+	} else {
+		b.WriteString("| Date | Source | Amount |\n|---|---|---:|\n")
+		for _, r := range rows {
+			src := "Fee from [job " + strconv.FormatUint(r.JobID, 10) + "](:job/" + strconv.FormatUint(r.JobID, 10) + ")"
+			if r.Kind == "slash" {
+				src = "Slash after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
+			}
+			b.WriteString("| " + date(r.At) + " | " + src + " | " + gnot(r.Amount) + " |\n")
+		}
+		b.WriteString(pagerLinks(":treasury", page, total, "entries"))
+	}
+	b.WriteString(footer())
+	return b.String()
+}

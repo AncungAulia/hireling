@@ -124,6 +124,7 @@ type paramsView struct {
 	SlashJobMultiplier int
 	VoucherSlashPct    int
 	StrikeLimit        int
+	TimelockDays       int // council changes wait this long
 }
 
 // viewSource is what Render needs from the realm state. Lists are paged
@@ -138,6 +139,11 @@ type viewSource interface {
 	portfolio(addr address, offset, limit int) ([]vouchRow, int)
 	pendingRewards(addr address) int64
 	job(id uint64) (jobView, bool)
+	councilMembers(offset, limit int) ([]councilRow, int)
+	openDisputes(offset, limit int) ([]openDisputeRow, int)
+	queuedChanges(offset, limit int) ([]changeRow, int)
+	treasuryBalance() int64
+	treasuryIncoming(offset, limit int) ([]incomingRow, int)
 	dispute(id uint64) (disputeView, bool)
 	disputeVotes(id uint64, offset, limit int) ([]voteRow, int)
 	params() paramsView
@@ -154,6 +160,11 @@ func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil,
 func (emptySource) portfolio(address, int, int) ([]vouchRow, int)  { return nil, 0 }
 func (emptySource) pendingRewards(address) int64                   { return 0 }
 func (emptySource) job(uint64) (jobView, bool)                     { return jobView{}, false }
+func (emptySource) councilMembers(int, int) ([]councilRow, int)    { return nil, 0 }
+func (emptySource) openDisputes(int, int) ([]openDisputeRow, int)  { return nil, 0 }
+func (emptySource) queuedChanges(int, int) ([]changeRow, int)      { return nil, 0 }
+func (emptySource) treasuryBalance() int64                         { return 0 }
+func (emptySource) treasuryIncoming(int, int) ([]incomingRow, int) { return nil, 0 }
 func (emptySource) dispute(uint64) (disputeView, bool)             { return disputeView{}, false }
 func (emptySource) disputeVotes(uint64, int, int) ([]voteRow, int) { return nil, 0 }
 func (emptySource) params() paramsView                             { return paramsView{} }
@@ -174,6 +185,10 @@ func Render(path string) string {
 		return renderHome(source, page)
 	case strings.HasPrefix(route, "agent/"):
 		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page)
+	case route == "council":
+		return renderCouncil(source, query)
+	case route == "treasury":
+		return renderTreasury(source, page)
 	case strings.HasPrefix(route, "job/"):
 		return renderJob(source, strings.TrimPrefix(route, "job/"))
 	case strings.HasPrefix(route, "dispute/"):
@@ -411,9 +426,8 @@ func notAddress() string {
 	return "# Not a valid address\n\nA Gno address starts with g1 and has 40 characters.\n" + footer()
 }
 
-// The footer leaves out Council and Treasury until those routes exist (review item 5).
 func footer() string {
-	return "\n---\n\n[The Guild Hall](:)  [Source](./$source)\n\n" +
+	return "\n---\n\n[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
@@ -593,6 +607,11 @@ func title(name string, addr address) string {
 }
 
 func pagerLinks(base string, page, total int, noun string) string {
+	return pagerParam(base, "page", page, total, noun)
+}
+
+// pagerParam pages on the query parameter param.
+func pagerParam(base, param string, page, total int, noun string) string {
 	pages := (total + pageSize - 1) / pageSize
 	if pages <= 1 {
 		return "\n"
@@ -603,22 +622,24 @@ func pagerLinks(base string, page, total int, noun string) string {
 	}
 	var links []string
 	if page > 1 {
-		links = append(links, "[Previous]("+base+sep+"page="+strconv.Itoa(page-1)+")")
+		links = append(links, "[Previous]("+base+sep+param+"="+strconv.Itoa(page-1)+")")
 	}
 	if page < pages {
 		next := total - page*pageSize
 		if next > pageSize {
 			next = pageSize
 		}
-		links = append(links, "[Next "+strconv.Itoa(next)+" "+noun+"]("+base+sep+"page="+strconv.Itoa(page+1)+")")
+		links = append(links, "[Next "+strconv.Itoa(next)+" "+noun+"]("+base+sep+param+"="+strconv.Itoa(page+1)+")")
 	}
 	return "\nPage " + strconv.Itoa(page) + " of " + strconv.Itoa(pages) + ".  " + strings.Join(links, "  ") + "\n\n"
 }
 
-func pageFromQuery(q string) int {
+func pageFromQuery(q string) int { return pageParam(q, "page") }
+
+func pageParam(q, name string) int {
 	for _, kv := range strings.Split(q, "&") {
-		if strings.HasPrefix(kv, "page=") {
-			n, err := strconv.Atoi(strings.TrimPrefix(kv, "page="))
+		if strings.HasPrefix(kv, name+"=") {
+			n, err := strconv.Atoi(strings.TrimPrefix(kv, name+"="))
 			if err == nil && n >= 1 && n <= 100000 {
 				return n
 			}
@@ -701,6 +722,11 @@ func plural(n int, noun string) string {
 		return "1 " + noun
 	}
 	return groupThousands(strconv.Itoa(n)) + " " + noun + "s"
+}
+
+// date is a day without the time, for lists of past events.
+func date(unix int64) string {
+	return time.Unix(unix, 0).UTC().Format("2 Jan 2006")
 }
 
 func utc(unix int64) string {
