@@ -232426,7 +232426,17 @@
                       "ref": "A6Mson",
                       "name": "Not Found Coin",
                       "width": 200,
-                      "height": 200
+                      "height": 200,
+                      "descendants": {
+                        "w0XNW": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/coin-front-smooth.png",
+                            "mode": "cover"
+                          }
+                        }
+                      }
                     },
                     {
                       "type": "text",
@@ -235228,7 +235238,17 @@
                       "ref": "A6Mson",
                       "name": "Not Found Coin",
                       "width": 200,
-                      "height": 200
+                      "height": 200,
+                      "descendants": {
+                        "w0XNW": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/coin-front-smooth.png",
+                            "mode": "cover"
+                          }
+                        }
+                      }
                     },
                     {
                       "type": "text",
@@ -236888,7 +236908,17 @@
                       "ref": "A6Mson",
                       "name": "Not Found Coin",
                       "width": 200,
-                      "height": 200
+                      "height": 200,
+                      "descendants": {
+                        "w0XNW": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/coin-front-smooth.png",
+                            "mode": "cover"
+                          }
+                        }
+                      }
                     },
                     {
                       "type": "text",
@@ -240895,7 +240925,17 @@
                       "ref": "A6Mson",
                       "name": "Not Found Coin",
                       "width": 200,
-                      "height": 200
+                      "height": 200,
+                      "descendants": {
+                        "w0XNW": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/coin-front-smooth.png",
+                            "mode": "cover"
+                          }
+                        }
+                      }
                     },
                     {
                       "type": "text",
@@ -243494,7 +243534,17 @@
                       "ref": "A6Mson",
                       "name": "Not Found Coin",
                       "width": 200,
-                      "height": 200
+                      "height": 200,
+                      "descendants": {
+                        "w0XNW": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/coin-front-smooth.png",
+                            "mode": "cover"
+                          }
+                        }
+                      }
                     },
                     {
                       "type": "text",
@@ -245069,7 +245119,17 @@
                       "ref": "A6Mson",
                       "name": "Not Found Coin",
                       "width": 200,
-                      "height": 200
+                      "height": 200,
+                      "descendants": {
+                        "w0XNW": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/coin-front-smooth.png",
+                            "mode": "cover"
+                          }
+                        }
+                      }
                     },
                     {
                       "type": "text",
