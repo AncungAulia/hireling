@@ -55,7 +55,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="absolute inset-x-0 top-0 z-30 text-(--hero-ink)">
-      <Container className="relative flex h-20 items-center justify-between">
+      <Container className="relative mt-4 flex h-11 items-center justify-between md:mt-10 md:h-10 xl:mt-12">
         <a href="#top" aria-label="Hireling, top of page">
           <Logo />
         </a>
@@ -85,7 +85,7 @@ export function SiteHeader() {
           <nav
             id="mobile-nav"
             aria-label="Main"
-            className="glass-solid absolute inset-x-5 top-18 flex flex-col rounded-2xl p-2 text-strong md:hidden"
+            className="glass-solid absolute inset-x-4 top-14 flex flex-col rounded-2xl p-2 text-strong md:hidden"
           >
             {NAV.map((item) => (
               <a
@@ -100,7 +100,7 @@ export function SiteHeader() {
           </nav>
         )}
       </Container>
-      <Container className="flex justify-center md:hidden">
+      <Container className="mt-6 flex justify-center md:hidden">
         <ChainPill />
       </Container>
     </header>
