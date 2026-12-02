@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import { LogoMark } from "@/components/shared/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HeroBackdrop } from "./Hero";
@@ -21,15 +22,19 @@ export function NotFound() {
             className="pointer-events-none absolute top-[640px] left-[calc(50%-295px)] h-[300px] w-[590px] rounded-[50%] border border-current/20 md:top-[640px] md:left-[calc(50%-457px)] md:h-[380px] md:w-[914px] xl:top-[660px] xl:left-[calc(50%-800px)] xl:h-[560px] xl:w-[1600px]"
             aria-hidden
           />
-          <Container className="relative z-10 flex flex-1 flex-col items-center justify-center pt-28 pb-24 text-center">
-            <Image
-              src="/assets/coin-front-smooth.webp"
-              alt=""
-              width={400}
-              height={400}
-              priority
-              className="size-33 drop-shadow-[0_24px_40px_rgba(2,6,40,0.45)]"
-            />
+          <Container className="relative z-20 flex flex-1 flex-col items-center justify-center pt-28 pb-24 text-center">
+            {/* The design's "Glass Coin front": the plain coin render with the mark on its face. */}
+            <div className="relative -my-8 size-50">
+              <Image
+                src="/assets/coin-front-smooth.webp"
+                alt=""
+                width={400}
+                height={400}
+                priority
+                className="size-full drop-shadow-[0_24px_40px_rgba(2,6,40,0.45)]"
+              />
+              <LogoMark className="absolute top-1/2 left-[47.5%] size-[28%] -translate-1/2 text-[#d6ecfa] opacity-85" />
+            </div>
             <p className="mt-10 text-sm font-medium tracking-[0.2em] text-(--hero-ink-muted)">
               ERROR 404
             </p>

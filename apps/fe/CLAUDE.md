@@ -45,6 +45,7 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 - Design tokens: `src/app/tokens.css` is a byte-for-byte copy of `design/tokens.css` (pinned by `src/app/tokens.test.ts`). Change the variable in `design/hireling.pen` first, then the CSS, then copy. The shadcn variable names are mapped onto these tokens in `src/app/globals.css`.
 - Dark is the default theme; light applies under `[data-theme="light"]` (`next-themes`, attribute `data-theme`).
 - The site is a static export (`output: "export"`): no server code, no route handlers.
+- Routes: `/` (the landing) and the 404 page (`src/app/not-found.tsx` → `out/404.html`, design: the `404 ·` frames). Tab titles use the template `<page> | Hireling`.
 
 ## Motion (landing)
 
@@ -57,7 +58,8 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 - Hover effects (`.lift`) only for `(hover: hover) and (pointer: fine)`.
 - Headings render through `MaskWords`, which keeps an `sr-only` copy of the full sentence.
 - Important numbers do not count up.
-- Every load starts at the top with no `#hash` (inline script in `src/app/layout.tsx`). In-page links (`#section`) scroll without writing the hash; links that leave the landing open in a new tab (`linkProps` in `src/lib/utils.ts`).
+- Every load starts at the top with no `#hash` (inline script in `src/app/layout.tsx`). In-page links (`#section`) scroll without writing the hash; links that leave the site open in a new tab (`linkProps` in `src/lib/utils.ts`). An address that names a section (`/#lookup`, used by the 404 page's header) skips the intro and jumps to that section.
+- The intro and the hero's motion-pending state apply only on `/`.
 - Check motion in a production build (`bun run build`, then serve `out/`), not in dev.
 
 | Moment | How often | Motion |

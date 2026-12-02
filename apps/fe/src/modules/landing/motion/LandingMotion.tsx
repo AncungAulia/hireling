@@ -94,6 +94,9 @@ export function LandingMotion() {
         lerp: 0.07,
       });
       smooth = lenis;
+      // Lenis keeps its own scroll target; put it on the section too, or it glides there from 0.
+      if (section)
+        lenis.scrollTo(section, { offset: -HEADER_OFFSET, immediate: true, force: true });
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
