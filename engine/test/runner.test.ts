@@ -648,3 +648,66 @@ describe("Runner: minimum work time before AcceptJob (#45)", () => {
     expect(chain.calls.deliver).toEqual([1n]);
   });
 });
+
+describe("Runner: no new jobs while the LLM is failing (#45)", () => {
+  test("after a failed review a new open job is not accepted, and logged once", async () => {
+    const { chain, reviewer, mk, warned } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.failNext = true;
+    const runner = mk();
+    await runner.tick(); // job 1 is accepted, its review fails
+    chain.addJob({ id: 2n, brief: "b2" });
+    const report = await runner.tick();
+    await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+    expect(report.skipped).toContain(2n);
+    expect(warned("not accepting: the last review failed")).toBe(1);
+  });
+
+  test("the already accepted job still retries its review after its backoff, and its success clears the flag", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.failNext = true;
+    const runner = mk();
+    await runner.tick();
+    chain.addJob({ id: 2n, brief: "b2" });
+    chain.nowS += 31; // backoff of job 1 is over
+    const report = await runner.tick();
+    expect(report.delivered).toEqual([1n, 2n]);
+    expect(chain.calls.acceptJob).toEqual([1n, 2n]); // jobs are handled in id order: job 1 clears the flag first
+  });
+
+  test("a failing review of one job also stops accepting others while the backoff of the first runs", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.failAlways = true;
+    const runner = mk();
+    await runner.tick();
+    chain.addJob({ id: 2n, brief: "b2" });
+    chain.nowS += 31;
+    await runner.tick(); // review of job 1 fails again; job 2 is not accepted
+    expect(chain.calls.acceptJob).toEqual([1n]);
+  });
+
+  test("a brief that is rejected or a source that cannot be read before the accept is not an LLM failure", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "no realm" });
+    reviewer.checkError = new BriefRejected("no realm");
+    const runner = mk();
+    await runner.tick();
+    reviewer.checkError = new Error("source: unreadable");
+    await runner.tick();
+    reviewer.checkError = undefined;
+    chain.addJob({ id: 2n, brief: "b2" });
+    chain.nowS += 31;
+    await runner.tick();
+    expect(chain.calls.acceptJob).toContain(2n);
+  });
+
+  test("a new runner starts as not failing", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+  });
+});

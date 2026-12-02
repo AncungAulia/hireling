@@ -33,6 +33,8 @@ export class Runner {
   private readonly maxSend: number;
   private readonly maxReview: number;
   private readonly minWorkTimeS: number;
+  // Result of the most recent review of any job. In memory only: a new runner starts as "not failing".
+  private lastReviewFailed = false;
   private readonly results = new Map<bigint, string>();
   private readonly logged = new Set<string>();
 
@@ -124,6 +126,10 @@ export class Runner {
       this.logOnce("not accepting: too little time to work", id, "less than MIN_WORK_TIME_S is left before the deadline", {
         minWorkTimeS: this.minWorkTimeS,
       });
+      return skip();
+    }
+    if (this.lastReviewFailed) {
+      this.logOnce("not accepting: the last review failed", id, "the LLM may be down; accepting resumes after a review succeeds");
       return skip();
     }
 
@@ -222,9 +228,11 @@ export class Runner {
         result = await this.reviewer.review(job.brief);
       } catch (err) {
         this.attempts.fail(reviewKey, this.chain.now());
+        if (!(err instanceof BriefRejected)) this.lastReviewFailed = true; // a rejected brief is not an LLM failure
         throw err;
       }
       this.attempts.reset(reviewKey);
+      this.lastReviewFailed = false;
       this.results.set(id, result);
     }
 
