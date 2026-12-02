@@ -1,0 +1,121 @@
+package hireling
+
+import (
+	"strings"
+	"testing"
+
+	"gno.land/p/nt/testutils/v0"
+	"gno.land/p/nt/uassert/v0"
+)
+
+func (f *fakeSource) claims(agent address, offset, limit int) ([]claimRow, int) {
+	rows := f.claimRows[agent]
+	end := offset + limit
+	if offset > len(rows) {
+		offset = len(rows)
+	}
+	if end > len(rows) {
+		end = len(rows)
+	}
+	return rows[offset:end], len(rows)
+}
+
+func withClaims(agent address, rows ...claimRow) *fakeSource {
+	s := example()
+	s.claimRows = map[address][]claimRow{agent: rows}
+	return s
+}
+
+func renderWith(s viewSource, path string) string {
+	var out string
+	withSource(s, func() { out = Render(path) })
+	return out
+}
+
+func TestClaimsListedOnAgentPageWithoutProfile(t *testing.T) {
+	s := withClaims(newbie,
+		claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix - day},
+		claimRow{Owner: carol, Stake: 12_500_000, CreatedAt: nowUnix - 3600})
+	out := renderWith(s, "agent/"+newbie.String())
+	uassert.True(t, strings.HasPrefix(out, "# No profile at "+tick+short(newbie)+tick+"\n"))
+	uassert.True(t, strings.Contains(out, "## Waiting registration claims\n\n| Owner | Stake | Created |\n|---|---:|---|\n"))
+	uassert.True(t, strings.Contains(out, "| "+tick+short(alice)+tick+" | 10 GNOT | 27 Nov 2026, 12:00 UTC |\n"))
+	uassert.True(t, strings.Contains(out, "| "+tick+short(carol)+tick+" | 12.5 GNOT | 28 Nov 2026, 11:00 UTC |\n"))
+	uassert.True(t, strings.Contains(out, "Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund."))
+	// One Accept per claim, naming the owner; one Cancel naming the agent. No amount on either.
+	uassert.Equal(t, 2, strings.Count(out, `label="Accept as agent"`))
+	uassert.Equal(t, 1, strings.Count(out, `label="Cancel my claim"`))
+	uassert.Equal(t, 1, strings.Count(out, "func=CancelRegistration"))
+	uassert.True(t, strings.Contains(out, "owner="+alice.String()))
+	uassert.True(t, strings.Contains(out, "owner="+carol.String()))
+	uassert.True(t, strings.Contains(out, "agent="+newbie.String()))
+	for _, b := range buttons(out) {
+		if strings.Contains(b.href, "func=AcceptRegistration") || strings.Contains(b.href, "func=CancelRegistration") {
+			uassert.False(t, strings.Contains(b.href, ".send"), b.href)
+		}
+	}
+	// A claim is never a profile status.
+	uassert.False(t, strings.Contains(out, "Agent, "))
+	uassert.False(t, strings.Contains(out, "pending"))
+	// The Register buttons stay, as on the plain not-found page.
+	uassert.True(t, strings.Contains(out, `label="Register an agent, 10 GNOT"`))
+}
+
+func TestClaimsAbsentWhenThereAreNone(t *testing.T) {
+	out := renderWith(example(), "agent/"+newbie.String())
+	uassert.False(t, strings.Contains(out, "Waiting registration claims"))
+	uassert.False(t, strings.Contains(out, "AcceptRegistration"))
+	uassert.True(t, strings.Contains(out, "This address has not registered."))
+}
+
+func TestClaimsNotShownOnARealProfile(t *testing.T) {
+	s := withClaims(auditBot, claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix})
+	out := renderWith(s, "agent/"+auditBot.String())
+	uassert.False(t, strings.Contains(out, "Waiting registration claims"))
+	uassert.False(t, strings.Contains(out, "AcceptRegistration"))
+}
+
+func TestClaimsArePagedAtTwenty(t *testing.T) {
+	var rows []claimRow
+	for i := 0; i < 25; i++ {
+		rows = append(rows, claimRow{Owner: testutils.TestAddress("owner" + itoa(int64(i))), Stake: 10 * gnotU, CreatedAt: nowUnix})
+	}
+	s := withClaims(newbie, rows...)
+	p1 := renderWith(s, "agent/"+newbie.String())
+	uassert.Equal(t, 20, strings.Count(p1, `label="Accept as agent"`))
+	uassert.True(t, strings.Contains(p1, "[Next 5 claims](:agent/"+newbie.String()+"?page=2)"))
+	p2 := renderWith(s, "agent/"+newbie.String()+"?page=2")
+	uassert.Equal(t, 5, strings.Count(p2, `label="Accept as agent"`))
+	uassert.True(t, strings.Contains(p2, "[Previous](:agent/"+newbie.String()+"?page=1)"))
+}
+
+// A button as it appears in a page.
+type pageButton struct {
+	href, label, variant string
+}
+
+// buttons lists every <gno-button> on a page, in order.
+func buttons(out string) []pageButton {
+	var res []pageButton
+	const open = "<gno-button "
+	for {
+		i := strings.Index(out, open)
+		if i < 0 {
+			return res
+		}
+		out = out[i+len(open):]
+		j := strings.Index(out, " />")
+		tag := out[:j]
+		out = out[j:]
+		res = append(res, pageButton{href: attr(tag, "href"), label: attr(tag, "label"), variant: attr(tag, "variant")})
+	}
+}
+
+func attr(tag, name string) string {
+	k := strings.Index(tag, name+"=\"")
+	if k < 0 {
+		return ""
+	}
+	rest := tag[k+len(name)+2:]
+	return rest[:strings.Index(rest, "\"")]
+}

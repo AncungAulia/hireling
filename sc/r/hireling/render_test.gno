@@ -35,12 +35,13 @@ type fakeSource struct {
 	disputeViews map[uint64]disputeView
 	voteRows     map[uint64][]voteRow
 
-	council  []councilRow
-	openDisp []openDisputeRow
-	changes  []changeRow
-	treasury int64
-	incoming []incomingRow
-	latest   []latestJobRow
+	council   []councilRow
+	openDisp  []openDisputeRow
+	changes   []changeRow
+	treasury  int64
+	incoming  []incomingRow
+	latest    []latestJobRow
+	claimRows map[address][]claimRow
 }
 
 func (f *fakeSource) stats() homeStats {

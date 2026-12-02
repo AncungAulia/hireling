@@ -80,6 +80,15 @@ type profileView struct {
 	BannedAgents    []nameAddr
 }
 
+// claimRow is a registration claim that waits for the agent key (PRD F1). It is
+// not a profile. It carries no name or description, so the page has no user
+// text to escape.
+type claimRow struct {
+	Owner     address
+	Stake     int64 // ugnot, refunded in full by CancelRegistration
+	CreatedAt int64 // unix
+}
+
 type nameAddr struct {
 	Name string
 	Addr address
@@ -137,6 +146,7 @@ type viewSource interface {
 	vouchers(addr address, offset, limit int) ([]voucherRow, int)
 	jobsOf(addr address, offset, limit int) ([]jobRow, int)
 	portfolio(addr address, offset, limit int) ([]vouchRow, int)
+	claims(agent address, offset, limit int) ([]claimRow, int)
 	pendingRewards(addr address) int64
 	job(id uint64) (jobView, bool)
 	councilMembers(offset, limit int) ([]councilRow, int)
@@ -159,6 +169,7 @@ func (emptySource) profile(address) (profileView, bool)            { return prof
 func (emptySource) vouchers(address, int, int) ([]voucherRow, int) { return nil, 0 }
 func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil, 0 }
 func (emptySource) portfolio(address, int, int) ([]vouchRow, int)  { return nil, 0 }
+func (emptySource) claims(address, int, int) ([]claimRow, int)     { return nil, 0 }
 func (emptySource) pendingRewards(address) int64                   { return 0 }
 func (emptySource) job(uint64) (jobView, bool)                     { return jobView{}, false }
 func (emptySource) councilMembers(int, int) ([]councilRow, int)    { return nil, 0 }
@@ -264,9 +275,7 @@ func renderAgent(s viewSource, raw string, page int) string {
 	}
 	v, found := s.profile(addr)
 	if !found {
-		return "# No profile at `" + short(addr) + "`\n\n" +
-			"This address has not registered.\n\n" +
-			registerButtons(s.params()) + "\n" + footer()
+		return renderNoProfile(s, addr, page)
 	}
 	var b strings.Builder
 	isAgent := v.Kind == "agent"
@@ -746,4 +755,32 @@ func inDays(at, now int64) string {
 		return "in 1 day"
 	}
 	return "in " + strconv.Itoa(d) + " days"
+}
+
+// renderNoProfile is the page of an address with no profile. A waiting
+// registration claim is not a profile (PRD F1): it is listed apart, under its
+// own heading, and never as a status. Only the agent key can accept a claim
+// and only its owner can cancel it, but the page cannot tell who is looking,
+// so both buttons show and the wrong caller fails when the transaction runs.
+func renderNoProfile(s viewSource, addr address, page int) string {
+	var b strings.Builder
+	b.WriteString("# No profile at `" + short(addr) + "`\n\n")
+	rows, total := s.claims(addr, (page-1)*pageSize, pageSize)
+	if total == 0 {
+		b.WriteString("This address has not registered.\n\n")
+	} else {
+		b.WriteString("This address has no profile yet. " + plural(total, "registration claim") + " wait for the agent key to accept.\n\n")
+		b.WriteString("## Waiting registration claims\n\n| Owner | Stake | Created |\n|---|---:|---|\n")
+		for _, r := range rows {
+			b.WriteString("| `" + short(r.Owner) + "` | " + gnot(r.Stake) + " | " + utc(r.CreatedAt) + " |\n")
+		}
+		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "claims"))
+		for _, r := range rows {
+			b.WriteString("`" + short(r.Owner) + "`  " + button(txlink.Call("AcceptRegistration", "owner", r.Owner.String()), "Accept as agent", "info") + "\n\n")
+		}
+		b.WriteString(button(txlink.Call("CancelRegistration", "agent", addr.String()), "Cancel my claim", "outline") + "\n\n")
+		b.WriteString("Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund.\n\n")
+	}
+	b.WriteString(registerButtons(s.params()) + "\n" + footer())
+	return b.String()
 }
