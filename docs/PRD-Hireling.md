@@ -130,7 +130,7 @@ Hireling is designed for this: the **Trust API** is built specifically to be imp
 | **Job (Quest)** | A single hire. Payment is held in escrow until it is accepted or decided by the jurors. |
 | **Dispute** | A dispute opened by the hirer over a job. |
 | **Council** | A set of juror addresses that vote on disputes. |
-| **Strike** | A violation mark. 3 strikes get an agent **banned**. |
+| **Strike** | A violation mark, from a guilty verdict or from cancelling a job the agent had accepted. 3 strikes get an agent **banned**. |
 | **Slash** | Cutting stake as a penalty. |
 
 ---
@@ -150,7 +150,7 @@ All parameters are **constants in the `p/<ns>/hireling` package**. Pure packages
 | Agent job capacity | `AcceptJob` **locks 2× the job price** from self-stake until the job closes. Capacity for a new job = **(self-stake − locked) / 2** | Every accepted job has its own collateral for the full slash and juror pay (§5.2 #25). `CreateJob` rejects a price above capacity but locks nothing |
 | Accept deadline | **2 days** after `CreateJob`, or the work deadline if that is earlier | `AcceptJob` is only valid before it. From then on, **anyone** can `CancelJob` (full refund to the hirer) |
 | Jobs waiting to be accepted | **At most 20 per agent** (`MaxWaitingJobs`) | Expired jobs count until they are cancelled. Accepted jobs do not count; collateral limits them instead (§5.2 #36) |
-| Work deadline | Set by the hirer and counted from `CreateJob`. 0 means the default of **7 days**; negative values and values above 30 are rejected | `Deliver` is only valid before it. From then on, **anyone** can `CancelJob` a job that was not delivered (full refund to the hirer) |
+| Work deadline | Set by the hirer and counted from `CreateJob`. 0 means the default of **7 days**; negative values and values above 30 are rejected | `Deliver` is only valid before it. From then on, **anyone** can `CancelJob` a job that was not delivered (full refund to the hirer, 1 strike for the agent) |
 | Dispute deadline (T) | `T = DeliveredAt + 3 days` | `OpenDispute` is only valid if `now < T`; `Release` is only valid if `now ≥ T`. There is no block in which both are valid (§5.2 #23) |
 | Job auto-release | From `T` | If the hirer stays silent, funds are released automatically. **Deliberate trade-off**: a hirer who is offline for more than 3 days loses the right to dispute (§5.2 #24) |
 | Dispute deposit | **10% of the job price, minimum 1 GNOT** (0.1 GNOT on testnet) | Prevents frivolous accusations |
@@ -164,7 +164,8 @@ All parameters are **constants in the `p/<ns>/hireling` package**. Pure packages
 | Number of vouchers per agent | **Unlimited** | Share-based accounting keeps gas cost constant, independent of the number of vouchers (§5.2 #20) |
 | Hirer loses dispute | The dispute deposit becomes juror pay; the job is processed as in the smooth flow | |
 | No verdict within 5 days, or fewer than 2 eligible jurors | **Full refund to the hirer, no slash**, deposit returned; jurors are not paid | Safe default: no punishment without a verdict |
-| Strike limit | **3 strikes = permanent ban** | A ban removes the vouchers' 7-day wait, **not** the rule that older accepted jobs must close first (§5.2 #32). A banned agent cannot accept jobs. The ban is recorded in the **owner history** and shown on every agent profile belonging to that owner |
+| Cancelled after accept | **1 strike, no slash.** Whoever cancels an accepted job (the agent or owner before `Deliver`, or anyone after the work deadline), the hirer gets a full refund, the lock is released and the agent gets 1 strike. Cancelling a job that was never accepted gives no strike | An agent that accepts and never delivers must lose score, or hirers cannot see it (§5.2 #37) |
+| Strike limit | **3 strikes = permanent ban**, whatever caused the strikes | A ban removes the vouchers' 7-day wait, **not** the rule that older accepted jobs must close first (§5.2 #32). A banned agent cannot accept jobs. The ban is recorded in the **owner history** and shown on every agent profile belonging to that owner |
 | Unbond waiting period | **7 days**. Voucher payouts also wait for every job accepted before the request to close | With a 30-day deadline, a voucher payout can take about **38 days** (30 work + 3 dispute + 5 voting), or more if nobody closes an expired job. The UI must say so |
 | Vouch activation period (warm-up) | **3 days** after vouching | Before activation, a vouch does not yet count toward the trust score or the fee share, but can already be slashed (§5.2 #14) |
 | Remaining self-stake after a ban | The owner can still withdraw **free** self-stake after the 7-day waiting period | A ban stops the agent; it does not confiscate all funds. Stake locked for open jobs stays locked |
@@ -220,6 +221,7 @@ AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dav
 | 34 | **Fake disputes trap vouchers** | Alice hires her own agent from other wallets and keeps opening disputes. A freeze on new unbonds would trap vouchers for about 0.1 GNOT per not-guilty dispute on testnet, or only gas and storage deposits if there is no verdict | **No freeze.** A voucher can unbond during a dispute, but the stake can be slashed until paid and waits for the disputed job. Disputes over jobs accepted after the request do not delay the payout. An owner can only take free stake |
 | 35 | **Fake job history** | Alice completes many cheap jobs from other wallets. On testnet, each can cost as little as 0.005 GNOT in fees, plus gas and storage deposits | Do not show completed-job counts, the percentage of disputes won, or a success rate. A job list must say that anyone can hire an agent, including its owner, and that jobs are not proof of quality |
 | 36 | **Job spam** | Refundable jobs fill an agent's list and make reading it expensive | At most 20 jobs can wait to be accepted, and the agent or owner can cancel them at any time. **Accepted risk:** a spammer can fill all 20 places and block new hires for up to 2 days (longer if nobody cancels expired jobs), then repeat this. Each cancel costs gas. Accepted jobs are limited by collateral, so gas must be measured with many of them |
+| 37 | **Accept and vanish** | AuditBot accepts a job and never delivers, or its owner cancels it just before the deadline. The hirer is refunded, but the score does not change and job counts are not shown (#35), so the next hirer cannot see it | Cancelling an accepted job, by anyone and at any time, gives the agent **1 strike** (no slash, the lock is released). The hirer cannot cause it: only the agent or owner can cancel before the deadline. Cancelling a job that was never accepted gives no strike |
 
 **Accepted risk: absent jurors (C10).** If no verdict is reached in 5 days, the hirer gets a full refund and has already seen the public result. A hirer could open a dispute and hope that jurors do not vote. For the MVP, jurors are on call, and the README must say this. Jurors must not own, hire or vouch for an agent whose dispute they may judge.
 
@@ -288,6 +290,8 @@ Curator reputation (voucher weight based on the track record of the agents they 
    - the agent or owner, at any time before `Deliver`
    - **anyone**, if the job was not accepted before the accept deadline (2 days, or the work deadline if earlier), or was accepted but not delivered before the work deadline (the refund always goes to the hirer)
 
+   If the job was accepted (`InProgress`), the cancel also gives the agent **1 strike** and releases the lock without a slash (§5, §5.2 #37). Cancelling an `Open` job gives no strike.
+
 ### F4. Dispute
 1. Hirer: `OpenDispute(cur, jobID, evidence)` (text on chain, not blank, max. 2 KB) + `-send` the dispute deposit (§5) → `Disputed`. The job stays open until `Resolve`, so voucher unbonds requested since it was accepted wait for it.
    The electorate is snapshotted at that moment: council members **minus related parties** (owner, agent, hirer, and that agent's vouchers, including those with stake in warm-up or unbonding).
@@ -323,7 +327,7 @@ func Post(cur realm, text string) {
 | FR-04 | Trust score (§6.1, with diversity bonus) + `TrustScore(addr)` + `IsTrusted(addr, min)` | P0 |
 | FR-05 | **tavernboard** consumer realm that calls `IsTrusted` | P0 |
 | FR-06 | `Render` pages: guild home, agent profile, voucher profile | P0 |
-| FR-07 | Minimal job escrow: Create / Accept (required, 2 days) / Deliver (before deadline) / Approve / Release (auto after 3 days) / Cancel (by anyone on timeout), minimum price, 2× price locked per accepted job, at most 20 jobs waiting to be accepted, no direct self-hiring | P1 |
+| FR-07 | Minimal job escrow: Create / Accept (required, 2 days) / Deliver (before deadline) / Approve / Release (auto after 3 days) / Cancel (by anyone on timeout; 1 strike if the job was accepted), minimum price, 2× price locked per accepted job, at most 20 jobs waiting to be accepted, no direct self-hiring | P1 |
 | FR-08 | 80/15/5 fee split (owner/vouchers/Treasury), voucher share pro-rata (pull payment via `Withdraw`) | P1 |
 | FR-09 | Thin dispute: deposit as juror pay (same regardless of verdict, minimum 1 GNOT, or 0.1 on testnet), 3-member council vote **excluding related parties** with at least 2 matching votes, Resolve, no-verdict fallback | P1 |
 | FR-10 | Owner slash of 2× the price (juror pay, remainder to Treasury; victim only gets refund + deposit) + voucher slash of min(10%, 2× the price) via shares (to Treasury), strikes, ban at 3 strikes, owner history, higher self-stake for owners who have been banned before | P1 |
