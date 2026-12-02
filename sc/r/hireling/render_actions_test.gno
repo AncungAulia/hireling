@@ -119,3 +119,72 @@ func attr(tag, name string) string {
 	rest := tag[k+len(name)+2:]
 	return rest[:strings.Index(rest, "\"")]
 }
+
+func withProfile(addr address, change func(v *profileView)) *fakeSource {
+	s := example()
+	v := s.profiles[addr]
+	change(&v)
+	s.profiles[addr] = v
+	return s
+}
+
+func TestActivateShownOnlyWhenVouchesAreReady(t *testing.T) {
+	ready := withProfile(auditBot, func(v *profileView) { v.ReadyToActivate = 2 })
+	out := renderWith(ready, "agent/"+auditBot.String())
+	var found []pageButton
+	for _, b := range buttons(out) {
+		if strings.Contains(b.href, "func=Activate") {
+			found = append(found, b)
+		}
+	}
+	uassert.Equal(t, 1, len(found))
+	uassert.Equal(t, "Activate warmed-up vouches", found[0].label)
+	uassert.Equal(t, "outline", found[0].variant)
+	uassert.True(t, strings.Contains(found[0].href, "target="+auditBot.String()))
+	uassert.False(t, strings.Contains(found[0].href, ".send"))
+	uassert.True(t, strings.Contains(out, "Anyone can do this. It makes vouches that finished the warm-up count."))
+
+	none := renderWith(example(), "agent/"+auditBot.String())
+	uassert.False(t, strings.Contains(none, "func=Activate"))
+	uassert.False(t, strings.Contains(none, "Activate warmed-up vouches"))
+	uassert.False(t, strings.Contains(none, "Anyone can do this."))
+}
+
+func TestTopUpOnInactiveProfile(t *testing.T) {
+	s := withProfile(auditBot, func(v *profileView) {
+		v.Status, v.SelfStake, v.RequiredSelfStake = "inactive", 6*gnotU, 10*gnotU
+	})
+	out := renderWith(s, "agent/"+auditBot.String())
+	var found []pageButton
+	for _, b := range buttons(out) {
+		if strings.Contains(b.href, "func=TopUpSelfStake") {
+			found = append(found, b)
+		}
+	}
+	uassert.Equal(t, 1, len(found))
+	uassert.Equal(t, "Top up self-stake, 4 GNOT", found[0].label)
+	uassert.True(t, strings.Contains(found[0].href, "target="+auditBot.String()))
+	uassert.True(t, strings.Contains(found[0].href, ".send=4000000ugnot"))
+	uassert.True(t, strings.Contains(out, "Only the owner can top up."))
+}
+
+func TestTopUpNeedsTheMissingAmountFromTheSource(t *testing.T) {
+	// The source gives no required amount, or the stake is not below it.
+	for _, req := range []int64{0, 5 * gnotU, 6 * gnotU} {
+		s := withProfile(auditBot, func(v *profileView) {
+			v.Status, v.SelfStake, v.RequiredSelfStake = "inactive", 6*gnotU, req
+		})
+		out := renderWith(s, "agent/"+auditBot.String())
+		uassert.False(t, strings.Contains(out, "TopUpSelfStake"), itoa(req))
+		uassert.False(t, strings.Contains(out, "Only the owner can top up."), itoa(req))
+	}
+}
+
+func TestTopUpNotOnActiveOrBannedProfiles(t *testing.T) {
+	for _, status := range []string{"active", "banned"} {
+		s := withProfile(auditBot, func(v *profileView) {
+			v.Status, v.SelfStake, v.RequiredSelfStake = status, 6*gnotU, 10*gnotU
+		})
+		uassert.False(t, strings.Contains(renderWith(s, "agent/"+auditBot.String()), "TopUpSelfStake"), status)
+	}
+}

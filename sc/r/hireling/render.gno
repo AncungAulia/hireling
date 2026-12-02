@@ -58,26 +58,28 @@ type agentRow struct {
 }
 
 type profileView struct {
-	Addr            address
-	Kind            string // "agent" | "member"
-	Name            string
-	Desc            string
-	Status          string // "active" | "inactive" | "banned"
-	Owner           address
-	OwnerName       string
-	SelfStake       int64 // ugnot
-	TotalStake      int64 // ugnot
-	Score           int64
-	Counted         int // vouchers counted for the diversity bonus
-	BonusPct        int // diversity bonus, percent
-	StrikePct       int // strike factor, percent (100 = no penalty)
-	Strikes         int
-	LockedStake     int64 // ugnot of the self-stake locked by accepted jobs
-	CapacityLeft    int64 // ugnot, capacity for new jobs, taken from the realm (capacityLeft), never computed here
-	ActiveVouchers  int   // vouchers whose stake counts now, owner excluded
-	WarmingVouchers int   // vouchers still in warm-up
-	OwnedAgents     int
-	BannedAgents    []nameAddr
+	Addr              address
+	Kind              string // "agent" | "member"
+	Name              string
+	Desc              string
+	Status            string // "active" | "inactive" | "banned"
+	Owner             address
+	OwnerName         string
+	SelfStake         int64 // ugnot
+	TotalStake        int64 // ugnot
+	Score             int64
+	Counted           int // vouchers counted for the diversity bonus
+	BonusPct          int // diversity bonus, percent
+	StrikePct         int // strike factor, percent (100 = no penalty)
+	Strikes           int
+	LockedStake       int64 // ugnot of the self-stake locked by accepted jobs
+	CapacityLeft      int64 // ugnot, capacity for new jobs, taken from the realm (capacityLeft), never computed here
+	ActiveVouchers    int   // vouchers whose stake counts now, owner excluded
+	WarmingVouchers   int   // vouchers still in warm-up
+	OwnedAgents       int
+	ReadyToActivate   int   // vouches that finished the warm-up and still wait for Activate, from the realm
+	RequiredSelfStake int64 // ugnot, RequiredSelfStake(bannedAgents) from the realm, never computed here
+	BannedAgents      []nameAddr
 }
 
 // claimRow is a registration claim that waits for the agent key (PRD F1). It is
@@ -295,6 +297,9 @@ func renderAgent(s viewSource, raw string, page int) string {
 		b.WriteString(alert("WARNING", "Banned after "+plural(v.Strikes, "strike")+". It cannot be vouched for or hired."))
 	case "inactive":
 		b.WriteString(alert("WARNING", "The self-stake is below the required amount, so this profile cannot be vouched for now."))
+		if missing := v.RequiredSelfStake - v.SelfStake; missing > 0 {
+			b.WriteString(button(txlink.NewLink("TopUpSelfStake").AddArgs("target", addr.String()).SetSend(ugnot(missing)).URL(), "Top up self-stake, "+gnot(missing), "info") + "\n\n" + "Only the owner can top up.\n\n")
+		}
 	default:
 		b.WriteString(vouchButtons(addr, p) + "\n\n")
 		if isAgent && v.Status == "active" {
@@ -313,6 +318,11 @@ func renderAgent(s viewSource, raw string, page int) string {
 		}
 		b.WriteString(alert("TIP", tip))
 		b.WriteString(alert("NOTE", note))
+	}
+
+	if v.ReadyToActivate > 0 {
+		b.WriteString(button(txlink.Call("Activate", "target", addr.String()), "Activate warmed-up vouches", "outline") + "\n\n")
+		b.WriteString("Anyone can do this. It makes vouches that finished the warm-up count.\n\n")
 	}
 
 	graphRows, graphTotal := s.vouchers(addr, 0, graphMaxNodes)
