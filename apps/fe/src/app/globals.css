@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./tokens.css";
+
+@custom-variant light (&:where([data-theme="light"] *));
+
+@theme inline {
+  /* shadcn names, mapped onto the design tokens below */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* design token names */
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-strong: var(--text-strong);
+  --color-body: var(--text);
+  --color-subtle: var(--text-muted);
+  --color-link: var(--link);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-signal: var(--signal);
+  --color-glow: var(--glow);
+  --color-cyan: var(--cyan);
+  --color-cta: var(--cta);
+  --color-on-cta: var(--on-cta);
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  /* shadcn variables on the design tokens (dark default) */
+  --background: var(--bg);
+  --foreground: var(--text-strong);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--text-strong);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--primary-soft);
+  --accent-foreground: var(--text-strong);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--focus);
+  --radius: 0.75rem;
+
+  /* page-level recipes that are not in tokens.css */
+  --cta: #ffffff;
+  --on-cta: #0b1033;
+  --glass-card-bg: color-mix(in srgb, #ffffff 7%, transparent);
+  --glass-card-line: color-mix(in srgb, #ffffff 20%, transparent);
+  --hero-bg: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 45%, #05072e 100%);
+  --hero-ink: var(--on-hero);
+  --hero-ink-muted: var(--on-hero-muted);
+  --flute: color-mix(in srgb, #ffffff 5%, transparent);
+  --flute-glow: color-mix(in srgb, var(--signal) 28%, transparent);
+}
+
+[data-theme="light"] {
+  --cta: var(--primary);
+  --on-cta: var(--on-primary);
+  --glass-card-bg: color-mix(in srgb, #ffffff 72%, transparent);
+  --glass-card-line: #ffffff;
+  --hero-bg: linear-gradient(180deg, #eef1fa 0%, #dfe5fb 55%, #eef1fa 100%);
+  --hero-ink: var(--text-strong);
+  --hero-ink-muted: var(--text-muted);
+  --flute: color-mix(in srgb, var(--signal) 9%, transparent);
+  --flute-glow: color-mix(in srgb, var(--signal) 22%, transparent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-body;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  summary,
+  label[for],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* The fluted-glass field: vertical ribs with a soft blue glow behind them. */
+  .flutes {
+    background-image:
+      repeating-linear-gradient(90deg, var(--flute) 0 3px, transparent 3px 9px),
+      radial-gradient(60% 60% at 50% 0%, var(--flute-glow), transparent 70%);
+  }
+  .glass {
+    background: var(--glass-card-bg);
+    border: 1px solid var(--glass-card-line);
+    backdrop-filter: blur(24px);
+  }
+  .glass-solid {
+    background: var(--glass-frost);
+    border: 1px solid var(--glass-frost-line);
+  }
+}
+
+/* Reduced motion: keep fades and colour changes, drop movement and scale. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
+}
