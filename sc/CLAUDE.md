@@ -90,6 +90,8 @@ Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `t
 - Start every test with `reset(cur)` (package state persists between tests) and switch caller with `asUser(cur, addr)` or `asCode(cur)`. `testing.SetRealm` only works from a frame that has `cur`, so every helper that calls it takes `cur` first; `SetOriginCaller` does not change `IsUserCall`.
 - `pay(amt)` attaches ugnot like `-send`. `testing.SkipHeights` (5 s per height, `days(n)`) clears the origin send, so call `pay` again after `days()`.
 - Assert aborts with `mustAbort(t, cur, label, func(cur realm) { F(cur, ...) })`, which uses `revive`. Closures need the parameter named `cur`.
+- Adversarial filetests live in `sc/r/hireling/v1/filetests/adv_NN_<slug>_filetest.gno` and run with the package (`gno test ./r/hireling/v1/ -v`; `-run` does not select them). Each is a self-contained `main` package: first line `// PKGPATH: gno.land/r/test/<name>`, `package <name>`, `func main(cur realm)`, helper block copied from `adv_00_harness_filetest.gno`, golden `// Output:` with one `<label>: ok` line per check. Realm calls use `cross(cur)` with the outer `cur`, also inside `revive` closures.
+- Filetests (`r/hireling/v1/filetests/adv_*_filetest.gno`) run inside `gno test ./r/hireling/v1/`. A filetest file name and its package name must be lowercase (`adv_12_dispute_release_boundary_t`): gno rejects an uppercase letter with "invalid file name". They act as the three council jurors seeded at `init` (`g1hfy…` is also the admin) with `testing.SetRealm(testing.NewUserRealm(addr))`; they have no other way into `seedCouncil`. They resolve `p/hireling/v1` from the workspace, so a change to the package shows in them at once.
 
 ## v1 local chain check (2 Dec 2026)
 
