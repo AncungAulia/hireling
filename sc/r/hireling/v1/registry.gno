@@ -133,6 +133,7 @@ func refreshStatus(p *Profile) {
 func RegisterAgent(cur realm, agent address, name, desc, tags string) {
 	owner := cur.Previous().Address()
 	amount := receiveUgnot(cur.Previous().IsUserCall())
+	rejectCouncil(owner, agent)
 
 	if !agent.IsValid() {
 		panic("hireling: invalid agent address")
@@ -176,6 +177,7 @@ func RegisterAgent(cur realm, agent address, name, desc, tags string) {
 func AcceptRegistration(cur realm, owner address) {
 	rejectSend()
 	agent := cur.Previous().Address()
+	rejectCouncil(agent, owner)
 
 	c := getClaim(agent, owner)
 	if c == nil {
@@ -233,6 +235,7 @@ func CancelRegistration(cur realm, agent address) {
 func RegisterMember(cur realm, name, desc string) {
 	caller := cur.Previous().Address()
 	amount := receiveUgnot(cur.Previous().IsUserCall())
+	rejectCouncil(caller)
 
 	if getProfile(caller) != nil {
 		panic("hireling: profile exists")

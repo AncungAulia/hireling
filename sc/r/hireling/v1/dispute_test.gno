@@ -236,15 +236,19 @@ func TestLateVoteFails(cur realm, t *testing.T) {
 }
 
 func TestRelatedJurorsAreExcluded(cur realm, t *testing.T) {
+	// Council wallets only vote (#57), so the relations are made first and
+	// the related wallets join the council only after that, through the test
+	// seam: the exclusion is the second guard.
 	disputeSetup(cur)
-	seedCouncil(alice, auditbot, dave, bob, carol, mallory)
 	vouchAs(cur, bob, auditbot, phl.MinVouch)
 	vouchAs(cur, carol, auditbot, phl.MinVouch)
 	days(3)
 	activateAs(cur, juror1, auditbot)
 	unbondAs(cur, carol, auditbot, phl.MinVouch)  // carol is unbonding, bob is active
 	vouchAs(cur, mallory, auditbot, phl.MinVouch) // mallory is in warm-up
-	_, did := openDispute(cur, phl.MinVouch)
+	id := deliveredJob(cur, phl.MinVouch)
+	seedCouncil(alice, auditbot, dave, bob, carol, mallory)
+	did := disputeJob(cur, id)
 	d := mustDispute(did)
 	eq(t, "three eligible jurors", 3, int64(len(d.jurors)))
 	for _, a := range []address{juror1, juror2, juror3} {
@@ -535,9 +539,15 @@ func TestManyDisputesKeepOpenJobsInSync(cur realm, t *testing.T) {
 // A juror who vouches for the agent after the snapshot cannot vote (Wikan's
 // note on #41). The seat stays, so the juror counts like an absent one.
 func TestJurorWhoVouchesAfterSnapshotCannotVote(cur realm, t *testing.T) {
+	// A council wallet cannot vouch (#57), but a juror removed from the
+	// council keeps the seat in disputes opened before, and may then vouch.
 	disputeSetup(cur)
 	_, did := openDispute(cur, phl.MinVouch)
-	vouchAs(cur, juror1, auditbot, phl.MinVouch) // still in warm-up: hasStakeIn counts it
+	change := queueAs(cur, teamDeployer, juror1, false)
+	days(3)
+	asUser(cur, mallory)
+	ApplyCouncilChange(cross(cur), change)
+	vouchAs(cur, juror1, auditbot, phl.MinVouch) // in warm-up: hasStakeIn counts it
 	asUser(cur, juror1)
 	abortsWith(t, cur, "hireling: juror has stake in the agent", func(cur realm) { Vote(cur, did, "no", "") })
 	eq(t, "seat kept", 3, int64(len(mustDispute(did).jurors)))

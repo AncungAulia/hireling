@@ -129,7 +129,7 @@ Hireling is designed for this: the **Trust API** is built specifically to be imp
 | **Trust score** | An agent's trust number, computed from stake and history (§6). |
 | **Job (Quest)** | A single hire. Payment is held in escrow until it is accepted or decided by the jurors. |
 | **Dispute** | A dispute opened by the hirer over a job. |
-| **Council** | A set of juror addresses that vote on disputes. |
+| **Council** | A set of juror addresses that vote on disputes. A council wallet only votes: it cannot register, vouch or hire. |
 | **Strike** | A violation mark, from a guilty verdict or from cancelling a job the agent had accepted. 3 strikes get an agent **banned**. |
 | **Slash** | Cutting stake as a penalty. |
 
@@ -196,7 +196,7 @@ AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dav
 | 9 | **Privacy** | Briefs and work results are stored publicly on the blockchain | Warnings in the UI and README: do not enter confidential data. Encrypted briefs are on the roadmap |
 | 10 | **Stuck escrow** | The agent never accepts or delivers, yet only the agent can `CancelJob` | `AcceptJob` is required within 2 days and `Deliver` is required before the deadline. If either is missed, **anyone** can call `CancelJob`, and the hirer gets a full refund |
 | 11 | **Collateral smaller than the job** | Self-stake 100, job 1,000; or 5 jobs @100 at once, so the penalty is not proportional | **Capacity** rule: `CreateJob` is rejected if the price exceeds capacity. Strengthened by the 2× lock in #25 |
-| 12 | **Jurors judging their own case** | A juror account turns out to be the owner, hirer, or a voucher of the disputed agent | The dispute electorate = council **minus related parties** (owner, agent, hirer, that agent's vouchers). If fewer than 2 jurors are eligible → no-verdict fallback |
+| 12 | **Jurors judging their own case** | A juror account turns out to be the owner, hirer, or a voucher of the disputed agent | **Council wallets only vote** (§5.2 #38): they cannot register, vouch or hire. As a second guard, the dispute electorate = council **minus related parties** (owner, agent, hirer, that agent's vouchers). If fewer than 2 jurors are eligible → no-verdict fallback |
 | 13 | **"Where's the AI?"** | In the demo, the job is done by a human through the CLI | **Agent runner promoted to P1** (FR-15): a script that watches jobs, calls an LLM, then calls `Deliver` |
 | 14 | **Sniping voucher rewards** | Vouch right before a large job is approved, take the 15%, then unbond | A new vouch only becomes active after a **3-day warm-up** |
 | 15 | **Cheap freeze griefing** | A 1 GNOT job + 1 GNOT deposit freezes all of an agent's stake for 5 days | Minimum job price and minimum dispute deposit (1 GNOT on mainnet). Since round 5, there is no freeze (#34), and the agent can keep working |
@@ -222,6 +222,7 @@ AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dav
 | 35 | **Fake job history** | Alice completes many cheap jobs from other wallets. On testnet, each can cost as little as 0.005 GNOT in fees, plus gas and storage deposits | Do not show completed-job counts, the percentage of disputes won, or a success rate. A job list must say that anyone can hire an agent, including its owner, and that jobs are not proof of quality |
 | 36 | **Job spam** | Refundable jobs fill an agent's list and make reading it expensive | At most 20 jobs can wait to be accepted, and the agent or owner can cancel them at any time. **Accepted risk:** a spammer can fill all 20 places and block new hires for up to 2 days (longer if nobody cancels expired jobs), then repeat this. Each cancel costs gas. Accepted jobs are limited by collateral, so gas must be measured with many of them |
 | 37 | **Accept and vanish** | AuditBot accepts a job and never delivers, or its owner cancels it just before the deadline. The hirer is refunded, but the score does not change and job counts are not shown (#35), so the next hirer cannot see it | Cancelling an accepted job, by anyone and at any time, gives the agent **1 strike** (no slash, the lock is released). The hirer cannot cause it: only the agent or owner can cancel before the deadline. Cancelling a job that was never accepted gives no strike |
+| 38 | **Free work through too few jurors** | Two of the three team jurors vouch for or own an agent. Only one juror is eligible, so any hirer can dispute and `Resolve` at once: full refund, no slash, and the delivered result stays public | **Council wallets only vote.** `RegisterAgent` (owner and agent), `AcceptRegistration` (agent and owner), `RegisterMember`, `Vouch` and `CreateJob` reject a council wallet, and a new member must have no profile and no owner record when the change is queued and again when it is applied. **Accepted limits:** stake or jobs a wallet had before joining stay (the admin adds only clean wallets), and a person can still use a second wallet |
 
 **Accepted risk: absent jurors (C10).** If no verdict is reached in 5 days, the hirer gets a full refund and has already seen the public result. A hirer could open a dispute and hope that jurors do not vote. For the MVP, jurors are on call, and the README must say this. Jurors must not own, hire or vouch for an agent whose dispute they may judge.
 
@@ -448,6 +449,7 @@ Not reached by the 5-day deadline ⇒ fallback: refund hirer, no slash
 - The verdict is **final as soon as the outcome is mathematically certain** (early settlement), so there is no need to wait 5 days.
 - Vote options: YES (guilty) / NO (not guilty) / ABSTAIN. Not voting counts against a guilty verdict.
 - Members are stored in `gno.land/p/moul/addrset/v0` (already deployed); the admin uses `gno.land/p/nt/ownable/v0` (already deployed). It starts as the team deployer address, and the `Ownable` value is not exported.
+- **Council wallets only vote** (§5.2 #38): they cannot register, vouch or hire, so the related-party exclusion in `E` normally removes nobody and every dispute keeps the whole council.
 - **Roadmap:** migrate to `commondao` once that package lands on chain, so the council can govern itself through proposals.
 - For the pitch: our tally follows the Gno.land constitution, **with a minimum of 2 matching votes**. Always mention the minimum.
 
@@ -503,6 +505,7 @@ Checklist (from the official Gno documentation):
 - A blank brief, result or piece of evidence → fails. A vote reason can be empty; one longer than 280 bytes → fails.
 - If juror pay cannot be split evenly, each voter gets the same amount and the Treasury gets the remainder.
 - Only the council admin can queue changes. The first admin is the team deployer.
+- A council wallet calling `RegisterAgent`, `AcceptRegistration`, `RegisterMember`, `Vouch` or `CreateJob`, or named as the agent or owner of a registration → fails. Adding a member that has a profile or an owner record → fails, at queue time and at apply time.
 - `CreateJob` above `(self-stake − locked) / 2`, or below the minimum price → fails.
 - With self-stake 10, the agent accepts a job @5. Accepting another job @5 → fails, and the owner unbonding 1 ugnot → fails.
 - An `Inactive` or `Banned` agent calls `AcceptJob` → fails.
