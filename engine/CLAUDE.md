@@ -8,9 +8,9 @@ The AI agent runner. Owner: Dilly (taken over from Wikan, see issue #1). Root ru
 
 One agent key (AuditBot), one task type: **review the source code of another Gno realm**. No agent framework; a plain loop that:
 
-1. Polls `OpenJobIDs(agent)` on `r/<ns>/hireling` through `vm/qeval`.
-2. For each new job in `open`, calls `AcceptJob`.
-3. Reads the brief with `JobJSON(id)`. The brief names a realm path and acceptance criteria.
+1. Polls `OpenJobIDs(agent)` on `r/<ns>/hireling/v1` through `vm/qeval`. The list can contain expired jobs (#40), so every job is checked against its status and time limits.
+2. For each job in `open`, checks everything that costs nothing, then calls `AcceptJob` (see "Before AcceptJob").
+3. Reads the brief with `JobJSON(id)`. The brief names exactly one realm path and acceptance criteria.
 4. Fetches that realm's source from the chain (`vm/qfile`).
 5. Asks the LLM to review it against the security checklist in `/docs/gno-notes.md`, using structured output (a JSON schema of findings: file, line, severity, explanation).
 6. Renders the findings into plain text under `MaxResult` (4 KB) and calls `Deliver(id, result)`.
@@ -18,6 +18,48 @@ One agent key (AuditBot), one task type: **review the source code of another Gno
 Decision record: issue #2.
 
 The interface is `/docs/interface.md`. If a function you need is missing, open an `interface-change` issue; do not work around it.
+
+The runner does not register the agent. If a future version does, it must use `AcceptRegistration(owner)` (v1).
+
+## Before AcceptJob
+
+All of these are checked before the first transaction, in this order. Nothing is sent when one fails.
+
+1. Status is `open` and `now < min(CreatedAt + AcceptWindow, Deadline) - 60 s`.
+2. The failure counter for `AcceptJob` of this job allows another attempt (see "Retries and restarts").
+3. The brief names exactly one realm (`parseBrief`) and its source can be read (`reviewer.check`). A brief without a realm is **never accepted**, and no fixed text is ever delivered as work; the hirer can cancel after the accept window. If the source cannot be read, the check is retried with backoff (no attempt limit, because reading costs nothing).
+4. `ProfileJSON(agent)`: the job price is at most `capacityLeft`. This does not replace the retry rules: capacity can change before the tx.
+5. The agent wallet's ugnot balance (bank query) is at least `requiredBalance`: the fee and max deposit of AcceptJob and of a later Deliver, plus 25%. Refunds are not counted.
+6. The job is read again right before sending (a lost response may hide a committed tx). If it is no longer `open`, nothing is sent.
+
+Before `Deliver`: status is `in_progress` and `now < Deadline - 60 s`, checked on the job as read just before sending, and again after the review (which can take minutes).
+
+Expired or unacceptable jobs are skipped and logged once per job and reason.
+
+## Clock
+
+`chain.now()` is the local clock. It **must be NTP-synchronised**. The 60 s margin before every deadline (`DEADLINE_MARGIN_S`) stays; it is the only protection against a clock that is a little off.
+
+## Retries and restarts
+
+Every failed send (`AcceptJob`, `Deliver`, of any kind: realm panic, out of gas, network) and every failed review (LLM error, invalid findings, unreadable source after the accept) is counted per job and step:
+
+- Delay before the next try: `BACKOFF_BASE_S` (30 s), doubling, capped at `BACKOFF_MAX_S` (600 s).
+- Limit: `MAX_SEND_ATTEMPTS` (5) per job for each of AcceptJob and Deliver, `MAX_REVIEW_ATTEMPTS` (3) for the review. After the limit the runner stops for that job and logs `giving up` once, so the hirer or the owner can cancel it. It does not deliver an error text.
+- Before a Deliver is paid for with an LLM review, both limits are checked.
+- A thrown send error does not prove the tx was not committed. The job is read again before every send; if it has moved on, nothing is sent.
+
+The counters live in a small JSON file, `STATE_FILE` (default `engine/.state/attempts.json`, gitignored): step, job id, failure count and next-try time, nothing else. So the limits **hold after a restart**: a crash loop cannot send or review the same job again beyond the limit. Entries are removed when a job leaves `OpenJobIDs`. A missing or corrupt file means "no history" (the limits start again); a file that cannot be written does not stop the runner. To let a job be retried by hand, delete its entries (or the file) while the runner is stopped.
+
+The result cache is in memory only: after a restart a job that was reviewed but not delivered is reviewed again (counted against `MAX_REVIEW_ATTEMPTS` only if that review fails).
+
+## Gas, fee and deposit policy
+
+- `gas_wanted`: `GAS_WANTED`, default **15,000,000**. Ancung measured up to 10.2M for AcceptJob and a 4 KB Deliver on a local chain (not final numbers; measure again on Onyx).
+- `gas_fee`: the node's minimum gas price (`auth/gasprice`, read through `provider.getGasPrice()`) times `gas_wanted`, rounded up, plus `GAS_FEE_MARGIN_PCT` (50%). On Onyx on 1 Dec 2026 the price was 1 ugnot per 1000 gas, so 15M gas is 15,000 ugnot and the fee is 22,500 ugnot. A fee above `GAS_FEE_MAX_UGNOT` (default 100,000) is **not sent**; the call fails and is backed off. If the price cannot be read, the adapter silently uses 1 ugnot per 1000 gas (plus margin). A price in another denom is an error.
+- `maxDeposit` (storage deposit cap, 100 ugnot per byte on Onyx): AcceptJob `ACCEPT_MAX_DEPOSIT_UGNOT` (default 200,000, measured about 106,000), Deliver `DELIVER_MAX_DEPOSIT_UGNOT` (default 400,000, a 4 KB result measured about 204,000).
+- Failed txs can cost the whole fee once they are in a block (gas-fees doc; confirmed by Ancung on a local chain, not on Onyx). That is why the retry rules above matter.
+- Simulation: `callMethod` in `@gnolang/gno-js-client` 3.1.0 signs and broadcasts at once, it does **not** simulate (`wallet.mjs`, `callMethod`: `signTransaction` then `sendTransaction`). `GnoChain.connect` therefore adds a dry run: it builds the same `MsgCall`, signs it and calls `provider.estimateGas(tx)` (`.app/simulate`) before each send. A realm error or a gas use above `GAS_WANTED` stops the send. `SIMULATE_TXS=false` turns it off. Not proven yet on a live node: whether Onyx accepts this simulate payload (`gnokey` simulates by default, so the endpoint exists).
 
 ## Stack
 
@@ -37,16 +79,17 @@ Run from `engine/`:
 
 ## Modules
 
-- `src/config.ts`: env to `Config`. `LLM_REASONING_EFFORT` is required (low, medium or high); errors name variables, never values.
+- `src/config.ts`: env to `Config`. `LLM_REASONING_EFFORT` is required (low, medium or high); the gas, deposit, backoff and state-file variables are optional with defaults; errors name variables, never values.
 - `src/chain.ts`: `HirelingChain` interface and Job types.
-- `src/gnoChain.ts`: `GnoChain`, the real adapter. Reads through `evaluateExpression` (`OpenJobIDs`, `JobJSON`) and `getFileContent` (`vm/qfile`); writes through `callMethod` with the commit endpoint, so `acceptJob` and `deliver` resolve only after commit. `limits()` reads `MaxResult` and `AcceptWindow` from the p package (realm path with `/r/` replaced by `/p/`), expecting `(N int)` style output. Errors are redacted (mnemonic and long encoded blobs removed). A Deliver that panics with `hireling: ...` backs that job off (30 s, doubling, max 10 min). Tests use fake provider and wallet objects.
+- `src/gnoChain.ts`: `GnoChain`, the real adapter. Reads through `evaluateExpression` (`OpenJobIDs`, `JobJSON`, `ProfileJSON`), `getFileContent` (`vm/qfile`), `getBalance` and `getGasPrice`; writes through `callMethod` with the commit endpoint, so `acceptJob` and `deliver` resolve only after commit, after a dry run (see "Gas, fee and deposit policy"). `limits()` reads `MaxResult` and `AcceptWindow` from the p package (realm path with `/r/` replaced by `/p/`, a `/v1` suffix is kept), expecting `(N int)` style output. Errors are redacted (mnemonic and long encoded blobs removed). It has no backoff of its own: the runner owns it. Tests use fake provider and wallet objects.
+- `src/backoff.ts`: `Attempts` (per-key failure counter, exponential delay, attempt limit) and `FileAttemptStore` (the state file).
 - `src/qeval.ts`: `vm/qeval` output parsing (string, id list, job, int).
 - `src/source.ts`: `parseBrief` (exactly one `gno.land/r/...` path, else null) and `fetchSource` (lists files, reads each `.gno` file except tests, 48 KB total budget; files cut are named).
 - `src/findings.ts`: `Finding`, `renderFindings` (plain text, no links or HTML, within the byte cap, ends with "N more findings not shown" on overflow), `truncateUtf8`.
 - `src/llm.ts`: `OpenAICompatReviewer.audit()`. JSON-schema response format, `max_tokens: 6000`, reasoning excluded, security checklist in the system prompt (`SECURITY_CHECKLIST`), one retry on invalid JSON then `llm: invalid findings`, timeout via AbortController (default 120 s). Brief and source are sent as JSON data, never spliced into tags.
-- `src/audit.ts`: `AuditReviewer`, the task: brief, then source, then findings, then result text. A brief without exactly one realm path gets the result "Brief does not name a realm." and no LLM call.
-- `src/runner.ts`: poll loop. Re-checks the deadline after the review, drops cached results for jobs no longer listed, accept window is an option (default 2 days).
-- `src/main.ts`: `buildRunner` wires everything; `main` connects, reads limits (falls back to defaults with a warning), stops on SIGINT or SIGTERM.
+- `src/audit.ts`: `AuditReviewer`, the task: brief, then source, then findings, then result text. `check(brief)` (before AcceptJob) throws `BriefRejected` when the brief does not name exactly one realm path, or a plain error when the source cannot be read; `review` throws `BriefRejected` too. It never returns a fixed text as the result.
+- `src/runner.ts`: poll loop, the checks before AcceptJob and Deliver, backoff and attempt limits (see above). Drops cached results and counters for jobs no longer listed; accept window is an option (default 2 days).
+- `src/main.ts`: `buildRunner` wires everything (state file included); `main` connects, reads limits (falls back to defaults with a warning), stops on SIGINT or SIGTERM.
 
 ## qeval wire format
 
@@ -56,20 +99,24 @@ Run from `engine/`:
 
 The library API matched the plan: `GnoJSONRPCProvider.create(url)`, `evaluateExpression`, `callMethod(path, method, args, endpoint, funds?, maxDeposit?, fee?)`. Two details: `vm/qfile` is `provider.getFileContent(path)`, and `callMethod` with `broadcast_tx_commit` already throws when check_tx or deliver_tx fails. The default gas (60000) is too low for a 4 KB result, so the adapter passes its own fee.
 
-Not proven yet: a live run on Onyx. The realm is not deployed, so the adapter is only tested against fake provider and wallet objects, and the gas limit (3,000,000) in `gnoChain.ts` is a guess. Also not proven: that `MaxResult` and `AcceptWindow` evaluate to `(N int)` form, and that the LLM accepts this exact request (no API key was available; all LLM tests use a fake fetch).
+Not proven yet: a live run on Onyx. The realm is not deployed, so the adapter is only tested against fake provider and wallet objects. The gas numbers come from Ancung's local measurements, not from Onyx; the gas price query (`auth/gasprice`) was checked on Onyx on 2 Dec 2026 (price `1ugnot`, gas `1000`). Also not proven: that `MaxResult` and `AcceptWindow` evaluate to `(N int)` form, and that the LLM accepts this exact request (no API key was available; all LLM tests use a fake fetch).
 
 ## Idempotency design
 
-Chain state is the only durable state. An in-memory result cache avoids paying the LLM twice when a deliver is retried.
+Chain state decides what is done. Two small local things exist: an in-memory result cache (avoids paying the LLM twice when a Deliver is retried) and the failure counters in the state file (see "Retries and restarts").
 
 ## Env vars (`engine/.env`, never committed; names in `.env.example`)
 
-`GNO_RPC_URL`, `GNO_CHAIN_ID`, `HIRELING_REALM`, `AGENT_MNEMONIC`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_REASONING_EFFORT`, `POLL_INTERVAL_MS`.
+`GNO_RPC_URL`, `GNO_CHAIN_ID`, `HIRELING_REALM` (the v1 path, for example `gno.land/r/<ns>/hireling/v1`), `AGENT_MNEMONIC`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_REASONING_EFFORT`, `POLL_INTERVAL_MS`.
+
+Optional, with defaults (see "Gas, fee and deposit policy" and "Retries and restarts"): `GAS_WANTED` (15000000), `GAS_FEE_MARGIN_PCT` (50), `GAS_FEE_MAX_UGNOT` (100000), `ACCEPT_MAX_DEPOSIT_UGNOT` (200000), `DELIVER_MAX_DEPOSIT_UGNOT` (400000), `SIMULATE_TXS` (true), `BACKOFF_BASE_S` (30), `BACKOFF_MAX_S` (600), `MAX_SEND_ATTEMPTS` (5), `MAX_REVIEW_ATTEMPTS` (3), `STATE_FILE` (`.state/attempts.json`, relative to the working directory).
 
 The OpenRouter key comes from Ancung in a private message. It lives only in `engine/.env`; never in an issue, PR, commit, log or prompt.
 
 ## Rules
 
 - Never log the mnemonic or API key.
-- Idempotent: restarting the runner must not accept or deliver the same job twice.
+- Idempotent: restarting the runner must not accept or deliver the same job twice. Chain state decides, and the job is read again before every send.
+- No send is repeated on every tick: failed sends and reviews back off and stop at a limit that survives a restart.
+- A brief without a realm is never accepted, and an error text is never delivered as work.
 - Tests with `bun test`; the on-chain calls sit behind an interface so tests run without a chain.
