@@ -37,11 +37,14 @@ export function ScoreFormula() {
             <p className="text-sm">Square root, so 100 times the money gives 10 times the score.</p>
           </div>
 
-          <div data-reveal className="glass-solid rounded-[28px] p-2 md:p-6">
+          <div
+            data-reveal
+            className="glass-solid rounded-[28px] p-2 shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)] md:p-6"
+          >
             <table className="hidden w-full text-[0.9375rem] md:table">
               <caption className="sr-only">Score for five example cases</caption>
               <thead>
-                <tr className="border-b border-white/15 text-left text-sm text-subtle">
+                <tr className="border-b border-white/15 text-left text-sm text-subtle light:border-[#0b1033]/10">
                   <th scope="col" className="pb-4 font-normal">
                     Case
                   </th>
@@ -58,7 +61,10 @@ export function ScoreFormula() {
               </thead>
               <tbody>
                 {CASES.map((row) => (
-                  <tr key={row.label} className="border-b border-white/15 last:border-0">
+                  <tr
+                    key={row.label}
+                    className="border-b border-white/15 last:border-0 light:border-[#0b1033]/10"
+                  >
                     <th scope="row" className="py-[19px] pr-4 text-left font-normal text-strong">
                       {row.label}
                     </th>
