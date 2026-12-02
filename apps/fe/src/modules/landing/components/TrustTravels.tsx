@@ -29,7 +29,7 @@ const NODES: Node[] = [
     y: 138,
     size: 32,
     style: "bg-white shadow-[0_0_24px_#fff]",
-    chip: { x: 162, y: 70, title: "Alice, owner", detail: "100 GNOT" },
+    chip: { x: 162, y: 70, title: "Owner", detail: "100 GNOT" },
     phone: { x: 107.5, y: 116.5, size: 29, chip: [52, 44] },
   },
   {
@@ -38,7 +38,7 @@ const NODES: Node[] = [
     y: 195,
     size: 38,
     style: "bg-[#8fa2ff] shadow-[0_0_24px_#8fa2ff]",
-    chip: { x: 368, y: 153, title: "Bob", detail: "200 GNOT" },
+    chip: { x: 368, y: 153, title: "Voucher A", detail: "200 GNOT" },
     phone: { x: 214, y: 157, size: 34 },
   },
   {
@@ -57,7 +57,7 @@ const NODES: Node[] = [
     y: 405,
     size: 29,
     style: "bg-[#8fa2ff] shadow-[0_0_24px_#8fa2ff]",
-    chip: { x: 370, y: 426, title: "Carol", detail: "100 GNOT" },
+    chip: { x: 370, y: 426, title: "Voucher B", detail: "100 GNOT" },
     phone: { x: 201, y: 304, size: 26 },
   },
   {
@@ -142,7 +142,7 @@ function TrustGraph({ phone = false, className }: { phone?: boolean; className?:
     <div
       className={cn("relative w-full", phone ? "aspect-[358/400]" : "aspect-[754/606]", className)}
       role="img"
-      aria-label="Example: AuditBot with its owner Alice and vouchers Bob and Carol, plus two other agents"
+      aria-label="Example: AuditBot with its owner and two vouchers, plus two other agents"
     >
       <svg
         viewBox={`0 0 ${w} ${h}`}

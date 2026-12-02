@@ -5,7 +5,7 @@ import { Container, SectionTitle, SectionFlutes } from "./layout";
 const CASES = [
   { label: "Owner only, 100 GNOT", stake: 100n, vouchers: 0, score: 100 },
   { label: "Owner 100 and one voucher with 300", stake: 400n, vouchers: 1, score: 220 },
-  { label: "Owner 100, Bob 200 and Carol 100", stake: 400n, vouchers: 2, score: 240 },
+  { label: "Owner 100, two vouchers with 200 and 100", stake: 400n, vouchers: 2, score: 240 },
   { label: "Owner 100 and 30 vouchers with 10 each", stake: 400n, vouchers: 5, score: 300 },
   { label: "Owner 100 and 300 wallets with 1 each", stake: 400n, vouchers: 0, score: 200 },
 ];

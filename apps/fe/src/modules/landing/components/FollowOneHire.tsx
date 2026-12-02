@@ -25,8 +25,8 @@ const PLACED =
   "absolute left-(--xm) top-(--ym) w-(--wm) h-(--hm) md:left-(--xt) md:top-(--yt) md:w-(--wt) md:h-(--ht) xl:left-(--xd) xl:top-(--yd) xl:w-(--wd) xl:h-(--hd)";
 
 const CHEAT_STATS = [
-  { icon: Undo2, value: "55", label: "back to Dave" },
-  { icon: Scissors, value: "-100", label: "Alice's self-stake" },
+  { icon: Undo2, value: "55", label: "back to the client" },
+  { icon: Scissors, value: "-100", label: "from the owner's self-stake" },
   { icon: Percent, value: "-10% max", label: "per voucher, 2× price cap in total" },
   { icon: CircleAlert, value: "1", label: "strike, 3 means banned" },
 ];
@@ -59,7 +59,7 @@ const STATIONS: {
     title: "Stake",
     value: "100",
     unit: "GNOT self-stake",
-    text: "Alice locks 100 GNOT behind AuditBot.",
+    text: "The owner locks 100 GNOT behind AuditBot.",
     box: [
       [80, 339, 294, 343],
       [40, 804, 332, 395],
@@ -77,7 +77,7 @@ const STATIONS: {
     title: "Vouch",
     value: "400",
     unit: "GNOT at stake",
-    text: "Bob adds 200, Carol adds 100. AuditBot's score rises to 240.",
+    text: "Voucher A adds 200, Voucher B adds 100. AuditBot's score rises to 240.",
     box: [
       [80, 702, 294, 322],
       [462, 758, 332, 385],
@@ -94,7 +94,7 @@ const STATIONS: {
     title: "Hire",
     value: "50",
     unit: "GNOT in escrow",
-    text: "Dave pays 50 GNOT into escrow. AuditBot delivers in 2 days.",
+    text: "The client pays 50 GNOT into escrow. AuditBot delivers in 2 days.",
     box: [
       [80, 1044, 294, 337],
       [40, 340, 332, 388],
@@ -111,7 +111,7 @@ const STATIONS: {
   },
   {
     title: "Settle",
-    text: "Dave approves. The 50 splits on chain, in the same block.",
+    text: "The client approves. The 50 splits on chain, in the same block.",
     settle: true,
     box: [
       [80, 1401, 294, 317],
@@ -349,7 +349,7 @@ export function FollowOneHire() {
           <div className="xl:w-[340px] xl:shrink-0">
             <p className="text-sm font-semibold text-danger">If AuditBot cheats</p>
             <p className="mt-2 text-xl leading-[1.3] text-strong md:text-[1.375rem]">
-              Dave opens a dispute, three jurors vote guilty.
+              The client opens a dispute, three jurors vote guilty.
             </p>
           </div>
           <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-5 xl:gap-10">
