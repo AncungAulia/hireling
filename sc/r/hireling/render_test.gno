@@ -30,6 +30,8 @@ type fakeSource struct {
 	jobs     map[address][]jobRow
 	folio    map[address][]vouchRow
 	rewards  map[address]int64
+
+	jobViews map[uint64]jobView
 }
 
 func (f *fakeSource) stats() homeStats {
@@ -68,6 +70,11 @@ func (f *fakeSource) jobsOf(a address, offset, limit int) ([]jobRow, int) {
 
 func (f *fakeSource) portfolio(a address, offset, limit int) ([]vouchRow, int) {
 	return f.folio[a], len(f.folio[a])
+}
+
+func (f *fakeSource) job(id uint64) (jobView, bool) {
+	j, ok := f.jobViews[id]
+	return j, ok
 }
 
 func (f *fakeSource) pendingRewards(a address) int64 { return f.rewards[a] }
@@ -209,7 +216,7 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "score = floor(√400 × 10 × 1.2 × 1.0) = 240"))
 		uassert.True(t, strings.Contains(out, "| Alice "+tick+short(alice)+tick+` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |`))
 		uassert.True(t, strings.Contains(out, "| "+tick+short(newbie)+tick+` | 48 GNOT | <gno-icon name="alarm" /> warm-up, counts in 2 days |`))
-		uassert.True(t, strings.Contains(out, `| #12 | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
+		uassert.True(t, strings.Contains(out, `| [#12](:job/12) | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
 		uassert.True(t, strings.Contains(out, "owns 1 agent. None has been banned."))
 		card := svgs(t, out)[0]
 		uassert.True(t, strings.Contains(card, ">240</text>"))
@@ -545,10 +552,10 @@ func TestRenderLinksAllResolve(t *testing.T) {
 	})
 }
 
-func TestRenderOpenJobsHaveFixedNote(t *testing.T) {
+func TestRenderAgentJobsHaveFixedNote(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + auditBot.String())
-		uassert.False(t, strings.Contains(out, "(:job/"))
+		uassert.True(t, strings.Contains(out, "Anyone can hire an agent, including its owner. Jobs are not proof of quality."))
 	})
 }
 

@@ -137,6 +137,7 @@ type viewSource interface {
 	jobsOf(addr address, offset, limit int) ([]jobRow, int)
 	portfolio(addr address, offset, limit int) ([]vouchRow, int)
 	pendingRewards(addr address) int64
+	job(id uint64) (jobView, bool)
 	params() paramsView
 	now() int64
 }
@@ -150,6 +151,7 @@ func (emptySource) vouchers(address, int, int) ([]voucherRow, int) { return nil,
 func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil, 0 }
 func (emptySource) portfolio(address, int, int) ([]vouchRow, int)  { return nil, 0 }
 func (emptySource) pendingRewards(address) int64                   { return 0 }
+func (emptySource) job(uint64) (jobView, bool)                     { return jobView{}, false }
 func (emptySource) params() paramsView                             { return paramsView{} }
 func (emptySource) now() int64                                     { return time.Now().Unix() }
 
@@ -168,6 +170,8 @@ func Render(path string) string {
 		return renderHome(source, page)
 	case strings.HasPrefix(route, "agent/"):
 		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page)
+	case strings.HasPrefix(route, "job/"):
+		return renderJob(source, strings.TrimPrefix(route, "job/"))
 	case strings.HasPrefix(route, "voucher/"):
 		return renderVoucher(source, strings.TrimPrefix(route, "voucher/"), page)
 	}
@@ -321,9 +325,8 @@ func renderAgent(s viewSource, raw string, page int) string {
 		} else {
 			b.WriteString("| Job | Price | Status | Updated |\n|---|---:|---|---|\n")
 			for _, j := range jobs {
-				// No link to the job page while that route does not exist (review item 5).
 				id := strconv.FormatUint(j.ID, 10)
-				b.WriteString("| #" + id + " | " + gnot(j.Price) + " | " +
+				b.WriteString("| [#" + id + "](:job/" + id + ") | " + gnot(j.Price) + " | " +
 					withIcon(j.Status, strings.ReplaceAll(j.Status, "_", " ")) + " | " + utc(j.Updated) + " |\n")
 			}
 			b.WriteString("\n")
