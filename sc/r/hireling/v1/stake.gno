@@ -152,6 +152,7 @@ func balanceOf(who address) int64 {
 func Vouch(cur realm, target address) {
 	caller := cur.Previous().Address()
 	amount := receiveUgnot(cur.Previous().IsUserCall())
+	rejectCouncil(caller)
 
 	if amount < phl.MinVouch {
 		panic("hireling: vouch below minimum")
