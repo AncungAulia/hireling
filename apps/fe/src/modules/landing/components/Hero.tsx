@@ -8,31 +8,32 @@ import { Container, MaskWords } from "./layout";
 // Each card copies its frame in Landing · Mobile 390 / Tablet 834 / Desktop 1440: --x is the
 // left edge from the centre line, --y the top edge from the top of the hero, --w the width and
 // --r the tilt. pen.dev turns a card around its top-left corner, so the transform origin is too.
+// On a phone only three cards show (score, graph, agent), fanned evenly; five did not fit 390 px.
 const CARDS = [
   {
     src: "/assets/cards/hero-stake.webp",
     alt: "Example card: 100 GNOT self-stake, locked on chain",
-    pos: "z-1 [--x:-232px] [--y:657px] [--w:118px] [--r:-22deg] md:[--x:-419px] md:[--y:693px] md:[--w:170px] xl:[--x:-621px] xl:[--y:865px] xl:[--w:230px]",
+    pos: "z-1 hidden [--r:-22deg] md:block md:[--x:-419px] md:[--y:693px] md:[--w:170px] xl:[--x:-621px] xl:[--y:865px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-score.webp",
     alt: "Example card: trust score 240, plus 20% diversity",
-    pos: "z-2 [--x:-205px] [--y:631px] [--w:150px] [--r:-12deg] md:[--x:-259px] md:[--y:627px] md:[--w:170px] md:[--r:-11deg] xl:[--x:-376px] xl:[--y:774px] xl:[--w:230px]",
+    pos: "z-2 [--x:-192px] [--y:668px] [--w:150px] [--r:-12deg] md:[--x:-259px] md:[--y:627px] md:[--w:170px] md:[--r:-11deg] xl:[--x:-376px] xl:[--y:774px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-graph.webp",
     alt: "Example card: trust graph with 3 vouchers and 1 warming up",
-    pos: "z-5 [--x:-75px] [--y:596px] [--w:150px] [--r:0deg] md:z-3 md:[--x:-85px] md:[--y:593px] md:[--w:170px] xl:[--x:-115px] xl:[--y:725px] xl:[--w:230px]",
+    pos: "z-5 [--x:-75px] [--y:640px] [--w:150px] [--r:0deg] md:z-3 md:[--x:-85px] md:[--y:593px] md:[--w:170px] xl:[--x:-115px] xl:[--y:725px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-board.webp",
     alt: "Example card: top agents by trust score",
-    pos: "z-3 [--x:34px] [--y:588px] [--w:118px] [--r:11deg] md:z-4 md:[--x:92px] md:[--y:595px] md:[--w:170px] xl:[--x:150px] xl:[--y:730px] xl:[--w:230px]",
+    pos: "z-3 hidden [--r:11deg] md:block md:z-4 md:[--x:92px] md:[--y:595px] md:[--w:170px] xl:[--x:150px] xl:[--y:730px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-agent.webp",
     alt: "Example card: AuditBot, active, trust score 240",
-    pos: "z-4 [--x:58px] [--y:600px] [--w:150px] [--r:12deg] md:z-5 md:[--x:261px] md:[--y:629px] md:[--w:170px] md:[--r:22deg] xl:[--x:408px] xl:[--y:778px] xl:[--w:230px]",
+    pos: "z-4 [--x:48px] [--y:637px] [--w:150px] [--r:12deg] md:z-5 md:[--x:261px] md:[--y:629px] md:[--w:170px] md:[--r:22deg] xl:[--x:408px] xl:[--y:778px] xl:[--w:230px]",
   },
 ];
 

@@ -103,7 +103,7 @@ export function SiteHeader() {
           <nav
             id="mobile-nav"
             aria-label="Main"
-            className="glass-solid absolute inset-x-4 top-14 flex flex-col rounded-2xl p-2 text-strong md:hidden"
+            className="glass-solid absolute inset-x-4 top-14 z-10 flex flex-col rounded-2xl p-2 text-strong md:hidden"
           >
             {NAV.map((item) => (
               <a
@@ -116,10 +116,18 @@ export function SiteHeader() {
                 {item.label}
               </a>
             ))}
+            {/* The chain status moves in here while the menu is open (the pill below the header
+                would sit on top of the menu). */}
+            <ChainPill className="m-2 self-start" />
           </nav>
         )}
       </Container>
-      <Container className="mt-6 flex justify-center transition-opacity duration-200 ease-out group-data-scrolled/header:pointer-events-none group-data-scrolled/header:opacity-0 md:hidden">
+      <Container
+        className={cn(
+          "mt-6 flex justify-center transition-opacity duration-200 ease-out group-data-scrolled/header:pointer-events-none group-data-scrolled/header:opacity-0 md:hidden",
+          open && "hidden",
+        )}
+      >
         <ChainPill />
       </Container>
     </header>
