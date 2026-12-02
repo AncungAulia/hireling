@@ -61,7 +61,7 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 
 Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
 
-The three packages currently compile `docs/interface.md` as stubs (bodies panic with `hireling: not implemented`).
+`p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). `r/hireling/v0` and `r/tavernboard/v0` are still stubs (bodies panic with `hireling: not implemented`).
 
 ## Deployed
 
