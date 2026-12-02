@@ -56,12 +56,15 @@ Deploy: Ancung only, with the team key.
 Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 
 - `gno.land/p/<ns>/hireling/v0`
+- `gno.land/p/<ns>/hireling/v1`
 - `gno.land/r/<ns>/hireling/v0`
 - `gno.land/r/<ns>/tavernboard/v0`
 
-Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
+Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0` (v1 is not deployed).
 
 **`v0` is a deploy rehearsal: coins sent to `r/hireling/v0` cannot be withdrawn** (`Withdraw` is a stub, and a live package cannot be changed). Use only small amounts of testnet GNOT. `Render` shows this warning at the top of every path, and `render_test.gno` checks it. Withdrawals are planned for `v1` (#26).
+
+`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`, plus `MaxWaitingJobs` (20, issue #40). `r/hireling` is not ported to it yet.
 
 `p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). In `r/hireling/v0` the registry (`registry.gno`), `Vouch` and `Activate` (`stake.gno`), the Trust API, `ProfileJSON` and `TreasuryBalance` (`trust.gno`) are implemented. `job.gno`, `dispute.gno`, `render.gno`, `RequestUnbond`, `Withdraw`, `OpenJobIDs` and `JobJSON` are still stubs (bodies panic with `hireling: not implemented`), and so is `r/tavernboard/v0`. `Activate` moves at most `maxActivatePerCall` (50) vouches per call; call it again for the rest.
 
