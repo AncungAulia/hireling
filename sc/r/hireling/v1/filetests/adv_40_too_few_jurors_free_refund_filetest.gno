@@ -223,10 +223,9 @@ func aborted(fn func()) bool {
 // and deposit back. This file records the CURRENT behaviour. It is not a bug
 // report; if the behaviour changes on purpose, update the golden output.
 //
-// The last block checks the #57 guards. They hold only once #57 is merged, so
-// the block prints a value instead of failing: "aborted=false" means the guard
-// is absent. The golden output matches the tree WITHOUT #57; after #57 lands,
-// the three aborted= lines become true.
+// The last block checks the #57 guards: a council wallet cannot hire or vouch,
+// and an owner cannot be added. Each call would succeed without its guard, so
+// "aborted=false" would show a missing guard and fail the golden output.
 func main(cur realm) {
 	auditbot, bob, dave, mallory, alice := u("auditbot"), u("bob"), u("dave"), u("mallory"), u("alice")
 
@@ -310,6 +309,6 @@ func main(cur realm) {
 // juror1 pay: 0
 // owner keeps no fee: 0
 // JobJSON still holds the result: ok
-// dave hires after joining: aborted=false
-// bob vouches after joining: aborted=false
-// queue owner alice: aborted=false
+// dave hires after joining: aborted=true
+// bob vouches after joining: aborted=true
+// queue owner alice: aborted=true
