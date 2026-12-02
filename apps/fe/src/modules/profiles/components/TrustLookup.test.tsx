@@ -70,7 +70,7 @@ beforeEach(() => {
 describe("TrustLookup", () => {
   it("waits for an address at first", () => {
     renderLookup();
-    expect(screen.getByText("Results appear here.")).toBeInTheDocument();
+    expect(screen.getByText("No address checked yet.")).toBeInTheDocument();
     expect(screen.getByText("A g1 address, 40 characters.")).toBeInTheDocument();
     expect(lookup).not.toHaveBeenCalled();
   });
@@ -83,7 +83,7 @@ describe("TrustLookup", () => {
     expect(screen.getByText("Enter a valid g1 address, 40 characters.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Check score" }));
     expect(lookup).not.toHaveBeenCalled();
-    expect(screen.getByText("Results appear here.")).toBeInTheDocument();
+    expect(screen.getByText("No address checked yet.")).toBeInTheDocument();
   });
 
   it("shows the score, status and total stake of a found profile", async () => {

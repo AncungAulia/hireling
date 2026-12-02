@@ -63,7 +63,7 @@ export function TrustLookup() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-1 flex-col gap-4">
       <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-2">
         <Label htmlFor="trust-address" className="text-sm font-medium text-strong">
           Address
@@ -105,7 +105,7 @@ export function TrustLookup() {
           </p>
         )}
       </form>
-      <div aria-live="polite">
+      <div aria-live="polite" className="flex flex-1 flex-col">
         <TrustResult state={state} />
       </div>
     </div>

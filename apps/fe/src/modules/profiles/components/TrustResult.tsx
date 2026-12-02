@@ -13,8 +13,11 @@ export type TrustResultState =
   | { kind: "none" }
   | { kind: "error"; onRetry: () => void };
 
-// Every state shares this height, so the page does not jump when the answer arrives.
-const FRAME = "flex min-h-47 w-full items-center rounded-3xl";
+// Every state shares this frame and grows to fill the space under the form, so the page does not
+// jump when the answer arrives.
+const FRAME = "flex min-h-47 w-full flex-1 items-center rounded-3xl";
+// The white card the found profile uses; the idle state shares it.
+const PAPER = "bg-linear-to-b from-[#f4f5fa] to-[#d8dbe8] text-[#0b1033]";
 
 const STATUS_STYLES: Record<Profile["status"], string> = {
   active: "bg-success-soft text-success",
@@ -72,7 +75,8 @@ function FoundCard({ profile }: { profile: Profile }) {
     <div
       className={cn(
         FRAME,
-        "flex-wrap gap-x-8 gap-y-5 bg-linear-to-b from-[#f4f5fa] to-[#d8dbe8] p-6 text-[#0b1033] shadow-[0_24px_60px_-24px_rgba(34,51,217,0.55)]",
+        PAPER,
+        "flex-wrap gap-x-8 gap-y-5 p-6 shadow-[0_24px_60px_-24px_rgba(34,51,217,0.55)]",
       )}
     >
       <ScoreRing score={profile.score} self={profile.selfStake} vouched={profile.activeVouched} />
@@ -146,19 +150,55 @@ function MessageCard({
   );
 }
 
+/** Before a lookup: the white result card with a faint outline of what a score will look like. */
+function IdleCard() {
+  return (
+    <div
+      className={cn(
+        FRAME,
+        PAPER,
+        "flex-col justify-center gap-6 p-8 text-center shadow-[0_24px_60px_-24px_rgba(34,51,217,0.35)]",
+      )}
+    >
+      <div aria-hidden className="flex items-center gap-6 opacity-70">
+        <div className="relative size-26 shrink-0">
+          <svg viewBox="0 0 104 104" className="size-full -rotate-90">
+            <circle cx="52" cy="52" r="46" fill="none" stroke="#dde2f7" strokeWidth="8" />
+            <circle
+              cx="52"
+              cy="52"
+              r="46"
+              fill="none"
+              stroke="#b9c1ee"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray="70 220"
+            />
+          </svg>
+          <span className="absolute inset-0 flex items-center justify-center font-mono text-2xl font-semibold text-[#9aa3cf]">
+            ?
+          </span>
+        </div>
+        <div className="hidden w-40 flex-col gap-2.5 sm:flex">
+          <span className="h-2.5 w-full rounded-full bg-[#dde2f7]" />
+          <span className="h-2.5 w-3/4 rounded-full bg-[#dde2f7]" />
+          <span className="h-2.5 w-1/2 rounded-full bg-[#dde2f7]" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-xl font-medium tracking-tight">No address checked yet.</p>
+        <p className="text-sm text-[#4a5275]">
+          Paste a g1 address above to read its score, stake and vouchers.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function TrustResult({ state }: { state: TrustResultState }) {
   switch (state.kind) {
     case "idle":
-      return (
-        <div
-          className={cn(
-            FRAME,
-            "justify-center border border-dashed border-current/25 p-6 text-center text-sm text-subtle",
-          )}
-        >
-          <p className="w-full">Results appear here.</p>
-        </div>
-      );
+      return <IdleCard />;
     case "loading":
       return (
         <div
