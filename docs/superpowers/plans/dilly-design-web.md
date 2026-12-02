@@ -4,77 +4,89 @@
 
 **Revision 2 (28 Nov).** Rewritten after Ancung's review of #14 and the ownership change in #1 / PR #16. Dilly now also owns `sc/r/hireling/render.gno` and `engine/` (continuing from #13). Priorities follow the PRD: Render is P0, the engine P1, the landing page P2.
 
+**Revision 3 (2 Dec).** Updated after Ancung's review of #14 (2 Dec), the merge of #27 (interface v1, rules from #26 and #40), and the merge of #15 and #18 (design, 2 Dec). Changes: Render moves from the `v0` deploy to `v1` (`sc/r/hireling/v1/`), the #26 and #40 rules are applied to Render, design and web tasks, the engine review fixes from #25 are marked done, and the OQ-9 cut-off is removed because TxLinks can carry an amount.
+
 **Goal:** Deliver, in priority order:
 
-1. **P0, week 1:** the `Render` pages of `r/<ns>/hireling` for FR-06 (Guild Hall home, agent or member profile, voucher profile), escaped and paged, deployed with Wikan's P0 core by 1 Dec.
+1. **P0:** the `Render` pages of `r/<ns>/hireling/v1` for FR-06 (Guild Hall home, agent or member profile, voucher profile), escaped and paged. `v0` (the 1 Dec deploy) gets only the warning line in #24; Render ships with `v1`, after #34 merges (see the schedule).
 2. **P1, weeks 2 and 3:** the remaining Render routes, the Guild Hall SVG (FR-12), TxLinks (FR-13), and the AuditBot engine (FR-15) running against Onyx.
-3. **P2, cuttable:** the landing page in `apps/fe`, and the paid-action screens only if OQ-9 needs them.
+3. **P2, cuttable:** the landing page in `apps/fe`, and the paid-action screens only as a fallback if signing a TxLink with an amount in Adena fails (not proven yet).
 
-The design for all of it lives in `design/hireling.pen` (PR #15).
+The design for all of it lives in `design/hireling.pen` (#15 and #18, merged 2 Dec 2026).
 
 **Architecture:**
-- `render.gno` is one file in the main realm. It reads the realm state through a small set of unexported accessors that Wikan's registry and stake code provide (agreed in #4, see R0), builds Markdown with `p/moul/md/v0` and `p/moul/mdtable/v0`, escapes every user string with `p/nt/markdown/sanitize/v0`, pages lists with `p/nt/avl/pager/v0`, and draws the Guild Hall with `p/nt/svg/v0`. The Markdown contract is `design/gnoweb-pages.md`; the SVG contract is `design/guild-hall-svg.md`.
+- `render.gno` and `render_svg.gno` (`sc/r/hireling/v1/render*.gno`) are in the main realm. They read the realm state through a small set of unexported accessors that Wikan's registry and stake code provide (agreed in #4, see R0), builds Markdown with `p/moul/md/v0` and `p/moul/mdtable/v0`, escapes every user string with `p/nt/markdown/sanitize/v0`, pages lists with `p/nt/avl/pager/v0`, and draws the Guild Hall as raw SVG strings (approved by Ancung in the #17 review: only numbers, fixed words and addresses). The Markdown contract is `design/gnoweb-pages.md`; the SVG contract is `design/guild-hall-svg.md`.
 - The engine is the #13 core (config, qeval parsing, runner loop) plus a Gno chain adapter, a `vm/qfile` source fetcher and an OpenRouter reviewer with structured output, as decided in #2 and recorded by PR #7.
+- Render never recomputes rules that live in the realm. In particular, capacity is `capacityLeft`, which the realm computes as `(self-stake − locked) / 2` (#26, `docs/interface.md`).
 - The web app is a static Next.js export (`output: "export"`) with no backend. Reads go through `vm/qeval`; writes go through the Adena wallet only.
 
 **Tech Stack:** Gno `v1.8.0-rc.1` (commit `fc79041f4`, the Onyx version, #3) with `gno test` and `gnodev`, in WSL Ubuntu; TypeScript and **bun** for the engine (`bun test`) and the web app (`bun run test`, Vitest); OpenRouter `z-ai/glm-5.3-flash`; Next.js App Router per `frontend-starter-kit`; Adena; pen.dev with the `pencil-design` skill.
 
-**Spec:** `docs/PRD-Hireling.md` (§5, §5.2 #9 and #21, §6.1, §7, §9.4, §9.7, FR-06, FR-12, FR-13, FR-15, FR-16, NFR-02, NFR-06, OQ-9), `docs/interface.md` (frozen), issue #2 and `engine/CLAUDE.md` (LLM decisions), `design/gnoweb-pages.md`, `design/guild-hall-svg.md`, `sc/CLAUDE.md`, `apps/fe/CLAUDE.md`. Issue: #6.
+**Spec:** `docs/PRD-Hireling.md` (§5, §5.2 #9 and #21, §6.1, §7, §9.4, §9.7, FR-06, FR-12, FR-13, FR-15, FR-16, NFR-02, NFR-06), `docs/interface.md` (frozen, v1 from #27), issue #2 and `engine/CLAUDE.md` (LLM decisions), `design/gnoweb-pages.md`, `design/guild-hall-svg.md`, `sc/CLAUDE.md`, `apps/fe/CLAUDE.md`. Issue: #6.
 
-## Status (30 Nov)
+## Status (2 Dec)
 
 | Task | State | Where |
 |---|---|---|
-| D1 to D3 Brand, foundations, landing, gnoweb look, SVG spec | done, review fixes in | #15, then #18 on top |
-| gnoweb v2 design: cards, buttons, alerts, icons, SVG cards, trust graph v2, new hero | done | #18 |
-| R1 Render: home, agent, voucher, not found | done, 25 tests pass | #17 |
-| R3 Guild Hall trust graph SVG | done | #17 |
-| R4 TxLinks, paid actions included | done | #17 |
-| R0 read contract with Wikan | open: Render reads through `viewSource`; Wikan's registry provides it | #4, #17 |
-| R2 job, dispute, council, treasury pages | waiting for Ancung's week-2 escrow and disputes | |
-| E1 to E3 engine | in progress on `feat/6-engine` (Wikan's #13 core rebased onto `main` after #7) | |
-| W1 to W3 landing in `apps/fe` | waiting: design must be merged first (root rule 5) | |
-| D4, W4, W5 paid-action screens | **dropped**: OQ-9 answered yes in #6, paid actions are TxLinks with `.send`. Rebuilt only if signing from gnoweb with Adena fails (not proven yet) | |
+| D1 to D3 Brand, foundations, landing, gnoweb look, SVG spec | **done, merged 2 Dec 2026**. The copy and spec points in D1 to D3 below are replaced by #26 and #40. | #15 |
+| gnoweb v2 design: cards, buttons, alerts, icons, SVG cards, trust graph v2, new hero | **done, merged 2 Dec 2026** (the page text in `design/gnoweb-pages.md` is the source of truth) | #18 |
+| R1 Render: home, agent, voucher, not found | code written against `v0` (25 tests passed at `9b986a4`); **moves to `sc/r/hireling/v1/`** and gets the #26/#40 changes (review of #17) | #17 |
+| R3 Guild Hall trust graph SVG | code written (`render_svg.gno`, 23 tests passed at `fa05920`); moves to `v1` with R1 | #17 |
+| R4 TxLinks, paid actions included | code written with web links to `hirelings.xyz`; TxLinks with an amount to be switched on once Adena signing is tested (not proven yet) | #17 |
+| R0 read contract with Wikan | open: accessors, `ProfileJSON` for an unknown address, and the bounded sorting decision (proposal pending, to agree with Wikan on #17) | #4, #17 |
+| R2 job, dispute, council, treasury pages | waiting for Ancung's escrow and disputes in `v1` | |
+| E1, E2 engine | **done** in #25 (commit range `87ccda7..360596a`, Ancung approved). Items not proven on Onyx stay open, see E1 to E3. | #25 |
+| E3 engine chain adapter | code and fixture tests done in #25; the live run on Onyx is open (needs `v1` deployed) | #25 |
+| W1 to W3 landing in `apps/fe` | design is merged, so these are unblocked; they still come after R1 to R4 and E3 (cut order) | |
+| D4, W4, W5 paid-action screens | **fallback only**: built only if signing a TxLink with an amount from gnoweb with Adena fails (not proven yet) | |
 
 Decisions since revision 2:
 
-- **OQ-9:** answered yes in #6. Vouch and Hire offer amount presets: the minimum, 10 and 50 GNOT, with Hire capped at the capacity left.
+- **OQ-9:** answered yes in #6: TxLinks can carry an amount (`.send`). Signing that transaction with Adena is **not proven yet**. Vouch and Hire offer amount presets: the minimum, 10 and 50 GNOT, with Hire capped at `capacityLeft`.
+- **Render moves to `v1`.** `v0` only gets the warning line in #24 (Ancung, review of #14 and #17).
+- **#26 and #40 rules apply** to Render, design and web (listed in Global Constraints).
 - **JS client:** `@gnolang/gno-js-client` 3.1.0 (#3).
 - **Example names:** the worked example uses Alice, Bob, Carol and Dave.
 
 ## Dependencies and order
 
+Today is 2 Dec. Deadline 18 Dec 01:00 UTC; freeze 16 Dec. Wikan's `v1` has no concrete merge date on #26 (he built it already, so Ancung dropped the estimate request). The only fixed fact is the merge order in #34: #27 (merged), then #23, then #33 and #24, then #41 (#40 docs), then #34. **Dates marked "proposed" are mine, not agreed with Wikan or Ancung.**
+
 | Task | Priority | Blocked by | Target date |
 |---|---|---|---|
-| D1 to D3 Brand, foundations, gnoweb look, Guild Hall spec, landing | done in PR #15, review fixes left | Ancung's review of #15 | 30 Nov |
-| R0 Render read contract with Wikan | P0 | Wikan's answer in #4 | 29 Nov |
-| R1 Render: home, agent, voucher, not found (FR-06) | **P0** | R0; Wikan's registry and stake code | tests 30 Nov, deploy with P0 by **1 Dec** |
-| R2 Render: job, dispute, council, treasury | P1 | Ancung's escrow and disputes (#4, week 2) | 10 Dec |
-| R3 Guild Hall SVG (FR-12) | P1 | R1 | 8 Dec |
-| R4 TxLinks and paid-action links (FR-13) | P1 | OQ-9 (#3); R2 for job and dispute actions | 12 Dec |
-| E1 Take over #13 and fix its review | P1 | PR #7 merged first, then #12 and #13 | 6 Dec |
-| E2 AuditBot reviewer per #2 | P1 | E1 | 11 Dec |
-| E3 Gno chain adapter and live run | P1 | JS client choice (#3); escrow deployed (week 2) | 14 Dec |
-| W1 to W3 Landing page in `apps/fe` | P2, cuttable | D3 merged; R1 to R4 and E1 to E3 first | 15 Dec |
-| D4, W4, W5 Paid-action screens | P2, only if OQ-9 = "cannot send" | OQ-9 cut-off (below) | 15 Dec |
+| D1 to D3, gnoweb v2 design | done | | merged 2 Dec (#15, #18) |
+| R0 Render read contract and bounded sorting decision | P0 | Wikan's answer in #4 and on #17 | proposed 4 Dec |
+| R1 Render: home, agent, voucher, not found (FR-06), on `v1` with the #26/#40 rules | **P0** | R0; **#34 merged** (the `v1` package and its accessors) | proposed 8 Dec, or 3 days after #34 merges if that is later |
+| R3 Guild Hall SVG (FR-12) on `v1` | P1 | R1 | proposed 9 Dec (was 8 Dec) |
+| R2 Render: job, dispute, council, treasury | P1 | Ancung's escrow and disputes in `v1` | 10 Dec (unchanged) |
+| R4 TxLinks and paid-action links (FR-13) | P1 | Adena signing test (not proven yet); R2 for job and dispute actions | 12 Dec (unchanged) |
+| E1, E2 | done | | PR #25 approved, commit range `87ccda7..360596a` |
+| E3 live run on Onyx | P1 | `v1` deployed by Ancung (no date yet) | 14 Dec (unchanged, depends on the `v1` deploy) |
+| W1 to W3 Landing page in `apps/fe` | P2, cuttable | R1 to R4 and E3 first | 15 Dec (unchanged) |
+| D4, W4, W5 Paid-action screens | P2, fallback only | the Adena signing test fails | 15 Dec |
 | W6 Final pass and docs | last | | 15 Dec (freeze 16 Dec) |
 
-**OQ-9 cut-off.** OQ-9 decides whether Vouch, Register, Hire and Open dispute can be TxLinks with `-send`. Wikan is asked in #3 for a date. If there is no answer by **4 Dec**, this plan assumes "cannot send":
-- R4 links paid actions to the web app;
-- D4, W4 and W5 are built for **Vouch** first, then Hire, Register and Open dispute in that order.
+**Adena signing test (replaces the OQ-9 cut-off).** Because TxLinks can carry an amount, the 4 Dec cut-off no longer applies. R4 includes one real test on Onyx: open a TxLink with an amount in gnoweb and sign it with Adena. If it works, D4, W4 and W5 are dropped. If it fails, they come back, built for **Vouch** first, then Hire, Register and Open dispute in that order. If W5 is not done by 15 Dec, the Render pages show the matching `gnokey maketx call` command instead of a web link, and the screens are dropped and recorded in #6.
 
-If W5 is not done by 15 Dec, the Render pages show the matching `gnokey maketx call` command instead of a web link, and the screens are dropped and recorded in #6.
-
-**Cut order if time runs out** (last cut first): landing page (W1 to W3), then the paid-action screens beyond Vouch, then R2's council and treasury pages. R1, R3 and the engine are never cut.
+**Cut order if time runs out** (last cut first): landing page (W1 to W3), then the fallback paid-action screens, then R2's council and treasury pages. R1, R3 and the engine are never cut.
 
 ## Global Constraints
 
 - Everything in the repo, the UI and on GitHub is English. Locale `en-US`, time zone `UTC`.
-- **Stay in folder:** `design/`, `apps/fe/`, `engine/`, and `sc/r/hireling/render.gno` with its own tests (`render_test.gno`, `render_*_filetest.gno`). Every other file in `sc/` (registry, stake, jobs, `p/hireling`) belongs to Wikan or Ancung. If Render needs something there, ask in #4 first (root rule 4).
+- **Stay in folder:** `design/`, `apps/fe/`, `engine/`, and `sc/r/hireling/v1/render*.gno` with their own tests (`render*_test.gno`, `render_*_filetest.gno`). Ancung confirmed on #17 that Dilly owns `render*.gno`, including `render_svg.gno`; the `CODEOWNERS` change (`/sc/r/hireling/*/render*.gno`, Ancung stays an owner) goes in a separate small PR. Every other file in `sc/` (registry, stake, jobs, `p/hireling`) belongs to Wikan or Ancung. Do not create a second package at `sc/r/hireling`: use Wikan's `v1` folder and its `gnomod.toml`, and agree with Wikan who creates the folder first. If Render needs something else there, ask in #4 first (root rule 4).
 - **bun only.** The engine uses `bun test` (bun's runner, as set up in #13); the web app uses `bun run test` (Vitest).
 - The interface is frozen (`docs/interface.md`). A missing *public* read function means an `interface-change` issue, never a workaround. Render lives inside the realm, so it does not need new public functions; the unexported accessors in R0 are an internal agreement with Wikan, not an interface change.
 - Network: Onyx, chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`, gnoweb `https://latest.testnets.gno.land`. Namespace `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`. Only Ancung deploys.
 - Amounts: `int64` ugnot on chain, shown as GNOT with the unit (`400 GNOT`, `0.1 GNOT`) and no float math. Times in UTC.
+- **Rules from #26 and #40 (every page, design frame and screen):**
+  - Capacity is `capacityLeft` from the realm, `(self-stake − locked) / 2`. Render and the web app never recompute it. Locked and free self-stake are shown.
+  - Slash text: "vouchers lose up to 10% of their stake, at most 2× the job price in total" (owner: 2× the job price). Never "each voucher loses 10%".
+  - No `pending` profile status. A registration claim is not a profile. The claim is accepted with `AcceptRegistration(owner)` by the agent key.
+  - `CancelJob` can be called by anyone after a missed accept deadline (open job) or work deadline (in-progress job); the hirer is refunded.
+  - Voucher payouts take 7 days or longer, because older jobs must close first: about 38 days with a 30-day job, or more if nobody closes an expired job. Stake can be slashed until it is paid out. A status line says "7-day wait ends on <date>; older jobs must also be closed", never "free on <date>".
+  - No completed-job counts, dispute percentages or success rates (self-hiring can fake them). Every job list carries "Anyone can hire an agent, including its owner. Jobs are not proof of quality."
+  - The UI term is **voucher** (not backer). Vouch buttons appear only for `active` profiles; for `inactive` ones the page explains that self-stake is too low.
+  - SVG size limit: ≤ 14 KB of raw SVG (`design/guild-hall-svg.md` §7). The gas cost of the largest page is not proven yet.
 - Parameter values come from the `p/<ns>/hireling` constants, never hard-coded, because testnet and mainnet differ (PRD §5). Render prints them from the constants (for example the diversity threshold, testnet 1 GNOT).
 - Text limits are bytes: brief ≤ 2 KB (`MaxBrief`), evidence ≤ 2 KB (`MaxEvidence`), result ≤ 4 KB (`MaxResult`), name ≤ 32 (`MaxName`), desc ≤ 280 (`MaxDesc`).
 - **User text is never Markdown, a link, an image or HTML** (NFR-06, PRD §5.2 #21). The shortened address always follows a name.
@@ -88,11 +100,12 @@ If W5 is not done by 15 Dec, the Render pages show the matching `gnokey maketx c
 ## Review Focus
 
 1. **User text that tries to become Markdown.** A name like `[Approve](javascript:alert(1))`, `![x](https://evil.example/a.png)`, `<img src=x>`, `| a | b |` or a line starting with `#` must show as plain text, and a `|` must not break a table. Pinned by the escaping tests in R1 (`TestRenderEscapesUserText`) and a filetest that registers such a name and renders the page.
-2. **Unbounded lists.** A profile can have any number of backers and jobs (PRD §5). Every list on a page is paged at 20 rows, and the SVG draws at most 12 nodes plus "+N". Pinned by `TestRenderPagesBackers` (45 backers give 3 pages) and `TestGuildHallSVGCapsNodes` in R3.
+2. **Unbounded lists and bounded reads.** A profile can have any number of vouchers and jobs (PRD §5). Every list on a page is paged at 20 rows, the SVG draws at most 12 nodes plus "+N", and no page reads every entry (R0 sorting decision, still to be agreed). Pinned by `TestRenderPagesVouchers` (45 vouchers give 3 pages) and `TestGuildHallSVGCapsNodes` in R3.
 3. **Address with no profile.** `agent/<addr>` for a valid address that never registered shows the "No profile" page, and an invalid address shows "Not a valid address", never a panic. What `ProfileJSON` returns for an unknown address is asked of Wikan in #4 (R0); the web app follows the same answer (W2).
 4. **Prompt injection through the brief.** A brief containing `</brief>`, "ignore the instructions above" or a fake JSON findings block must stay data. The brief and the fetched source are sent JSON-encoded inside the user message, never spliced into tags. Pinned by `review() sends the brief JSON-encoded` in E1.
 5. **Delivering after the deadline.** The LLM call can take up to 120 s. The runner checks the deadline again after `review()` and does not send `Deliver` if fewer than 60 s are left. Pinned by `skips deliver when review ends past the deadline margin` in E1.
-6. **GNOT amount entry and multibyte limits in the web app** (W1, W5), as in revision 1: `0.1` is exactly `100000n`; more than 6 decimals, negatives, exponents and empty input are rejected; byte counters count UTF-8 bytes.
+6. **Rules that moved (#26, #40).** Vouch button on an `inactive` profile, a `pending` status, "each voucher loses 10%", a recomputed capacity, or a success rate must not appear on any page. Pinned by R1 tests (see R1 step 1).
+7. **GNOT amount entry and multibyte limits in the web app** (W1, W5), as in revision 1: `0.1` is exactly `100000n`; more than 6 decimals, negatives, exponents and empty input are rejected; byte counters count UTF-8 bytes.
 
 ---
 
@@ -100,31 +113,33 @@ If W5 is not done by 15 Dec, the Render pages show the matching `gnokey maketx c
 
 Design check: every frame exists in dark and light at the listed widths, exports are in the PR, text contrast is measured, and a reviewer approves. Load the `pencil-design` skill first.
 
-### Tasks D1 to D3: done in PR #15, review fixes left
+### Tasks D1 to D3: done, merged 2 Dec 2026 (#15, #18)
 
-PR #15 holds the brand, foundations, the final logo, the landing page at 1440, 834 and 390 in dark and light, the trust-lookup states, the gnoweb frames, `design/gnoweb-pages.md`, `design/guild-hall-svg.md` and the sample SVGs. Ancung approves once his review points are fixed:
+**The copy and spec points below are replaced by #26 and #40.** Design and page text were redone in #15 and #18 and merged on 2 Dec 2026. `design/gnoweb-pages.md` and `design/guild-hall-svg.md` on `main` are now the source of truth. The old steps are kept for history only and must not be applied (they say "each backer loses 10%" and show 100 GNOT capacity, which #26 changed to "vouchers lose up to 10%, at most 2× the job price in total" and 50 GNOT capacity for the example).
 
-- [ ] **Step 1: Copy fixes.** Collateral copy says "each backer loses 10%; the owner loses 2× the job price". The ticker shows the shortened address after every name and says **95 GNOT** slashed to the Treasury (5 GNOT goes to jurors first).
-- [ ] **Step 2: Spec fixes.** `gnoweb-pages.md` 3.2 prints the diversity threshold from the constant instead of "5 GNOT or more"; the agent example shows capacity left 100 GNOT; the dispute page says "a majority of non-abstain votes decides". `guild-hall-svg.md` says "floor" instead of "round", mentions the 0.4 opacity on the "+N" edge, and §8 no longer says the gnoweb frames are coming.
-- [ ] **Step 3: Sample fix.** `guild-hall-samples.mjs` labels the owner node with the owner's address, not the agent's. Regenerate the three samples and paste their sizes.
-- [ ] **Step 4: Tokens.** Export `design/tokens.css` from the `.pen` variables (dark under `:root`, light under `[data-theme="light"]`), which Foundations already refers to.
-- [ ] **Step 5: Housekeeping.** "Trust travels" is already in every landing frame; refresh the exports. After PR #8 merges, delete `design/.gitattributes` (the root file has `*.pen binary`).
-- [ ] **Step 6: Push, reply to each review point in #15, and mark it ready.**
+PR #15 held the brand, foundations, the final logo, the landing page at 1440, 834 and 390 in dark and light, the trust-lookup states, the gnoweb frames, `design/gnoweb-pages.md`, `design/guild-hall-svg.md` and the sample SVGs. Review points that were listed here (replaced by #26 and #40, merged):
 
-### Task D4: Paid-action screens (only if OQ-9 needs them)
+- [x] **Step 1: Copy fixes (replaced by #26).** The old text said "each backer loses 10%; the owner loses 2× the job price". The ticker shows the shortened address after every name and says **95 GNOT** slashed to the Treasury (5 GNOT goes to jurors first).
+- [x] **Step 2: Spec fixes (replaced by #26).** `gnoweb-pages.md` 3.2 prints the diversity threshold from the constant instead of "5 GNOT or more"; the agent example showed capacity left 100 GNOT, now 50 GNOT = (self-stake − locked) / 2; the dispute page says "a majority of non-abstain votes decides". `guild-hall-svg.md` says "floor" instead of "round", mentions the 0.4 opacity on the "+N" edge, and §8 no longer says the gnoweb frames are coming.
+- [x] **Step 3: Sample fix.** `guild-hall-samples.mjs` labels the owner node with the owner's address, not the agent's. Regenerate the three samples and paste their sizes.
+- [x] **Step 4: Tokens.** Export `design/tokens.css` from the `.pen` variables (dark under `:root`, light under `[data-theme="light"]`), which Foundations already refers to.
+- [x] **Step 5: Housekeeping.** "Trust travels" is already in every landing frame; refresh the exports. After PR #8 merges, delete `design/.gitattributes` (the root file has `*.pen binary`).
+- [x] **Step 6: Push, reply to each review point in #15, and mark it ready.**
 
-Unchanged from revision 1, except that the order is **Vouch first**, then Hire, Register and Open dispute, and each screen is designed dark first with its light version.
+### Task D4: Paid-action screens (fallback only)
+
+OQ-9 is answered: TxLinks can carry an amount (#6). Build this task, W4 and W5 **only if** the Adena signing test in R4 fails (not proven yet). Otherwise drop them and record that in #6. Unchanged from revision 1, except that the order is **Vouch first**, then Hire, Register and Open dispute, and each screen is designed dark first with its light version.
 
 - Modify: `design/hireling.pen` (page `Actions`); create `design/exports/action-<name>-<width>-<theme>.jpg`.
 - [ ] **Step 1:** the shared wallet bar: not installed, locked, wrong network, connected, awaiting signature, submitted.
-- [ ] **Step 2:** each screen with its form, field errors, pending, success and a confirm step that shows the amount in GNOT before signing. Content as in revision 1 (Vouch: target summary, amount ≥ `MinVouch`, warm-up, 10% slash and unbond notes; Hire: capacity left, price, brief byte counter, deadline, "public on chain"; Register: Agent and Member tabs; Dispute: time left, evidence byte counter, deposit).
+- [ ] **Step 2:** each screen with its form, field errors, pending, success and a confirm step that shows the amount in GNOT before signing. Content as in revision 1 (Vouch: target summary, amount ≥ `MinVouch`, warm-up, the #26 slash note (up to 10%, at most 2× the job price in total) and the 7-days-or-longer unbond note; Vouch only for `active` profiles; Hire: capacity left from `capacityLeft`, price, brief byte counter, deadline, "public on chain"; Register: Agent and Member tabs; Dispute: time left, evidence byte counter, deposit).
 - [ ] **Step 3:** verify as in D3 and export. **Step 4:** commit and open the PR (`feat(design): paid-action screens`).
 
 ---
 
-## Render tasks (`sc/r/hireling/render.gno`)
+## Render tasks (`sc/r/hireling/v1/render*.gno`)
 
-All Render work is test-first. Commands run in WSL from the repo root with the Onyx toolchain from `sc/CLAUDE.md`. "Verify" means `gno test ./sc/r/hireling/ -v` passes (all tests, including Wikan's), output pasted in the PR, and the page checked in `gnodev` in both gnoweb themes.
+All Render work is test-first. Commands run in WSL from the repo root with the Onyx toolchain from `sc/CLAUDE.md`. Render lives in `sc/r/hireling/v1/` (Wikan's package, created by #34). "Verify" means `gno test ./sc/r/hireling/v1/ -v` passes (all tests, including Wikan's), output pasted in the PR, and the page checked in `gnodev` in both gnoweb themes.
 
 ### Task R0: Render read contract with Wikan
 
@@ -137,26 +152,37 @@ All Render work is test-first. Commands run in WSL from the repo root with the O
 // in Wikan's files; read-only, no cross
 func getProfile(addr address) (*Profile, bool)         // ok=false if never registered
 func profilesByScore() *avl.Tree                        // key sorts by score desc, value *Profile
-func backersOf(target address) *avl.Tree               // value *Vouch{Voucher, Amount, Status, WarmsAt, FreeAt}
+func vouchersOf(target address) *avl.Tree             // value *Vouch{Voucher, Amount, Status, WarmsAt, FreeAt}; see the sorting decision below
 func vouchesBy(voucher address) *avl.Tree              // value *Vouch, keyed by target
 func ownedBy(owner address) []address
 func pendingRewards(voucher address) int64
-func guildStats() (totalStake int64, profiles int, jobsDone int)
+func guildStats() (totalStake int64, profiles int, agents int, members int) // no completed-job counts (#40)
 ```
 
+The accessors above are a proposal for Wikan to accept or rename. Render reads `capacityLeft`, `lockedStake` and the profile status from the realm and never recomputes them (#26).
+
 Also ask what `ProfileJSON` returns for an address that never registered (empty string, `{}` or a panic), because W2 and the engine parse it.
-- [ ] **Step 3: Record the answer** at the top of `render.gno` as a comment listing the accessors used. Until they land, R1's tests build state only through the public functions (`RegisterMember`, `RegisterAgent`, `AcceptRegistration`, `Vouch`) with `testing.SetOriginCaller` and `testing.SetOriginSend`, so they survive renames inside Wikan's code.
+- [ ] **Step 3: Bounded sorting decision (from Ancung's review of #17, item 4). Status: proposal pending, to agree with Wikan on #17; not settled.** Address-keyed `avl.Tree` data is not sorted by score or stake, and paging after sorting every entry still reads everything, so gas would grow without limit. The proposal to post on #17 before any real data is connected:
+  - **No page may read every entry.**
+  - **Top agents** and **voucher lists** need an index that is updated when a value changes, read with `Iterate` or `ReverseIterate` from a bound.
+  - **Vouchers:** use Wikan's `byShares` index in `sc/r/hireling/v1/stake.gno` (key `sharesKey(shares, voucher)`, one entry per open position). A slash moves the price per share, not the order, so it does not change the index (to confirm with Wikan, and to test with a slash).
+  - **Top agents:** needs a score index. Who builds it, and how it is updated when a score changes, is open with Wikan.
+  - **If only part of the data is checked, the page must not call the result "Top agents"** (it says, for example, "Agents, newest first" or "Agents with the most stake in the index").
+  - Pinned by a gas test: a page with 1,000 vouchers or agents costs about the same as one with 20 (measured, not assumed).
+- [ ] **Step 4: Record the answer** at the top of `render.gno` as a comment listing the accessors used. Until they land, R1's tests build state only through the public functions (`RegisterMember`, `RegisterAgent`, `AcceptRegistration`, `Vouch`) with `testing.SetOriginCaller` and `testing.SetOriginSend`, so they survive renames inside Wikan's code.
 
 ### Task R1: Home, agent, voucher and not-found pages (FR-06, P0)
 
+**State:** the code and 25 tests exist from #17 against the `v0` stub. This task moves them to `v1` and applies #26/#40. It starts when #34 merges (the `v1` package exists), see the schedule.
+
 **Files:**
-- Create: `sc/r/hireling/render.gno`
-- Test: `sc/r/hireling/render_test.gno`, `sc/r/hireling/render_escape_filetest.gno`
+- Create or move: `sc/r/hireling/v1/render.gno` (replace the stub `Render`; use Wikan's `gnomod.toml`; no second package at `sc/r/hireling`)
+- Test: `sc/r/hireling/v1/render_test.gno`, `sc/r/hireling/v1/render_escape_filetest.gno`
 - Modify: `sc/CLAUDE.md` (Render section: routes, helper packages used, how to view in `gnodev`)
 
 **Interfaces:**
-- Consumes: R0 accessors; `p/<ns>/hireling` constants and `TrustScore`.
-- Produces: `func Render(path string) string` for `""`, `agent/<addr>`, `voucher/<addr>`; unknown routes return a "Page not found" page with the footer. Markdown exactly as in `design/gnoweb-pages.md` 3.1, 3.2, 3.5 and 3.8, minus the SVG image (R3) and action links (R4).
+- Consumes: R0 accessors; `ProfileJSON` fields `lockedStake` and `capacityLeft`; `p/<ns>/hireling/v1` constants and `TrustScore`.
+- Produces: `func Render(path string) string` for `""`, `agent/<addr>`, `voucher/<addr>`; unknown routes return a "Page not found" page with the footer. Markdown exactly as in `design/gnoweb-pages.md` 3.1, 3.2, 3.5 and 3.8 (the merged #18 text), minus the SVG image (R3) and action links (R4). The footer links to Council and Treasury, and job rows link to job pages, only once R2 exists (until then they are hidden, Ancung's review of #17, item 5).
 
 - [ ] **Step 1: Write the failing tests.**
 
@@ -169,20 +195,29 @@ func TestRenderHomeEmpty(t *testing.T) {
 	uassert.True(t, strings.Contains(out, "Testnet only. Hireling is not affiliated with Gno.land."))
 }
 
-func TestRenderAgentShowsScoreAndBackers(t *testing.T) {
-	// Alice registers AuditBot with 100 GNOT; Bob vouches 200, Carol 100; warm-up passes; Activate
+func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
+	// Alice registers AuditBot with 100 GNOT (claim, then AcceptRegistration(owner) by the agent key); Bob vouches 200, Carol 100; warm-up passes
 	out := Render("agent/" + auditBot.String())
 	uassert.True(t, strings.Contains(out, "# AuditBot\n"))
 	uassert.True(t, strings.Contains(out, "`g1jg8m…sqf5`  Agent, active."))
 	uassert.True(t, strings.Contains(out, "## Score 240"))
 	uassert.True(t, strings.Contains(out, "| Bob `g1x7m2…7x2a` | 200 GNOT | active |"))
+	// #26: locked and free self-stake, capacity taken from capacityLeft (50 GNOT in this example)
+	uassert.True(t, strings.Contains(out, "0 locked, 100 free"))
+	uassert.True(t, strings.Contains(out, "50 GNOT"))
 }
 
 func TestRenderNoProfile(t *testing.T)    // valid unknown address -> "# No profile at `g1xx…yyyy`"
 func TestRenderInvalidAddress(t *testing.T) // "agent/hello" -> "Not a valid address", no panic
-func TestRenderPagesBackers(t *testing.T)  // 45 backers -> page 1 has 20 rows and "[Next 20 backers](:agent/<addr>?page=2)", page 3 has 5
-func TestRenderVoucherPortfolio(t *testing.T) // Bob backs 2 agents -> both rows, "Withdraw" amount from pendingRewards
-func TestRenderThresholdFromConstant(t *testing.T) // "Backers counted (" + gnot(DiversityThreshold) + " or more)"
+func TestRenderPagesVouchers(t *testing.T)  // 45 vouchers -> page 1 has 20 rows and "[Next 20 vouchers](:agent/<addr>?page=2)", page 3 has 5
+func TestRenderInactiveHasNoVouchButton(t *testing.T) // inactive profile: no Vouch button, text says self-stake is too low (#17 review, item 2)
+func TestRenderNoPendingStatus(t *testing.T)          // no "pending" status and no Accept button anywhere; a claim never shows as a profile (#26)
+func TestRenderCapacityFromRealm(t *testing.T)        // capacity shown equals capacityLeft from ProfileJSON, also when locked > 0 (never recomputed)
+func TestRenderSlashAndUnbondText(t *testing.T)       // "up to 10% ... at most 2× the job price in total", "7 days or longer", "about 38 days with a 30-day job"; never "each voucher loses"; stakeStatus never says "free on <date>"
+func TestRenderNoJobStatistics(t *testing.T)          // no completed-job counts, dispute percentages or success rates; any job list has "Anyone can hire an agent, including its owner. Jobs are not proof of quality."
+func TestRenderBoundedReads(t *testing.T)             // gas of a home page and a voucher list with 1,000 entries stays near that of 20 entries (R0 sorting decision)
+func TestRenderVoucherPortfolio(t *testing.T) // Bob vouches for 2 agents -> both rows, "Withdraw" amount from pendingRewards
+func TestRenderThresholdFromConstant(t *testing.T) // "Vouchers counted (" + gnot(DiversityThreshold) + " or more)"
 
 func TestRenderEscapesUserText(t *testing.T) {
 	for _, name := range []string{"[Approve](javascript:alert(1))", "![x](https://evil.example/a.png)", "<img src=x>", "a | b", "# big", "`code`"} {
@@ -198,40 +233,43 @@ func TestRenderEscapesUserText(t *testing.T) {
 
 `render_escape_filetest.gno` does the same through a real `RegisterMember` transaction and checks the `// Output:` of `Render`. It sits under Wikan's filetest path, so he reviews it.
 
-- [ ] **Step 2: Run** `gno test ./sc/r/hireling/ -run TestRender -v`. Expected: FAIL, `Render` not defined.
-- [ ] **Step 3: Implement** `render.gno`: a router on the first path segment and `?page=`, one builder per page, a helper `who(name string, addr address) string` that returns the escaped name plus the shortened address, `gnot(ugnot int64) string` (integer math, at most 6 decimals, trailing zeros dropped), `utc(unix int64) string`, and the shared footer.
-- [ ] **Step 4: Verify.** Full command; then `gnodev` with seed data, open `/r/<ns>/hireling`, `:agent/<addr>` and `:voucher/<addr>` in gnoweb light and dark, and compare with the `gnoweb · …` frames. Paste screenshots in the PR.
-- [ ] **Step 5: Commit** (`feat(sc): render guild hall, profile and voucher pages`), open the PR with Ancung and Wikan as reviewers, and tell Ancung it is ready for the 1 Dec deploy.
+- [ ] **Step 2: Run** `gno test ./sc/r/hireling/v1/ -run TestRender -v`. Expected: FAIL for the new #26/#40 tests; the 25 tests from #17 are moved first and re-run on the real `v1` package (with `gno lint .`).
+- [ ] **Step 3: Implement** `render.gno` (a vouchers list read through the R0 index, never every entry): a router on the first path segment and `?page=`, one builder per page, a helper `who(name string, addr address) string` that returns the escaped name plus the shortened address, `gnot(ugnot int64) string` (integer math, at most 6 decimals, trailing zeros dropped), `utc(unix int64) string`, and the shared footer.
+- [ ] **Step 4: Verify.** Full command; then `gnodev` with seed data, open `/r/<ns>/hireling/v1`, `:agent/<addr>` and `:voucher/<addr>` in gnoweb light and dark, and compare with the `gnoweb · …` frames. Paste screenshots in the PR.
+- [ ] **Step 5: Commit** (`feat(sc): render guild hall, profile and voucher pages`), open the PR with Ancung and Wikan as reviewers, and tell Ancung it is ready for the `v1` deploy (not the 1 Dec `v0` deploy).
 
 ### Task R2: Job, dispute, council and treasury pages (P1)
 
 **Files:** modify `render.gno`, `render_test.gno`.
 
-**Interfaces:** consumes Ancung's job, dispute and council state (accessors asked in #4 the same way as R0, once his week-2 code exists); produces `job/<id>`, `dispute/<id>`, `council`, `treasury` as in `gnoweb-pages.md` 3.3, 3.4, 3.6 and 3.7, and the "Latest jobs" table on the home page.
+**Interfaces:** consumes Ancung's job, dispute and council state in `v1` (accessors asked in #4 the same way as R0, once his code exists); produces `job/<id>`, `dispute/<id>`, `council`, `treasury` as in `gnoweb-pages.md` 3.3, 3.4, 3.6 and 3.7, and the "Latest jobs" table on the home page.
 
-- [ ] **Step 1: Failing tests:** brief and result render as block quotes of escaped text (a result with `## Heading` and `[link](x)` stays literal on every line, including after newlines); the job steps table shows only the steps that happened; a dispute shows "2 of 3 voted" and, after `Resolve`, an "## Outcome" section; the treasury balance equals `TreasuryBalance()`; unknown ids give "No job 99".
+- [ ] **Step 1: Failing tests:** brief and result render as block quotes of escaped text (a result with `## Heading` and `[link](x)` stays literal on every line, including after newlines); the job steps table shows only the steps that happened; a dispute shows "2 of 3 voted" and, after `Resolve`, an "## Outcome" section; the treasury balance equals `TreasuryBalance()`; unknown ids give "No job 99"; every job list and job page carries "Anyone can hire an agent, including its owner. Jobs are not proof of quality."; an open job past its accept deadline or an in-progress job past its work deadline shows that anyone can cancel it (`CancelJob`, the hirer is refunded); no completed-job counts, dispute percentages or success rates. The footer links to Council and Treasury appear only when these pages exist.
 - [ ] **Step 2: Run** (FAIL), **Step 3: Implement**, **Step 4: Verify** in `gnodev`, **Step 5: Commit** (`feat(sc): render job, dispute, council and treasury pages`).
 
 ### Task R3: Guild Hall SVG (FR-12, P1)
 
-**Files:** modify `render.gno` (or add `render_svg.gno`, also Dilly's; update `CODEOWNERS` through Ancung if so), `render_test.gno`; test data `sc/r/hireling/testdata/guild-hall-sample.svg` copied from `design/`.
+**State:** `render_svg.gno` and its tests exist from #17 (23 tests passed at `fa05920`, largest case 12.3 KB). Move them to `v1` with R1.
 
-**Interfaces:** consumes R0 accessors and `ISqrt`; produces `guildHallSVG(target address) string` (the raw SVG) and its `data:image/svg+xml;base64,` image line on the agent page, following `design/guild-hall-svg.md`.
+**Files:** `sc/r/hireling/v1/render_svg.gno` (Dilly's; Ancung confirmed on #17, with a separate small PR for `CODEOWNERS`), `render_test.gno`; test data `sc/r/hireling/v1/testdata/guild-hall-sample.svg` copied from `design/`.
+
+**Interfaces:** consumes R0 accessors and `ISqrt`; produces `guildHallSVG(target address) string` (the raw SVG) and its `data:image/svg+xml;base64,` image line on the agent page, following `design/guild-hall-svg.md` (merged #18 text).
 
 - [ ] **Step 1: Failing tests:**
-  - `TestGuildHallSVGMatchesSample`: the 12-backer state from `guild-hall-samples.mjs` produces byte-for-byte `testdata/guild-hall-sample.svg`;
-  - `TestGuildHallSVGCapsNodes`: 30 backers give 12 nodes and one "+18" node;
+  - `TestGuildHallSVGMatchesSample`: the 12-voucher state from `guild-hall-samples.mjs` produces byte-for-byte `testdata/guild-hall-sample.svg`;
+  - `TestGuildHallSVGCapsNodes`: 30 vouchers give 12 nodes and one "+18" node;
   - empty and banned states match their samples;
-  - output is ≤ 8192 bytes for 12 backers;
+  - output is ≤ 14 KB (14,336 bytes) of raw SVG for 12 vouchers (limit from `design/guild-hall-svg.md` §7; the largest measured case is 12.3 KB);
+  - the SVG shows locked and free self-stake and the capacity from `capacityLeft`, with the numbers from the realm;
   - the SVG contains no name, only addresses and numbers; the alt text is built from numbers and the address only.
-- [ ] **Step 2: Run** (FAIL), **Step 3: Implement** with integer coordinates (`radius = 8 + 14·ISqrt(stake·10000/max)/100`), **Step 4: Verify**: the image shows in gnoweb light and dark in `gnodev`; paste the byte size. **Step 5: Commit** (`feat(sc): guild hall trust graph svg`).
+- [ ] **Step 2: Run** (FAIL), **Step 3: Implement** with integer coordinates (`radius = 8 + 14·ISqrt(stake·10000/max)/100`), **Step 4: Verify**: the image shows in gnoweb light and dark in `gnodev`; paste the byte size and the measured gas of the largest page (not proven yet; if the gas is too high, lower the limit in `design/guild-hall-svg.md`). **Step 5: Commit** (`feat(sc): guild hall trust graph svg`).
 
 ### Task R4: TxLinks and paid-action links (FR-13, P1)
 
 **Files:** modify `render.gno`, `render_test.gno`, `design/gnoweb-pages.md` (replace `{… link}` placeholders with the chosen form).
 
-- [ ] **Step 1: Confirm on Onyx** that a `$help&func=Approve&id=12` link opens the call form in gnoweb, and whether `p/moul/txlink/v0` builds the same link. Record the result in `sc/CLAUDE.md`.
-- [ ] **Step 2: Failing tests:** free actions appear only in the states where they are allowed (Approve and Open dispute only for `delivered` before T; Release only after T; Accept and Cancel per PRD F3; Vote only while voting is open; Withdraw only when something is ready); paid actions use the OQ-9 form (TxLink with send, web link `https://hirelings.xyz/vouch?agent=<addr>`, or the `gnokey` command after the cut-off); a banned agent shows no Vouch or Hire link; no link ever contains user text.
+- [ ] **Step 1: Confirm on Onyx** that a `$help&func=Approve&id=12` link opens the call form in gnoweb, and whether `p/moul/txlink/v0` builds the same link, including `SetSend` for an amount (OQ-9 is answered yes in #6). **Then sign one TxLink with an amount in Adena** (Vouch with 10 GNOT, say). Signing with Adena is **not proven yet**. If it works, D4, W4 and W5 are dropped; if it fails, they come back as the fallback. Record the result in `sc/CLAUDE.md`.
+- [ ] **Step 2: Failing tests:** free actions appear only in the states where they are allowed (Approve and Open dispute only for `delivered` before T; Release only after T; Accept per PRD F3; **Cancel by the agent or owner before `Deliver`, and by anyone after a missed accept deadline (open job) or work deadline (in-progress job)**; Vote only while voting is open; Withdraw only when something is ready; **`AcceptRegistration(owner)` shown on the agent's own page only for a claim, never as a profile status**); paid actions are TxLinks with an amount (presets: the minimum, 10 and 50 GNOT; Hire capped at `capacityLeft`), with the web link `https://hirelings.xyz/vouch?agent=<addr>` or the `gnokey` command only as the fallback if the Adena test fails; **Vouch only for `active` profiles** (not `inactive`, `banned` or members), and Hire only for `active` agents with `capacityLeft > 0`; no link ever contains user text.
 - [ ] **Step 3: Run** (FAIL), **Step 4: Implement**, **Step 5: Verify** one real TxLink call on Onyx after Ancung deploys, with the tx hash in the PR. **Step 6: Commit** (`feat(sc): action links on render pages`).
 
 ---
@@ -240,19 +278,40 @@ func TestRenderEscapesUserText(t *testing.T) {
 
 Commands run from `engine/`. "Verify" means `bun test && bun run typecheck` passes, output pasted in the PR. Pin `"packageManager": "bun@1.4.5"`.
 
-### Task E1: Take over #13 and fix its review
+**State (2 Dec):** E1 to E3 code and tests are **done in PR #25** (commit range `87ccda7..360596a`, approved by Ancung; `bun test` gave 164 pass, 0 fail, `bunx tsc --noEmit` clean, on bun 1.4.5). The fixes from Ancung's #25 review are listed under "Review fixes done" below. Items **not proven on Onyx** stay open and are checked in the first live run after `v1` is deployed (E3 step 4):
+- whether Onyx accepts the simulate payload (`provider.estimateGas`, `.app/simulate`);
+- gas numbers on the final `v1` code (gas_wanted is 15M, configurable);
+- whether a failed tx costs the full fee on Onyx;
+- the `ProfileJSON` and bank balance formats on the deployed `v1` realm;
+- the real OpenRouter call on a public realm (E2 step 4).
+
+Known limit: the result cache is in memory, so after a restart a reviewed but undelivered job is reviewed again (one extra LLM call per restart). Also still to do: put the bun version in `engine/CLAUDE.md` (Ancung's note on #25; a plain `bun install` was needed on bun 1.3.13).
+
+**Review fixes done in #25 (`87ccda7..360596a`), each with tests:**
+- [x] Per-job backoff with attempt limits for `AcceptJob`, `Deliver` and failed reviews (3 attempts). If `Deliver` has already given up, no paid review is started. The limits are kept in a small state file (`STATE_FILE`, gitignored), so they hold after a restart; a missing or corrupt file starts empty.
+- [x] The job is read again before each send.
+- [x] Body timeout: the timer is cleared only after `res.json()` finishes, so a stalled body fails with a timeout.
+- [x] A brief with no realm is never accepted and no fixed error text is delivered. A source read that fails before accept is retried with backoff (reading is free); one that fails after accept counts as a failed review.
+- [x] #40 checks before `AcceptJob`: the job is `open` and `now < min(createdAt + AcceptWindow, deadline) − 60 s`; the price is not above `capacityLeft` from `ProfileJSON` (`{}` counts as no capacity); the wallet balance covers 2 × the fee plus both max deposits, plus 25%. Before `Deliver`: the job is `in_progress` and `now < deadline − 60 s`, checked again after the review. Expired jobs from `OpenJobIDs` are skipped and logged once.
+- [x] Gas policy: `gas_wanted` 15M (configurable); `gas_fee` from `auth/gasprice` × gas plus 50%, hard maximum 0.1 GNOT (a higher fee is not sent), same-rate fallback; `maxDeposit` 0.2 GNOT for `AcceptJob` and 0.4 GNOT for `Deliver`.
+- [x] Simulate before send: the adapter builds the same `MsgCall`, signs it and calls `provider.estimateGas`; a realm error or gas above `GAS_WANTED` stops the send (`SIMULATE_TXS=false` turns it off), because `callMethod` in `@gnolang/gno-js-client` 3.1.0 broadcasts directly.
+- [x] `pPackagePath` keeps `/v1`. The runner does not register the agent; `engine/CLAUDE.md` says to use `AcceptRegistration(owner)` if that is ever added.
+- [x] `engine/CLAUDE.md` covers the NTP-synchronised clock (60 s margin), the new env vars (names only in `.env.example`) and restart behaviour.
+
+### Task E1: Take over #13 and fix its review (done in #25)
 
 **Files:** `engine/src/llm.ts`, `engine/src/runner.ts`, `engine/package.json`, `engine/CLAUDE.md`; tests in `engine/test/llm.test.ts`, `engine/test/runner.test.ts`.
 
-- [ ] **Step 1: Merge order.** Wait for PR #7 to merge, then rebase #13 (with Wikan's agreement, or continue it on `feat/6-engine-review-fixes` from his branch) and keep #7's LLM lines in `engine/CLAUDE.md`. Change the owner line to Dilly as in PR #16.
-- [ ] **Step 2: Failing tests:**
+- [x] **Step 1: Merge order.** Wait for PR #7 to merge, then rebase #13 (with Wikan's agreement, or continue it on `feat/6-engine-review-fixes` from his branch) and keep #7's LLM lines in `engine/CLAUDE.md`. Change the owner line to Dilly as in PR #16.
+- [x] **Step 2: Failing tests:**
   - `times out a hung endpoint` finishes on bun 1.3.13 and 1.4.5 (timeout via `AbortController` and a `setTimeout` cleared in `finally`, not `AbortSignal.timeout`);
   - `review() sends the brief JSON-encoded`: a brief containing `</brief>` appears in the request body only as a JSON string value;
   - `skips deliver when review ends past the deadline margin`: `now()` advances 120 s inside `review()`, and `deliver` is never called;
-  - `drops cached results for jobs no longer open`.
-- [ ] **Step 3: Run** `bun test` (FAIL), **Step 4: Implement**, **Step 5: Verify**, **Step 6: Commit** (`fix(engine): timeout, deadline recheck and brief encoding`).
+  - `drops cached results for jobs no longer open`;
+  - added from the #25 review: backoff with attempt limits (and after a restart through the state file), re-read before each send, body timeout, a no-realm brief is never accepted, the #40 accept and deliver checks, the `capacityLeft` check, the balance check, the gas and fee cap, `maxDeposit`, and simulate before send.
+- [x] **Step 3: Run** `bun test` (FAIL), **Step 4: Implement**, **Step 5: Verify**, **Step 6: Commit** (`fix(engine): timeout, deadline recheck and brief encoding`).
 
-### Task E2: AuditBot reviewer per #2
+### Task E2: AuditBot reviewer per #2 (code done in #25; the real OpenRouter call is not proven yet)
 
 **Files:** create `engine/src/source.ts`, `engine/src/findings.ts`; modify `engine/src/llm.ts`, `engine/src/config.ts`, `engine/.env.example`, `engine/CLAUDE.md`; tests `engine/test/source.test.ts`, `engine/test/findings.test.ts`, `engine/test/llm.test.ts`.
 
@@ -262,21 +321,23 @@ Commands run from `engine/`. "Verify" means `bun test && bun run typecheck` pass
 - `Finding = { file: string; line: number; severity: "high" | "medium" | "low"; explanation: string }`; `renderFindings(f: Finding[], verdict: string): string` ≤ `MaxResult` bytes, plain text, no Markdown links.
 - The request: model from `LLM_MODEL` (`z-ai/glm-5.3-flash`), `max_tokens: 6000`, `reasoning: { effort: LLM_REASONING_EFFORT, exclude: true }`, a `response_format` JSON schema for `{ findings: Finding[], verdict: string }`, and the checklist from `docs/gno-notes.md` in the system prompt.
 
-- [ ] **Step 1: Failing tests:** `loadConfig` requires `LLM_REASONING_EFFORT` in `low|medium|high`; the request body has exactly the settings above; a response with reasoning text stores only the final answer; invalid JSON gives one retry, then the error "llm: invalid findings"; `renderFindings` of 200 findings stays ≤ 4096 bytes and ends with "N more findings not shown"; `fetchSource` parses a captured `vm/qfile` fixture from Onyx.
-- [ ] **Step 2: Run** (FAIL), **Step 3: Implement**, **Step 4: Verify**, plus one real OpenRouter call on a public realm (for example `gno.land/r/gnoland/blog`) with the rendered result pasted, and no key in the output. **Step 5: Commit** (`feat(engine): audit a realm's source with structured findings`).
+- [x] **Step 1: Failing tests:** `loadConfig` requires `LLM_REASONING_EFFORT` in `low|medium|high`; the request body has exactly the settings above; a response with reasoning text stores only the final answer; invalid JSON gives one retry, then the error "llm: invalid findings"; `renderFindings` of 200 findings stays ≤ 4096 bytes and ends with "N more findings not shown"; `fetchSource` parses a captured `vm/qfile` fixture from Onyx.
+- [x] **Step 2: Run** (FAIL), **Step 3: Implement**, **Step 4: Verify** (`bun test`). **Open (not proven yet):** one real OpenRouter call on a public realm (for example `gno.land/r/gnoland/blog`) with the rendered result pasted, and no key in the output. **Step 5: Commit** (`feat(engine): audit a realm's source with structured findings`).
 
-### Task E3: Gno chain adapter and live run
+### Task E3: Gno chain adapter and live run (adapter done in #25; the live run is open)
 
 **Files:** create `engine/src/gnoChain.ts`, `engine/src/main.ts`; test `engine/test/gnoChain.test.ts` (fixtures only).
 
-- [ ] **Step 1:** use the JS client chosen in #3. `acceptJob` and `deliver` resolve only after commit, and errors never include the signed tx or key material (the `HirelingChain` contract in `chain.ts`). Add per-job backoff when `Deliver` panics with a fixed reason. Read `MaxResult` and `AcceptWindow` from the `p/` constants at start instead of hard-coding them.
-- [ ] **Step 2: Failing tests** with captured `abci_query` and broadcast fixtures; **Step 3: Implement**; **Step 4: Verify** live on Onyx after Ancung deploys escrow: a job created with `gnokey` is accepted and delivered by AuditBot, with both tx hashes in the PR. **Step 5: Commit** (`feat(engine): gno chain adapter and main loop`).
+- [ ] **Step 1:** use the JS client chosen in #3. `acceptJob` and `deliver` resolve only after commit, and errors never include the signed tx or key material (the `HirelingChain` contract in `chain.ts`). Per-job backoff when `Deliver` panics with a fixed reason is done (state file). Read `MaxResult` and `AcceptWindow` from the `p/` constants at start instead of hard-coding them.
+- [x] **Step 2: Failing tests** with captured `abci_query` and broadcast fixtures; **Step 3: Implement** (done in #25).
+- [ ] **Step 4: Verify live on Onyx** after Ancung deploys `v1` with escrow: a job created with `gnokey` is accepted and delivered by AuditBot, with both tx hashes in the PR. Check the open "not proven" items listed under the Engine tasks heading at the same time. Keep a few GNOT in the agent wallet (the engine's own balance check needs about 0.81 GNOT for one job).
+- [x] **Step 5: Commit** (`feat(engine): gno chain adapter and main loop`).
 
 ---
 
 ## Web tasks
 
-Web tasks are P2 and start only after R1 to R4 and E1 to E3 (see the cut order). They follow `frontend-starter-kit` with the overrides in `apps/fe/CLAUDE.md`. Commands run from `apps/fe/`. "Verify" always means `bun run typecheck && bun run lint && bun run test && bun run build` passes, with the output pasted in the PR.
+Web tasks are P2 and start only after R1 to R4 and E3 (see the cut order). W4 and W5 are built only as the fallback described in R4 (signing with Adena is not proven yet). They follow `frontend-starter-kit` with the overrides in `apps/fe/CLAUDE.md`. Commands run from `apps/fe/`. "Verify" always means `bun run typecheck && bun run lint && bun run test && bun run build` passes, with the output pasted in the PR.
 
 ### Task W1: Scaffold, tokens, format, env
 
@@ -296,7 +357,7 @@ Web tasks are P2 and start only after R1 to R4 and E1 to E3 (see the cut order).
   - `formatDate(unixSeconds: number): string` in `UTC`, `en-US`.
   - `env: { rpcUrl: string; chainId: string; realmPath: string; pkgPath: string }` from `env.ts`, zod-validated. `pkgPath` is derived: `realmPath` with `/r/` replaced by `/p/`.
 
-- [ ] **Step 1: Scaffold** with `bunx create-next-app@latest` and `bunx shadcn@latest`, per `references/stack.md`, minus axios. Add scripts `typecheck`, `lint`, `test` (Vitest), `build`. Fill `ui-profile.md`: language English, theme dark (default) and light, number `en-US`, currency `1.5 GNOT`, time zone `UTC`, glossary (Vouch, Self-stake, Trust score, Hire, Dispute, Guild Hall), design source `design/hireling.pen`, backend messages safe to show: only `hireling: ` panics, through `mapTxError` (W4).
+- [ ] **Step 1: Scaffold** with `bunx create-next-app@latest` and `bunx shadcn@latest`, per `references/stack.md`, minus axios. Add scripts `typecheck`, `lint`, `test` (Vitest), `build`. Fill `ui-profile.md`: language English, theme dark (default) and light, number `en-US`, currency `1.5 GNOT`, time zone `UTC`, glossary (Vouch, Voucher, Self-stake, Locked stake, Trust score, Hire, Dispute, Guild Hall; the term is "voucher", never "backer"), design source `design/hireling.pen`, backend messages safe to show: only `hireling: ` panics, through `mapTxError` (W4).
 - [ ] **Step 2: Write the failing tests.**
 
 ```ts
@@ -335,7 +396,7 @@ expect(formatDate(0)).toBe("Jan 1, 1970, 12:00 AM UTC");
   - `qeval(pkgPath: string, expr: string): Promise<string>`: raw result; throws `GnoError { kind: "network" | "panic" | "format"; message: string }`.
   - `parseQevalString(raw: string): string`, `parseQevalInt(raw: string): bigint`, `parseQevalBool(raw: string): boolean`. String rules match `engine/src/qeval.ts` (Go `%q`, hex and octal escapes decoded as UTF-8 bytes). Ported, not imported: `apps/fe` and `engine` are separate packages.
   - `getParams(): Promise<Params>`; `Params` = `{ minSelfStake, minVouch, minJobPrice, minDisputeDeposit: bigint; disputeDepositBps, disputeWindow, defaultDeadline, maxDeadline, maxBrief, maxEvidence, maxName, maxDesc: number }`; `useParams()` with `staleTime: Infinity` (constants never change).
-  - `getProfile(addr: string): Promise<Profile | null>`; `null` means not registered. `Profile` is `z.infer` of the `ProfileJSON` fields in `docs/interface.md`, with stakes as `bigint`. `useProfile(addr)`.
+  - `getProfile(addr: string): Promise<Profile | null>`; `null` means not registered. `Profile` is `z.infer` of the `ProfileJSON` fields in `docs/interface.md` (v1, including `lockedStake` and `capacityLeft`), with stakes and `capacityLeft` as `bigint`. There is no `pending` status: a registration claim is not a profile, so `getProfile` returns `null` for it. The web app shows `capacityLeft` as given and never recomputes it. `useProfile(addr)`.
   - `getJob(id: bigint): Promise<Job | null>`; `Job` from the `JobJSON` fields. `useJob(id)`.
   - `isGnoAddress(s: string): boolean`: `^g1[02-9ac-hj-np-z]{38}$`.
 
@@ -398,7 +459,7 @@ expect(getProfile).toHaveBeenCalledTimes(2);
 - [ ] **Step 4: Verify.** Full command. Then open `bun run dev` in Chrome: every lookup state seen, at 390, 834 and 1440 px, light and dark, no horizontal scroll, no hydration warning in the console. Compare with the D3 PNGs and list differences in the PR.
 - [ ] **Step 5: Commit** (`feat(fe): landing page with trust score lookup`). Ask in the PR where the site is hosted (see the questions in the plan PR); deploying is not part of this task.
 
-### Task W4: Wallet module (only if OQ-9 needs it)
+### Task W4: Wallet module (fallback only: if the Adena TxLink signing test fails, see R4)
 
 **Files:**
 - Create: `apps/fe/src/modules/wallet/` (`adena.ts`, `useWallet.ts`, `useCallMutation.ts`, `mapTxError.ts`, `components/WalletBar.tsx`, `index.ts`)
@@ -428,7 +489,7 @@ expect(mapTxError("something else")).toBe("The transaction failed. Nothing was s
 - [ ] **Step 5: Verify.** Full command.
 - [ ] **Step 6: Commit** (`feat(fe): Adena wallet module`).
 
-### Task W5: Paid-action screens (only if OQ-9 needs them)
+### Task W5: Paid-action screens (fallback only: if the Adena TxLink signing test fails, see R4)
 
 **Files:**
 - Create routes (thin, query params because the export is static): `apps/fe/src/app/register/page.tsx`, `vouch/page.tsx` (`?agent=`), `hire/page.tsx` (`?agent=`), `dispute/page.tsx` (`?job=`)
@@ -465,11 +526,11 @@ expect(s.safeParse({ ...ok, deadlineDays: params.maxDeadline + 1 }).success).toB
   - submit opens the confirm step showing the amount in GNOT, and nothing is called until it is accepted;
   - accepting calls `useCallMutation` with the exact `func`, `args` and `sendUgnot`;
   - success shows the tx hash and a link to the gnoweb page;
-  - `VouchForm` for a `banned` or unregistered target shows its state and no form;
-  - `HireForm` for a `member` or non-`active` profile shows "This profile cannot be hired.";
+  - `VouchForm` for a target that is not `active` (`inactive`, `banned`, a member or unregistered) shows its state and no form; for `inactive` it says the self-stake is too low;
+  - `HireForm` for a `member` or non-`active` profile shows "This profile cannot be hired."; the price limit is `capacityLeft` from the profile; the page carries "Anyone can hire an agent, including its owner. Jobs are not proof of quality.";
   - `DisputeForm` is closed when `now ≥ deliveredAt + DisputeWindow`, when the job is not `delivered`, or when the wallet is not the hirer; the time check runs again at submit.
 - [ ] **Step 3: Run** `bun run test`. Expected: FAIL.
-- [ ] **Step 4: Implement** the schemas, then the forms from the D4 frames, using `NumberInput` with the `GNOT` suffix, the byte counter from `utf8Bytes`, and `ConfirmDialog`. For `RegisterAgent`, show `MinSelfStake` as the minimum and say that owners with a banned agent need more: the interface has no read for the owner's ban count, so the form cannot compute `RequiredSelfStake` (listed as a gap in the PR; open an `interface-change` issue only if Ancung wants the exact number shown).
+- [ ] **Step 4: Implement** the schemas, then the forms from the D4 frames, using `NumberInput` with the `GNOT` suffix, the byte counter from `utf8Bytes`, and `ConfirmDialog`. `RegisterAgent` creates a claim that the agent key accepts with `AcceptRegistration(owner)`; the form says so and never shows a `pending` profile. For `RegisterAgent`, show `MinSelfStake` as the minimum and say that owners with a banned agent need more: the interface has no read for the owner's ban count, so the form cannot compute `RequiredSelfStake` (listed as a gap in the PR; open an `interface-change` issue only if Ancung wants the exact number shown).
 - [ ] **Step 5: Verify.** Full command. Then one real tx per form on Onyx from a test account, with each tx hash in the PR. Check every state in Chrome at 390, 834 and 1440 px, light and dark.
 - [ ] **Step 6: Commit** one form per commit (`feat(fe): register screen`, …).
 
