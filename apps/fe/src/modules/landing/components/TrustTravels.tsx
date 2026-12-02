@@ -102,13 +102,6 @@ const WEB_ROWS = [
   ["Addresses in the web", "12"],
 ];
 
-const TICKER = [
-  { dot: "bg-success", text: "g1tt0n…9qe3 vouched 48 GNOT for AuditBot g1jg8m…sqf5" },
-  { dot: "bg-glow", text: "Job #12 delivered by AuditBot g1jg8m…sqf5" },
-  { dot: "bg-white", text: "Dave g1dave…3m4z approved job #12, split 40 / 7.5 / 2.5" },
-  { dot: "bg-danger", text: "Dispute #2 resolved" },
-];
-
 function byId(id: string) {
   return NODES.find((n) => n.id === id) as Node;
 }
@@ -177,12 +170,15 @@ function TrustGraph() {
             className={cn(
               "glass-solid absolute w-max max-w-52 rounded-lg px-2.5 py-1.5 text-xs leading-tight text-strong",
               n.label.side === "left" && "right-full mr-5 -translate-y-1/2",
-              n.label.side === "right" && "right-full mr-5 -translate-y-1/2 md:right-auto md:left-full md:mr-0 md:ml-5",
+              n.label.side === "right" &&
+                "right-full mr-5 -translate-y-1/2 md:right-auto md:left-full md:mr-0 md:ml-5",
               n.label.side === "top" && "-mt-4 -translate-x-1/2 -translate-y-full",
             )}
           >
             <span className="block font-medium">{n.label.title}</span>
-            <span className="block font-mono text-[0.6875rem] whitespace-nowrap text-body">{n.label.detail}</span>
+            <span className="block font-mono text-[0.6875rem] whitespace-nowrap text-body">
+              {n.label.detail}
+            </span>
           </span>
         </div>
       ))}
@@ -197,36 +193,9 @@ function TrustGraph() {
   );
 }
 
-function Ticker() {
-  const items = [...TICKER, ...TICKER];
-  return (
-    <div
-      className="relative overflow-hidden border-y border-line bg-surface py-4 font-mono text-xs text-body md:text-[0.8125rem]"
-      aria-label="Example activity feed"
-    >
-      <div className="animate-marquee flex w-max gap-10 whitespace-nowrap" aria-hidden>
-        {items.map((item, i) => (
-          <span key={i} className="flex items-center gap-3">
-            <span className={cn("size-2 rounded-full", item.dot)} />
-            {item.text}
-          </span>
-        ))}
-      </div>
-      <span className="absolute inset-y-0 left-0 z-10 flex items-center bg-surface pr-4 pl-5 md:pl-8">
-        <ExampleTag className="font-sans" />
-      </span>
-      <ul className="sr-only">
-        {TICKER.map((item) => (
-          <li key={item.text}>Example: {item.text}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function TrustTravels() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="py-18 md:py-24 xl:py-28">
       <Container className="flex flex-col gap-10 xl:grid xl:grid-cols-[22rem_1fr] xl:gap-16">
         <div className="flex flex-col gap-8">
           <SectionTitle title="Trust travels.">
@@ -268,9 +237,6 @@ export function TrustTravels() {
           </div>
         </div>
       </Container>
-      <div className="mt-16">
-        <Ticker />
-      </div>
     </section>
   );
 }

@@ -83,12 +83,34 @@
   --glass-card-bg: color-mix(in srgb, #ffffff 7%, transparent);
   --glass-card-line: color-mix(in srgb, #ffffff 20%, transparent);
   --hero-bg:
-    radial-gradient(70% 55% at 50% 30%, color-mix(in srgb, var(--hero-bottom) 85%, transparent) 0%, transparent 70%),
+    radial-gradient(
+      70% 55% at 50% 30%,
+      color-mix(in srgb, var(--hero-bottom) 85%, transparent) 0%,
+      transparent 70%
+    ),
     linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 55%, var(--bg) 100%);
   --hero-ink: var(--on-hero);
   --hero-ink-muted: var(--on-hero-muted);
   --flute: color-mix(in srgb, #ffffff 5%, transparent);
   --flute-glow: color-mix(in srgb, var(--signal) 28%, transparent);
+  /* Hero backdrop: the seven glow ellipses and the 88 glass flutes of the Hero frame. */
+  --hero-base: #000006;
+  --hb-wedge: radial-gradient(closest-side, #000006 0%, #000006 45%, #00000600 100%);
+  --hb-field: radial-gradient(closest-side, #0b37c4 0%, #061a66b3 60%, #00000600 100%);
+  --hb-lower: radial-gradient(closest-side, #1a3fd9b3 0%, #0a1e8a00 100%);
+  --hb-band: radial-gradient(closest-side, #1660ffd9 0%, #0a3bc400 100%);
+  --hb-glow: radial-gradient(closest-side, #4be6ff 0%, #19b6f2e6 35%, #0f7bea00 100%);
+  --hb-core: radial-gradient(closest-side, #b8f4ff 0%, #5ee0ff00 100%);
+  --hb-diag: radial-gradient(closest-side, #000006b3 0%, #00000600 100%);
+  --hb-core-op: 0.8;
+  --hero-flute: linear-gradient(
+    90deg,
+    #ffffff2e 0%,
+    #ffffff0a 18%,
+    #00000000 50%,
+    #00000059 88%,
+    #000000b3 100%
+  );
 }
 
 [data-theme="light"] {
@@ -103,6 +125,16 @@
   --hero-ink-muted: var(--text-muted);
   --flute: color-mix(in srgb, var(--signal) 9%, transparent);
   --flute-glow: color-mix(in srgb, var(--signal) 22%, transparent);
+  --hero-base: #eef1fa;
+  --hb-wedge: radial-gradient(closest-side, #ffffffcc 0%, #ffffffcc 45%, #ffffff00 100%);
+  --hb-field: radial-gradient(closest-side, #8fa2ffb3 0%, #8fa2ff7d 60%, #8fa2ff00 100%);
+  --hb-lower: radial-gradient(closest-side, #8fa2ff7d 0%, #8fa2ff00 100%);
+  --hb-band: radial-gradient(closest-side, #5b6cff6d 0%, #5b6cff00 100%);
+  --hb-glow: radial-gradient(closest-side, #3fe0ff54 0%, #3fe0ff4c 35%, #3fe0ff00 100%);
+  --hb-core: radial-gradient(closest-side, #3fe0ff54 0%, #3fe0ff00 100%);
+  --hb-diag: radial-gradient(closest-side, #ffffff8f 0%, #ffffff00 100%);
+  --hb-core-op: 1;
+  --hero-flute: linear-gradient(90deg, #ffffffb3 0%, #ffffff00 35%, #8fa2ff14 75%, #6f80f04d 100%);
 }
 
 @layer base {
@@ -141,18 +173,15 @@
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @layer components {
+  /* 16.36 px per flute: the design fits 88 across 1440, 51 across 834 and 24 across 390. */
+  .hero-flutes {
+    background-image: var(--hero-flute);
+    background-size: 16.3636px 100%;
+    backdrop-filter: blur(14px);
+  }
   .animate-fade {
     animation: fade-in 500ms var(--ease-out) both;
-  }
-  .animate-marquee {
-    animation: marquee 60s linear infinite;
   }
   /* The fluted-glass field: vertical ribs with a soft blue glow behind them. */
   .flutes {
@@ -180,8 +209,5 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-property: opacity, color, background-color, border-color !important;
-  }
-  .animate-marquee {
-    animation: none !important;
   }
 }
