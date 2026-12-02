@@ -1,3 +1,4 @@
+import { Intro } from "../intro/Intro";
 import { LandingMotion } from "../motion/LandingMotion";
 import { CheckScore } from "./CheckScore";
 import { Collateral } from "./Collateral";
@@ -15,6 +16,7 @@ import { WhyMoney } from "./WhyMoney";
 export function Landing() {
   return (
     <>
+      <Intro />
       <SiteHeader />
       <main className="flex flex-1 flex-col">
         <Hero />

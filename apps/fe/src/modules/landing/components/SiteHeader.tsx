@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { env } from "@/lib/env";
 import { GnoError } from "@/lib/gnoClient";
 import { realmUrl } from "@/lib/gnoweb";
-import { cn } from "@/lib/utils";
+import { cn, linkProps } from "@/lib/utils";
 import { useParams } from "@/modules/params";
 import { Container } from "./layout";
 
@@ -41,7 +41,7 @@ function ChainPill({ className }: { className?: string }) {
     <span
       role="status"
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-full border border-current/35 px-4 text-sm",
+        "inline-flex h-10 items-center gap-2 rounded-full border border-current/35 bg-current/5 px-4 text-sm backdrop-blur-md",
         className,
       )}
     >
@@ -69,7 +69,12 @@ export function SiteHeader() {
           className="relative hidden items-center gap-8 text-sm md:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2"
         >
           {NAV.map((item) => (
-            <a key={item.label} href={item.href()} className="py-2 opacity-90 hover:opacity-100">
+            <a
+              key={item.label}
+              href={item.href()}
+              {...linkProps(item.href())}
+              className="py-2 opacity-90 hover:opacity-100"
+            >
               {item.label}
             </a>
           ))}
@@ -99,6 +104,7 @@ export function SiteHeader() {
               <a
                 key={item.label}
                 href={item.href()}
+                {...linkProps(item.href())}
                 onClick={() => setOpen(false)}
                 className="flex min-h-11 items-center rounded-xl px-4 hover:bg-surface-muted"
               >

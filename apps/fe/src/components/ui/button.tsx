@@ -11,7 +11,7 @@ const buttonVariants = cva(
         /** The call to action: white on dark, brand blue on light. */
         default: "bg-cta text-on-cta hover:opacity-90",
         /** Outlined pill that takes the colour of the text around it. */
-        outline: "border-current/40 bg-transparent text-current hover:bg-current/10",
+        outline: "border-current/40 bg-current/5 text-current backdrop-blur-md hover:bg-current/10",
         ghost: "bg-transparent text-current hover:bg-current/10",
       },
       size: {

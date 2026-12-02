@@ -2,6 +2,7 @@ import { Logo } from "@/components/shared/Logo";
 import { LICENSE_URL, REPO_URL } from "@/config/site";
 import { realmUrl } from "@/lib/gnoweb";
 import { Container } from "./layout";
+import { linkProps } from "@/lib/utils";
 
 const LINKS = [
   { label: "Source on GitHub", href: REPO_URL },
@@ -25,6 +26,7 @@ export function SiteFooter() {
               <a
                 key={link.label}
                 href={link.href}
+                {...linkProps(link.href)}
                 className="flex min-h-11 items-center text-strong hover:underline"
               >
                 {link.label}

@@ -17,6 +17,9 @@ import {
 import { INTRO_DONE } from "../intro/events";
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
+
+/** Space kept above a section when a link scrolls to it, for the fixed header. */
+const HEADER_OFFSET = 88;
 const OUT = CustomEase.create("hl-out", `M0,0 C${EASE_OUT} 1,1`);
 
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -45,14 +48,35 @@ export function LandingMotion() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // In-page links (#section) scroll to their section without writing the hash into the
+    // address. Lenis glides there when it runs; with reduced motion the page jumps.
+    let smooth: Lenis | null = null;
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey)
+        return;
+      const id = link.getAttribute("href")?.slice(1) ?? "";
+      const target = id === "top" ? 0 : document.getElementById(id);
+      if (target === null) return;
+      event.preventDefault();
+      if (smooth) {
+        smooth.scrollTo(target, { offset: -HEADER_OFFSET });
+      } else {
+        const top =
+          target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+        window.scrollTo(0, top);
+      }
+    };
+    document.addEventListener("click", onClick);
+
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({
         // A longer glide than the default (lerp 0.1), close to the Qredit reference (about 600 ms
         // to settle 90% of a wheel step, measured).
         lerp: 0.07,
-        anchors: { offset: -88 },
       });
+      smooth = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
@@ -200,6 +224,7 @@ export function LandingMotion() {
 
       return () => {
         gsap.ticker.remove(tick);
+        smooth = null;
         lenis.destroy();
       };
     });
@@ -207,6 +232,7 @@ export function LandingMotion() {
     root.classList.remove("motion-pending");
 
     return () => {
+      document.removeEventListener("click", onClick);
       window.removeEventListener("scroll", onScroll);
       mm.revert();
     };

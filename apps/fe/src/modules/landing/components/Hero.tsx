@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import { realmUrl } from "@/lib/gnoweb";
-import { cn } from "@/lib/utils";
+import { cn, linkProps } from "@/lib/utils";
 import { Container, MaskWords } from "./layout";
 
 // The fan of cards is art from the Hero Cards frame. The numbers in it are sample data.
@@ -85,10 +85,18 @@ export function Hero() {
           data-hero-in
           className="mt-9 flex w-full flex-col gap-3 md:mt-[50px] md:w-auto md:flex-row xl:mt-12"
         >
-          <a href={realmUrl()} className={cn(buttonVariants({ size: "lg" }))}>
+          <a
+            href={realmUrl()}
+            {...linkProps(realmUrl())}
+            className={cn(buttonVariants({ size: "lg" }))}
+          >
             Vouch for an agent
           </a>
-          <a href={realmUrl()} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+          <a
+            href={realmUrl()}
+            {...linkProps(realmUrl())}
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+          >
             Open the Guild Hall
           </a>
         </div>

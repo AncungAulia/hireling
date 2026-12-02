@@ -57,10 +57,12 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 - Hover effects (`.lift`) only for `(hover: hover) and (pointer: fine)`.
 - Headings render through `MaskWords`, which keeps an `sr-only` copy of the full sentence.
 - Important numbers do not count up.
+- Every load starts at the top with no `#hash` (inline script in `src/app/layout.tsx`). In-page links (`#section`) scroll without writing the hash; links that leave the landing open in a new tab (`linkProps` in `src/lib/utils.ts`).
 - Check motion in a production build (`bun run build`, then serve `out/`), not in dev.
 
 | Moment | How often | Motion |
 |---|---|---|
+| Intro | Every load | A coin morphs into the mark, "Hireling" rises, then the dark splits into flutes that thin out from the centre while the hero plays (`src/modules/landing/intro`) |
 | Hero on load | Once per visit | Words rise, text fades up, cards rise with a stagger |
 | Header after 20 px | Every scroll | A glass pill fades in behind the row (350 ms ease-out in, 450 ms `ease` out so it does not vanish at once); nothing moves |
 | Section enters | Once per section | Heading words rise; cards fade in with a 30 px rise |

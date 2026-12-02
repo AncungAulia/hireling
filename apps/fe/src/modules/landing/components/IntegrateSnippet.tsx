@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { env } from "@/lib/env";
 import { tavernboardUrl } from "@/lib/gnoweb";
-import { cn } from "@/lib/utils";
+import { cn, linkProps } from "@/lib/utils";
 import { Container, SectionTitle, SectionFlutes } from "./layout";
 
 // The real import path of the deployed version, so a copied snippet works as it is.
@@ -86,6 +86,7 @@ export function IntegrateSnippet() {
           </SectionTitle>
           <a
             href={tavernboardUrl()}
+            {...linkProps(tavernboardUrl())}
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
               "self-start text-strong",

@@ -351,7 +351,11 @@
   display: none;
 }
 
-/* Intro (src/modules/landing/intro): the page does not scroll while it plays. */
+/* Intro (src/modules/landing/intro): the page does not scroll while it plays, and its overlay is
+   hidden when it is skipped (reduced motion). */
 html[data-intro="playing"] {
   overflow: hidden;
+}
+[data-intro="skip"] .intro {
+  display: none;
 }

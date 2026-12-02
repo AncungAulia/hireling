@@ -16,9 +16,11 @@ export const viewport: Viewport = {
   themeColor: "#03050F",
 };
 
-// Hides the hero's animated parts until the landing's motion has set their start state, so they do
-// not flash on load. Only with motion allowed, and removed after 2.5 s in case the script never runs.
-const MOTION_PENDING = `if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.classList.add("motion-pending");setTimeout(function(){d.classList.remove("motion-pending")},2500)}`;
+// Runs before the first paint. Every load starts at the top of the page, with no #hash in the
+// address, and plays the intro (data-intro="playing"), unless motion is reduced ("skip"; the
+// intro's overlay is then hidden by CSS). With motion allowed it also hides the hero's animated
+// parts until the landing's motion has set their start state (removed after 2.5 s as a fallback).
+const BOOT = `(function(){var d=document.documentElement;try{history.scrollRestoration="manual"}catch(e){}if(location.hash){history.replaceState(null,"",location.pathname+location.search)}window.scrollTo(0,0);if(matchMedia("(prefers-reduced-motion: no-preference)").matches){d.classList.add("motion-pending");setTimeout(function(){d.classList.remove("motion-pending")},2500);d.dataset.intro="playing"}else{d.dataset.intro="skip"}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,7 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: MOTION_PENDING }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        <noscript>
+          <style>{".intro{display:none}"}</style>
+        </noscript>
       </head>
       <body className="flex min-h-dvh flex-col">
         <Providers>{children}</Providers>

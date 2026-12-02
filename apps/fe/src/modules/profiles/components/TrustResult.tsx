@@ -3,7 +3,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatAddress, formatGnot, formatNumber } from "@/lib/format";
 import { agentUrl, realmUrl } from "@/lib/gnoweb";
-import { cn } from "@/lib/utils";
+import { cn, linkProps } from "@/lib/utils";
 import type { Profile } from "../schemas/profile.schema";
 
 export type TrustResultState =
@@ -101,6 +101,7 @@ function FoundCard({ profile }: { profile: Profile }) {
       </dl>
       <a
         href={agentUrl(profile.addr)}
+        {...linkProps(agentUrl(profile.addr))}
         className={cn(buttonVariants({ variant: "outline", size: "lg" }), "text-[#0b1033]")}
       >
         Open on gnoweb
@@ -190,6 +191,7 @@ export function TrustResult({ state }: { state: TrustResultState }) {
           action={
             <a
               href={realmUrl()}
+              {...linkProps(realmUrl())}
               className={cn(buttonVariants({ variant: "outline" }), "text-strong")}
             >
               Read how to register
