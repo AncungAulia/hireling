@@ -64,7 +64,7 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 | Hero on load | Once per visit | Words rise, text fades up, cards rise with a stagger |
 | Header after 20 px | Every scroll | The row moves up and a glass pill fades in behind it |
 | Section enters | Once per section | Heading words rise; cards fade in with a 30 px rise |
-| Coin image | Scrubbed | Clip-path reveal |
+| Coin image | Once | Opens with a clip-path (1.6 s, ease-out) |
 | Hire path | Once | Draws itself (clip-path, 2.4 s, ease-out) |
 | Collateral pillars | Once | Rise from their base (clip-path, 1.6 s, staggered) |
 | Decorative glows and coins | Scrubbed | Parallax |

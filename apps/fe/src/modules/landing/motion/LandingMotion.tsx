@@ -29,7 +29,7 @@ const shown = (el: Element) => el.getClientRects().length > 0;
  * - `data-hero`: the page-load sequence (heading words, `data-hero-in` text, `data-hero-card` cards).
  * - `data-words`: heading words rise from behind a mask.
  * - `data-reveal`: fades in with a 30 px rise the first time it enters.
- * - `data-clip`: opens with a scrubbed clip-path.
+ * - `data-clip`: opens once with a clip-path when it comes into view.
  * - `data-grow`: collateral pillars rise from their base once, when they come into view.
  * - `data-draw`: the hire path draws itself once when its section comes into view.
  * - `data-parallax="n"`: a decorative layer drifts n px either way.
@@ -116,14 +116,18 @@ export function LandingMotion() {
         });
       });
 
+      // The coin image opens once, in time, when it comes into view.
       all("[data-clip]").forEach((el) => {
+        if (past(el)) return;
         gsap.fromTo(
           el,
           { clipPath: "inset(14% 14% 14% 14% round 24px)" },
           {
             clipPath: "inset(0% 0% 0% 0% round 0px)",
+            duration: 1.6,
             ease: OUT,
-            scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: 1.2 },
+            clearProps: "clipPath",
+            scrollTrigger: { trigger: el, start: "top 80%", once: true },
           },
         );
       });
