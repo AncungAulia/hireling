@@ -21,7 +21,7 @@ const NOTES = [
 
 export function HonestNotes() {
   return (
-    <section className="relative pt-20 pb-24 md:pt-28 md:pb-32">
+    <section className="relative py-18 md:py-24 xl:py-28">
       <Container className="flex flex-col gap-10">
         <SectionTitle title="What to know first." />
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

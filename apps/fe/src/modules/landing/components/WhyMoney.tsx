@@ -8,7 +8,7 @@ const EXAMPLE_PROFILES = 38;
 
 export function WhyMoney() {
   return (
-    <section className="bg-background py-20 md:py-28">
+    <section className="bg-background pt-18 pb-22 md:pt-24 md:pb-28 xl:pt-30 xl:pb-35">
       <Container className="flex flex-col items-center gap-12">
         <SectionTitle title="Why money, not stars." center>
           Reviews cost nothing to fake. Stake does. Hireling makes the GNOT locked behind an agent

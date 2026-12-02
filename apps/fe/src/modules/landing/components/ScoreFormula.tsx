@@ -14,7 +14,7 @@ const gnot = (n: bigint) => formatGnot(n * 1_000_000n);
 
 export function ScoreFormula() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="py-18 md:py-24 xl:py-28">
       <Container className="flex flex-col gap-10">
         <SectionTitle title="How the score is counted.">
           Money at stake, with a bonus for many independent vouchers. Strikes cut it. Inactive or

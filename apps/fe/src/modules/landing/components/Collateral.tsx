@@ -13,7 +13,7 @@ const MAX_GNOT = 200n;
 
 export function Collateral() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="py-18 md:py-24 xl:py-28">
       <Container className="grid gap-12 md:gap-16 xl:grid-cols-[1fr_1.15fr]">
         <div className="flex flex-col gap-8">
           <SectionTitle title="AuditBot's collateral, live.">

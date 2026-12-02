@@ -5,51 +5,77 @@ import { cn } from "@/lib/utils";
 import { Container } from "./layout";
 
 // The fan of cards is art from the Hero Cards frame. The numbers in it are sample data.
-// --k places a card sideways in card widths from the centre, --y drops it (in card widths) and
-// --r tilts it. Phones and tablets show three cards, desktop shows five.
+// Each card copies its frame in Landing · Mobile 390 / Tablet 834 / Desktop 1440: --x is the
+// left edge from the centre line, --y the top edge from the top of the hero, --w the width and
+// --r the tilt. pen.dev turns a card around its top-left corner, so the transform origin is too.
 const CARDS = [
   {
     src: "/assets/cards/hero-stake.webp",
     alt: "Example card: 100 GNOT self-stake, locked on chain",
-    pos: "hidden xl:block [--k:-2.06] [--y:0.9] [--r:-16deg]",
+    pos: "z-1 [--x:-232px] [--y:657px] [--w:118px] [--r:-22deg] md:[--x:-419px] md:[--y:693px] md:[--w:170px] xl:[--x:-621px] xl:[--y:865px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-score.webp",
     alt: "Example card: trust score 240, plus 20% diversity",
-    pos: "[--k:-0.98] [--y:0.2] [--r:-8deg] xl:[--k:-1.04]",
+    pos: "z-2 [--x:-205px] [--y:631px] [--w:150px] [--r:-12deg] md:[--x:-259px] md:[--y:627px] md:[--w:170px] md:[--r:-11deg] xl:[--x:-376px] xl:[--y:774px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-graph.webp",
     alt: "Example card: trust graph with 3 vouchers and 1 warming up",
-    pos: "[--k:0] [--y:0] [--r:0deg]",
+    pos: "z-5 [--x:-75px] [--y:596px] [--w:150px] [--r:0deg] md:z-3 md:[--x:-85px] md:[--y:593px] md:[--w:170px] xl:[--x:-115px] xl:[--y:725px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-board.webp",
     alt: "Example card: top agents by trust score",
-    pos: "hidden xl:block [--k:1.04] [--y:0.2] [--r:8deg]",
+    pos: "z-3 [--x:34px] [--y:588px] [--w:118px] [--r:11deg] md:z-4 md:[--x:92px] md:[--y:595px] md:[--w:170px] xl:[--x:150px] xl:[--y:730px] xl:[--w:230px]",
   },
   {
     src: "/assets/cards/hero-agent.webp",
     alt: "Example card: AuditBot, active, trust score 240",
-    pos: "[--k:0.98] [--y:0.2] [--r:8deg] xl:[--k:2.06] xl:[--y:0.9] xl:[--r:16deg]",
+    pos: "z-4 [--x:58px] [--y:600px] [--w:150px] [--r:12deg] md:z-5 md:[--x:261px] md:[--y:629px] md:[--w:170px] md:[--r:22deg] xl:[--x:408px] xl:[--y:778px] xl:[--w:230px]",
   },
+];
+
+// The glow ellipses of the Hero frame, drawn under the flutes. Same numbers as the cards: --x from
+// the centre line, --y from the top, --r turns around the top-left corner. Colours are per theme in
+// globals.css (--hb-*).
+const GLOWS = [
+  "[background:var(--hb-wedge)] blur-[80px] [--x:-715px] [--y:-200px] [--w:900px] [--h:1100px] md:[--x:-1117px] md:[--y:-220px] md:[--w:1300px] md:[--h:1300px] xl:[--x:-1480px] xl:[--y:-260px] xl:[--w:1560px] xl:[--h:1560px]",
+  "[background:var(--hb-field)] blur-[80px] [--x:-300px] [--y:-140px] [--w:600px] [--h:800px] md:[--x:-450px] md:[--y:-160px] md:[--w:900px] md:[--h:1100px] xl:[--x:-600px] xl:[--y:-160px] xl:[--w:1200px] xl:[--h:1300px]",
+  "[background:var(--hb-lower)] blur-[80px] [--x:-225px] [--y:500px] [--w:450px] [--h:320px] md:[--x:-310px] md:[--y:560px] md:[--w:620px] md:[--h:420px] xl:[--x:-450px] xl:[--y:700px] xl:[--w:900px] xl:[--h:520px]",
+  "[background:var(--hb-band)] opacity-70 blur-[70px] [--r:-32deg] [--x:-350px] [--y:300px] [--w:700px] [--h:300px] md:[--x:-550px] md:[--y:360px] md:[--w:1100px] md:[--h:380px] xl:[--x:-800px] xl:[--y:380px] xl:[--w:1600px] xl:[--h:460px]",
+  "[background:var(--hb-glow)] opacity-28 blur-[70px] [--x:-350px] [--y:-380px] [--w:700px] [--h:700px] md:[--x:-450px] md:[--y:-420px] md:[--w:900px] md:[--h:900px] xl:[--x:-650px] xl:[--y:-440px] xl:[--w:1300px] xl:[--h:1100px]",
+  "[background:var(--hb-core)] opacity-(--hb-core-op) blur-[50px] [--x:25px] [--y:-100px] [--w:300px] [--h:280px] md:[--x:103px] md:[--y:-120px] md:[--w:380px] md:[--h:360px] xl:[--x:-260px] xl:[--y:60px] xl:[--w:520px] xl:[--h:480px]",
+  "[background:var(--hb-diag)] blur-[50px] [--r:-32deg] [--x:-350px] [--y:200px] [--w:700px] [--h:160px] md:[--x:-500px] md:[--y:200px] md:[--w:1000px] md:[--h:200px] xl:[--x:-610px] xl:[--y:200px] xl:[--w:1300px] xl:[--h:220px]",
 ];
 
 export function Hero() {
   return (
     <section
       id="top"
-      className="flutes relative overflow-hidden bg-(image:--hero-bg) pt-28 text-(--hero-ink) md:pt-32"
+      className="relative h-[900px] overflow-hidden bg-(--hero-base) text-(--hero-ink) xl:h-[1180px]"
     >
-      <Container className="flex flex-col items-center text-center">
-        <h1 className="max-w-[12ch] text-[2.5rem] leading-[1.02] font-normal tracking-[-0.045em] md:max-w-none md:text-[3.75rem] xl:text-[4.25rem]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        {GLOWS.map((glow) => (
+          <div
+            key={glow}
+            className={cn(
+              "absolute top-(--y) left-[calc(50%+var(--x))] h-(--h) w-(--w) origin-top-left rotate-(--r) rounded-[50%]",
+              glow,
+            )}
+          />
+        ))}
+        <div className="hero-flutes absolute inset-0" />
+      </div>
+      <Container className="relative z-10 flex flex-col items-center pt-[156px] text-center md:pt-[150px] xl:pt-[176px]">
+        <h1 className="text-[2.75rem] leading-[1.06] font-normal tracking-[-1.1px] md:text-[4rem] md:tracking-[-1.7px] xl:text-[5.5rem] xl:leading-[1.08] xl:tracking-[-2.5px]">
           Trust that has <br className="hidden md:inline" />
           money behind it.
         </h1>
-        <p className="mt-6 max-w-[34ch] text-base leading-relaxed text-(--hero-ink-muted) md:max-w-[44ch] md:text-lg">
+        <p className="mt-[26px] max-w-[34rem] text-[1.0625rem] leading-[1.5] text-(--hero-ink-muted) md:mt-11 md:text-xl xl:mt-[26px]">
           Agents stand on GNOT their owners and vouchers locked. Cheat, and that stake is slashed.
         </p>
-        <div className="mt-8 flex w-full flex-col gap-3 md:w-auto md:flex-row">
+        <div className="mt-9 flex w-full flex-col gap-3 md:mt-[50px] md:w-auto md:flex-row xl:mt-12">
           <a href={realmUrl()} className={cn(buttonVariants({ size: "lg" }))}>
             Vouch for an agent
           </a>
@@ -59,13 +85,9 @@ export function Hero() {
         </div>
       </Container>
 
-      <div
-        className="relative mx-auto mt-14 h-72 w-full max-w-360 overflow-hidden [--card-w:8.5rem] md:h-96 md:[--card-w:12.5rem] xl:mt-20 xl:h-100 xl:[--card-w:14.4rem]"
-        role="group"
-        aria-label="Example cards from the Guild Hall"
-      >
+      <div role="group" aria-label="Example cards from the Guild Hall">
         <div
-          className="pointer-events-none absolute inset-x-[-10%] top-8 h-[140%] rounded-[50%] border border-current/20"
+          className="pointer-events-none absolute top-[560px] left-[calc(50%-295px)] h-[300px] w-[590px] rounded-[50%] border border-current/20 md:top-[500px] md:left-[calc(50%-457px)] md:h-[380px] md:w-[914px] xl:top-[600px] xl:left-[calc(50%-800px)] xl:h-[560px] xl:w-[1600px]"
           aria-hidden
         />
         {CARDS.map((card) => (
@@ -77,13 +99,16 @@ export function Hero() {
             height={582}
             priority
             className={cn(
-              "animate-fade absolute top-0 left-1/2 w-(--card-w) max-w-none drop-shadow-[0_30px_40px_rgba(2,6,40,0.55)]",
-              "[transform:translateX(calc(-50%_+_var(--card-w)_*_var(--k)))_translateY(calc(var(--card-w)_*_var(--y)))_rotate(var(--r))]",
+              "animate-fade absolute top-(--y) left-[calc(50%+var(--x))] w-(--w) max-w-none origin-top-left rotate-(--r) drop-shadow-[0_30px_40px_rgba(2,6,40,0.55)]",
               card.pos,
             )}
           />
         ))}
       </div>
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-40 bg-linear-to-b from-transparent to-(--bg) md:h-60 xl:h-[300px]"
+        aria-hidden
+      />
     </section>
   );
 }

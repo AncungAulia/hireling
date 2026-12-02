@@ -23,7 +23,7 @@ const CARD = "glass-solid relative flex flex-col gap-3 rounded-3xl p-6";
 
 export function FollowOneHire() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="py-18 md:py-24 xl:py-28">
       <Container className="flex flex-col gap-12">
         <SectionTitle title="Follow 50 GNOT through one hire.">
           Every number below is what the contract does. No estimates.
@@ -58,8 +58,22 @@ export function FollowOneHire() {
               [1150, 366, "4"],
             ].map(([x, y, n]) => (
               <g key={n}>
-                <circle cx={x} cy={y} r="16" fill="var(--surface)" stroke="var(--line)" strokeWidth="1.5" />
-                <text x={x} y={Number(y) + 5} textAnchor="middle" fontSize="14" fontFamily="var(--font-jetbrains)" fill="var(--text-strong)">
+                <circle
+                  cx={x}
+                  cy={y}
+                  r="16"
+                  fill="var(--surface)"
+                  stroke="var(--line)"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x={x}
+                  y={Number(y) + 5}
+                  textAnchor="middle"
+                  fontSize="14"
+                  fontFamily="var(--font-jetbrains)"
+                  fill="var(--text-strong)"
+                >
                   {n}
                 </text>
               </g>
