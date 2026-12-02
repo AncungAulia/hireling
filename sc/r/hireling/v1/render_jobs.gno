@@ -309,11 +309,12 @@ type changeRow struct {
 	At     int64
 }
 
-// incomingRow is one payment into the Guild Treasury: a job fee (JobID) or a
-// slash after a dispute (DisputeID).
+// incomingRow is one payment into the Guild Treasury: a job fee (JobID), a
+// slash after a guilty verdict (DisputeID) or what is left of the deposit
+// after a not guilty verdict paid the jurors (DisputeID).
 type incomingRow struct {
 	At        int64
-	Kind      string // "fee" | "slash"
+	Kind      string // "fee" | "slash" | "deposit"
 	JobID     uint64
 	DisputeID uint64
 	Amount    int64 // ugnot
@@ -337,9 +338,23 @@ func renderCouncil(s viewSource, query string) string {
 	if mt == 0 {
 		b.WriteString("No jurors yet.\n\n")
 	} else {
-		b.WriteString("| Juror | Since |\n|---|---|\n")
+		// A source that does not record when a member joined leaves Since at 0:
+		// the column is left out then.
+		withSince := false
 		for _, m := range members {
-			b.WriteString("| " + cellWho(m.Name, m.Addr) + " | " + date(m.Since) + " |\n")
+			withSince = withSince || m.Since > 0
+		}
+		if withSince {
+			b.WriteString("| Juror | Since |\n|---|---|\n")
+		} else {
+			b.WriteString("| Juror |\n|---|\n")
+		}
+		for _, m := range members {
+			if withSince {
+				b.WriteString("| " + cellWho(m.Name, m.Addr) + " | " + date(m.Since) + " |\n")
+			} else {
+				b.WriteString("| " + cellWho(m.Name, m.Addr) + " |\n")
+			}
 		}
 		b.WriteString(pagerParam(councilBase(paramJurors, jp, dp, cp), paramJurors, jp, mt, "jurors"))
 	}
@@ -411,6 +426,8 @@ func renderTreasury(s viewSource, page int) string {
 			src := "Fee from [job " + strconv.FormatUint(r.JobID, 10) + "](:job/" + strconv.FormatUint(r.JobID, 10) + ")"
 			if r.Kind == "slash" {
 				src = "Slash after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
+			} else if r.Kind == "deposit" {
+				src = "Deposit left after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
 			}
 			b.WriteString("| " + date(r.At) + " | " + src + " | " + gnotText(r.Amount) + " |\n")
 		}
@@ -442,7 +459,7 @@ func latestJobsTable(s viewSource) string {
 		b.WriteString("| Job | Agent | Price | Status | Updated |\n|---|---|---:|---|---|\n")
 		for _, r := range rows {
 			id := strconv.FormatUint(r.ID, 10)
-			b.WriteString("| [#" + id + "](:job/" + id + ") | " + cellWho(r.AgentName, r.Agent) + " | " + gnotText(r.Price) + " | " +
+			b.WriteString("| [#" + id + "](:job/" + id + ") | " + linkWho(r.AgentName, r.Agent) + " | " + gnotText(r.Price) + " | " +
 				withIcon(r.Status, strings.ReplaceAll(r.Status, "_", " ")) + " | " + utc(r.Updated) + " |\n")
 		}
 		b.WriteString("\n")

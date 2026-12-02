@@ -27,6 +27,10 @@ import (
 
 const pageSize = 20
 
+// rankingUnavailable is shown on the home page instead of the agent table by a
+// source that cannot rank agents by score without reading every profile.
+const rankingUnavailable = "Ranking by trust score is not on chain yet."
+
 // Actions are TxLinks built with p/moul/txlink/v0. Paid actions carry their
 // amount with SetSend (.send): gnoweb shows it on the transaction page and
 // the user must tick a box before it is added (OQ-9, checked in #6).
@@ -86,6 +90,11 @@ type profileView struct {
 	ReadyToActivate   int   // vouches that finished the warm-up and still wait for Activate, from the realm
 	RequiredSelfStake int64 // ugnot, RequiredSelfStake(bannedAgents) from the realm, never computed here
 	BannedAgents      []nameAddr
+
+	// OwnerCountsOnly is set by a source that knows only how many agents of
+	// the owner were banned (BannedCount), not how many it owns or which.
+	OwnerCountsOnly bool
+	BannedCount     int
 }
 
 // claimRow is a registration claim that waits for the agent key (PRD F1). It is
@@ -167,6 +176,10 @@ type viewSource interface {
 	disputeVotes(id uint64, offset, limit int) ([]voteRow, int)
 	params() paramsView
 	now() int64
+	// rankingNote is empty when topAgents is ranked by score. A source that
+	// cannot rank without reading every profile returns the sentence the home
+	// page shows instead of the table.
+	rankingNote() string
 }
 
 type emptySource struct{}
@@ -190,6 +203,7 @@ func (emptySource) dispute(uint64) (disputeView, bool)             { return disp
 func (emptySource) disputeVotes(uint64, int, int) ([]voteRow, int) { return nil, 0 }
 func (emptySource) params() paramsView                             { return paramsView{} }
 func (emptySource) now() int64                                     { return time.Now().Unix() }
+func (emptySource) rankingNote() string                            { return "" }
 
 var source viewSource = emptySource{}
 
@@ -232,9 +246,10 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString(registerButtons(s.params()) + "\n\n")
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
 
-	b.WriteString("## Top agents\n\n")
 	rows, total := s.topAgents((page-1)*pageSize, pageSize)
-	if total == 0 {
+	if note := s.rankingNote(); note != "" {
+		b.WriteString("## Agents\n\n" + note + "\n\n")
+	} else if b.WriteString("## Top agents\n\n"); total == 0 {
 		b.WriteString("No agents yet. Register one and it shows here once it has stake.\n\n")
 	} else {
 		if page == 1 {
@@ -368,10 +383,10 @@ func renderAgent(s viewSource, raw string, page int) string {
 	}
 
 	if isAgent {
-		b.WriteString("## Jobs\n\n")
+		b.WriteString("## Open jobs\n\n")
 		jobs, jt := s.jobsOf(addr, 0, pageSize)
 		if jt == 0 {
-			b.WriteString("No jobs yet.\n\n")
+			b.WriteString("No open jobs.\n\n")
 		} else {
 			b.WriteString("| Job | Price | Status | Updated |\n|---|---:|---|---|\n")
 			for _, j := range jobs {
@@ -385,9 +400,14 @@ func renderAgent(s viewSource, raw string, page int) string {
 
 		b.WriteString("## Owner history\n\n")
 		line := who(v.OwnerName, v.Owner) + " owns " + plural(v.OwnedAgents, "agent") + ". "
-		if len(v.BannedAgents) == 0 {
+		switch {
+		case v.OwnerCountsOnly && v.BannedCount == 0:
+			line = who(v.OwnerName, v.Owner) + " has had no agent banned."
+		case v.OwnerCountsOnly:
+			line = who(v.OwnerName, v.Owner) + " has had " + plural(v.BannedCount, "agent") + " banned."
+		case len(v.BannedAgents) == 0:
 			line += "None has been banned."
-		} else {
+		default:
 			names := make([]string, 0, len(v.BannedAgents))
 			for _, a := range v.BannedAgents {
 				names = append(names, who(a.Name, a.Addr))

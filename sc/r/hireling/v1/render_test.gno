@@ -50,6 +50,8 @@ func (f *fakeSource) stats() homeStats {
 	}
 }
 
+func (f *fakeSource) rankingNote() string { return "" }
+
 func (f *fakeSource) topAgents(offset, limit int) ([]agentRow, int) {
 	return window(f.agents, offset, limit), len(f.agents)
 }
@@ -242,7 +244,7 @@ func TestRenderMemberHasNoJobsOrHire(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "Member, active."))
 		uassert.True(t, strings.Contains(out, `label="Vouch 1 GNOT"`))
 		uassert.False(t, strings.Contains(out, `label="Hire for`))
-		uassert.False(t, strings.Contains(out, "## Jobs"))
+		uassert.False(t, strings.Contains(out, "## Open jobs"))
 		uassert.False(t, strings.Contains(out, "Capacity for new jobs"))
 		uassert.False(t, strings.Contains(out, "locked"))
 		uassert.False(t, strings.Contains(svgs(t, out)[0], "capacity for new jobs"))
