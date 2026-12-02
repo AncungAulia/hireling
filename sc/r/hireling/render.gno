@@ -37,7 +37,7 @@ const pageSize = 20
 type homeStats struct {
 	TotalStake     int64 // ugnot
 	OwnerStake     int64 // ugnot, self-stake of all profiles
-	BackerStake    int64 // ugnot, vouched by others
+	VoucherStake   int64 // ugnot, vouched by others
 	Profiles       int
 	Agents         int
 	Members        int
@@ -53,31 +53,31 @@ type agentRow struct {
 	Name     string
 	Score    int64
 	Stake    int64 // ugnot, total at stake
-	Backers  int   // backers counted
+	Vouchers int   // vouchers counted
 	JobsDone int
 }
 
 type profileView struct {
-	Addr           address
-	Kind           string // "agent" | "member"
-	Name           string
-	Desc           string
-	Status         string // "pending" | "active" | "inactive" | "banned"
-	Owner          address
-	OwnerName      string
-	SelfStake      int64 // ugnot
-	TotalStake     int64 // ugnot
-	Score          int64
-	Counted        int // backers counted for the diversity bonus
-	BonusPct       int // diversity bonus, percent
-	StrikePct      int // strike factor, percent (100 = no penalty)
-	Strikes        int
-	CapacityLeft   int64 // ugnot
-	JobsDone       int
-	ActiveBackers  int // backers whose stake counts now, owner excluded
-	WarmingBackers int // backers still in warm-up
-	OwnedAgents    int
-	BannedAgents   []nameAddr
+	Addr            address
+	Kind            string // "agent" | "member"
+	Name            string
+	Desc            string
+	Status          string // "pending" | "active" | "inactive" | "banned"
+	Owner           address
+	OwnerName       string
+	SelfStake       int64 // ugnot
+	TotalStake      int64 // ugnot
+	Score           int64
+	Counted         int // vouchers counted for the diversity bonus
+	BonusPct        int // diversity bonus, percent
+	StrikePct       int // strike factor, percent (100 = no penalty)
+	Strikes         int
+	CapacityLeft    int64 // ugnot
+	JobsDone        int
+	ActiveVouchers  int // vouchers whose stake counts now, owner excluded
+	WarmingVouchers int // vouchers still in warm-up
+	OwnedAgents     int
+	BannedAgents    []nameAddr
 }
 
 type nameAddr struct {
@@ -85,7 +85,7 @@ type nameAddr struct {
 	Addr address
 }
 
-type backerRow struct {
+type voucherRow struct {
 	Addr    address
 	Name    string
 	Amount  int64  // ugnot
@@ -106,7 +106,7 @@ type vouchRow struct {
 	Name    string
 	Stake   int64  // ugnot
 	Status  string // "active" | "warmup" | "unbonding"
-	At      int64  // unix, as in backerRow
+	At      int64  // unix, as in voucherRow
 	Rewards int64  // ugnot earned
 }
 
@@ -119,21 +119,21 @@ type paramsView struct {
 	WarmupDays         int
 	UnbondDays         int
 	FeeOwnerPct        int
-	FeeBackerPct       int
+	FeeVoucherPct      int
 	FeeTreasuryPct     int
 	SlashJobMultiplier int
-	BackerSlashPct     int
+	VoucherSlashPct    int
 	StrikeLimit        int
 }
 
 // viewSource is what Render needs from the realm state. Lists are paged
-// by the source, so a page never walks an unbounded collection. backers
-// lists the owner first, then the other backers by stake, largest first.
+// by the source, so a page never walks an unbounded collection. vouchers
+// lists the owner first, then the other vouchers by stake, largest first.
 type viewSource interface {
 	stats() homeStats
 	topAgents(offset, limit int) ([]agentRow, int)
 	profile(addr address) (profileView, bool)
-	backers(addr address, offset, limit int) ([]backerRow, int)
+	vouchers(addr address, offset, limit int) ([]voucherRow, int)
 	jobsOf(addr address, offset, limit int) ([]jobRow, int)
 	portfolio(addr address, offset, limit int) ([]vouchRow, int)
 	pendingRewards(addr address) int64
@@ -143,15 +143,15 @@ type viewSource interface {
 
 type emptySource struct{}
 
-func (emptySource) stats() homeStats                              { return homeStats{} }
-func (emptySource) topAgents(int, int) ([]agentRow, int)          { return nil, 0 }
-func (emptySource) profile(address) (profileView, bool)           { return profileView{}, false }
-func (emptySource) backers(address, int, int) ([]backerRow, int)  { return nil, 0 }
-func (emptySource) jobsOf(address, int, int) ([]jobRow, int)      { return nil, 0 }
-func (emptySource) portfolio(address, int, int) ([]vouchRow, int) { return nil, 0 }
-func (emptySource) pendingRewards(address) int64                  { return 0 }
-func (emptySource) params() paramsView                            { return paramsView{} }
-func (emptySource) now() int64                                    { return time.Now().Unix() }
+func (emptySource) stats() homeStats                               { return homeStats{} }
+func (emptySource) topAgents(int, int) ([]agentRow, int)           { return nil, 0 }
+func (emptySource) profile(address) (profileView, bool)            { return profileView{}, false }
+func (emptySource) vouchers(address, int, int) ([]voucherRow, int) { return nil, 0 }
+func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil, 0 }
+func (emptySource) portfolio(address, int, int) ([]vouchRow, int)  { return nil, 0 }
+func (emptySource) pendingRewards(address) int64                   { return 0 }
+func (emptySource) params() paramsView                             { return paramsView{} }
+func (emptySource) now() int64                                     { return time.Now().Unix() }
 
 var source viewSource = emptySource{}
 
@@ -198,11 +198,11 @@ func renderHome(s viewSource, page int) string {
 			}
 			b.WriteString(image(boardAlt(top), boardSVG(top)) + "\n\n")
 		}
-		b.WriteString("| # | Agent | Score | At stake | Backers | Jobs done |\n|---|---|---:|---:|---:|---:|\n")
+		b.WriteString("| # | Agent | Score | At stake | Vouchers | Jobs done |\n|---|---|---:|---:|---:|---:|\n")
 		for i, r := range rows {
 			rank := (page-1)*pageSize + i + 1
 			b.WriteString("| #" + strconv.Itoa(rank) + " | " + linkWho(r.Name, r.Addr) + " | **" + itoa(r.Score) + "** | " +
-				gnot(r.Stake) + " | " + strconv.Itoa(r.Backers) + " | " + strconv.Itoa(r.JobsDone) + " |\n")
+				gnot(r.Stake) + " | " + strconv.Itoa(r.Vouchers) + " | " + strconv.Itoa(r.JobsDone) + " |\n")
 		}
 		b.WriteString(pagerLinks(":", page, total, "agents"))
 	}
@@ -216,10 +216,10 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("| Minimum vouch | " + gnot(p.MinVouch) + " |\n")
 	b.WriteString("| Vouch warm-up | " + plural(p.WarmupDays, "day") + " |\n")
 	b.WriteString("| Unbond wait | " + plural(p.UnbondDays, "day") + " |\n")
-	b.WriteString("| Fee split, owner, backers, treasury | " + strconv.Itoa(p.FeeOwnerPct) + "%, " +
-		strconv.Itoa(p.FeeBackerPct) + "%, " + strconv.Itoa(p.FeeTreasuryPct) + "% |\n")
+	b.WriteString("| Fee split, owner, vouchers, treasury | " + strconv.Itoa(p.FeeOwnerPct) + "%, " +
+		strconv.Itoa(p.FeeVoucherPct) + "%, " + strconv.Itoa(p.FeeTreasuryPct) + "% |\n")
 	b.WriteString("| Slash if guilty | " + strconv.Itoa(p.SlashJobMultiplier) + " × price from the owner, " +
-		strconv.Itoa(p.BackerSlashPct) + "% from each backer |\n\n")
+		strconv.Itoa(p.VoucherSlashPct) + "% from each voucher |\n\n")
 	b.WriteString("The rules are constants in an immutable package. Nobody can change them, including the team.\n")
 	b.WriteString(footer())
 	return b.String()
@@ -265,16 +265,16 @@ func renderAgent(s viewSource, raw string, page int) string {
 			}
 		}
 		b.WriteString("Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.\n\n")
-		b.WriteString(alert("TIP", "Vouching puts your GNOT behind this profile. If it is found guilty, each backer loses "+
-			strconv.Itoa(p.BackerSlashPct)+"% and the owner loses "+strconv.Itoa(p.SlashJobMultiplier)+"× the job price."))
+		b.WriteString(alert("TIP", "Vouching puts your GNOT behind this profile. If it is found guilty, each voucher loses "+
+			strconv.Itoa(p.VoucherSlashPct)+"% and the owner loses "+strconv.Itoa(p.SlashJobMultiplier)+"× the job price."))
 	}
 
-	graphRows, graphTotal := s.backers(addr, 0, graphMaxNodes)
+	graphRows, graphTotal := s.vouchers(addr, 0, graphMaxNodes)
 	b.WriteString(image(graphAlt(v, graphTotal), graphSVG(v, graphRows, graphTotal)) + "\n\n")
 
 	b.WriteString("## Score " + itoa(v.Score) + "\n\n| Part | Value |\n|---|---:|\n")
 	b.WriteString("| Total at stake | " + gnot(v.TotalStake) + " |\n")
-	b.WriteString("| Backers counted (" + gnot(p.DiversityThreshold) + " or more) | " + strconv.Itoa(v.Counted) + " |\n")
+	b.WriteString("| Vouchers counted (" + gnot(p.DiversityThreshold) + " or more) | " + strconv.Itoa(v.Counted) + " |\n")
 	b.WriteString("| Diversity bonus | +" + strconv.Itoa(v.BonusPct) + "% |\n")
 	b.WriteString("| Strikes | " + strconv.Itoa(v.Strikes) + " of " + strconv.Itoa(p.StrikeLimit) + " |\n")
 	if isAgent {
@@ -284,12 +284,12 @@ func renderAgent(s viewSource, raw string, page int) string {
 		" × " + pctFactor(v.StrikePct) + ") = " + itoa(v.Score) + "\n\n")
 
 	now := s.now()
-	b.WriteString("## Backers\n\n")
-	rows, total := s.backers(addr, (page-1)*pageSize, pageSize)
+	b.WriteString("## Vouchers\n\n")
+	rows, total := s.vouchers(addr, (page-1)*pageSize, pageSize)
 	if total == 0 {
-		b.WriteString("No backers yet.\n\n")
+		b.WriteString("No vouchers yet.\n\n")
 	} else {
-		b.WriteString("| Backer | Stake | Status |\n|---|---:|---|\n")
+		b.WriteString("| Voucher | Stake | Status |\n|---|---:|---|\n")
 		for _, r := range rows {
 			name := cellWho(r.Name, r.Addr)
 			if r.IsOwner {
@@ -297,7 +297,7 @@ func renderAgent(s viewSource, raw string, page int) string {
 			}
 			b.WriteString("| " + name + " | " + gnot(r.Amount) + " | " + stakeStatus(r.Status, r.At, now) + " |\n")
 		}
-		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "backers"))
+		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "vouchers"))
 	}
 
 	if isAgent {
@@ -343,10 +343,10 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	if registered {
 		b.WriteString("# " + title(v.Name, addr) + "\n\n")
 	} else {
-		b.WriteString("# Backer\n\n")
+		b.WriteString("# Voucher\n\n")
 	}
 	if total == 0 {
-		b.WriteString("`" + short(addr) + "`  Backs no agents yet.\n" + footer())
+		b.WriteString("`" + short(addr) + "`  Vouches for no agents yet.\n" + footer())
 		return b.String()
 	}
 	var sum int64
@@ -358,11 +358,11 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	if total > len(rows) {
 		stakeText = gnot(sum) + " on this page"
 	}
-	b.WriteString("`" + short(addr) + "`  Backs " + plural(total, "agent") + " with " + stakeText + ". " +
+	b.WriteString("`" + short(addr) + "`  Vouches for " + plural(total, "agent") + " with " + stakeText + ". " +
 		gnot(ready) + " ready to withdraw.\n\n")
 
 	now := s.now()
-	b.WriteString("## Agents backed\n\n| Agent | Stake | Status | Rewards earned |\n|---|---:|---|---:|\n")
+	b.WriteString("## Agents vouched for\n\n| Agent | Stake | Status | Rewards earned |\n|---|---:|---|---:|\n")
 	for _, r := range rows {
 		b.WriteString("| " + linkWho(r.Name, r.Agent) + " | " + gnot(r.Stake) + " | " +
 			stakeStatus(r.Status, r.At, now) + " | " + gnot(r.Rewards) + " |\n")
@@ -374,8 +374,8 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	} else {
 		b.WriteString("Nothing to withdraw yet.\n\n")
 	}
-	b.WriteString(alert("NOTE", "A guilty verdict cuts "+strconv.Itoa(s.params().BackerSlashPct)+
-		"% of each backer's stake, including stake that is still warming up or unbonding."))
+	b.WriteString(alert("NOTE", "A guilty verdict cuts "+strconv.Itoa(s.params().VoucherSlashPct)+
+		"% of each voucher's stake, including stake that is still warming up or unbonding."))
 	b.WriteString(footer())
 	return b.String()
 }

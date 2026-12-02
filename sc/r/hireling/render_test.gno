@@ -26,7 +26,7 @@ var (
 type fakeSource struct {
 	agents   []agentRow
 	profiles map[address]profileView
-	backs    map[address][]backerRow
+	vouches  map[address][]voucherRow
 	jobs     map[address][]jobRow
 	folio    map[address][]vouchRow
 	rewards  map[address]int64
@@ -34,7 +34,7 @@ type fakeSource struct {
 
 func (f *fakeSource) stats() homeStats {
 	return homeStats{
-		TotalStake: 12_480 * gnotU, OwnerStake: 3_120 * gnotU, BackerStake: 9_360 * gnotU,
+		TotalStake: 12_480 * gnotU, OwnerStake: 3_120 * gnotU, VoucherStake: 9_360 * gnotU,
 		Profiles: 38, Agents: 24, Members: 14, JobsDone: 112, JobsInProgress: 9, JobsDisputed: 3,
 		Treasury:      64_500_000,
 		TreasuryTrail: []int64{5 * gnotU, 12 * gnotU, 20 * gnotU, 32 * gnotU, 62 * gnotU, 64_500_000},
@@ -50,8 +50,8 @@ func (f *fakeSource) profile(a address) (profileView, bool) {
 	return v, ok
 }
 
-func (f *fakeSource) backers(a address, offset, limit int) ([]backerRow, int) {
-	rows := f.backs[a]
+func (f *fakeSource) vouchers(a address, offset, limit int) ([]voucherRow, int) {
+	rows := f.vouches[a]
 	end := offset + limit
 	if offset > len(rows) {
 		offset = len(rows)
@@ -75,8 +75,8 @@ func (f *fakeSource) pendingRewards(a address) int64 { return f.rewards[a] }
 func (f *fakeSource) params() paramsView {
 	return paramsView{
 		MinSelfStake: 10 * gnotU, MinVouch: 1 * gnotU, MinJobPrice: 1 * gnotU, DefaultDeadline: 7, DiversityThreshold: 1 * gnotU,
-		WarmupDays: 3, UnbondDays: 7, FeeOwnerPct: 80, FeeBackerPct: 15, FeeTreasuryPct: 5,
-		SlashJobMultiplier: 2, BackerSlashPct: 10, StrikeLimit: 3,
+		WarmupDays: 3, UnbondDays: 7, FeeOwnerPct: 80, FeeVoucherPct: 15, FeeTreasuryPct: 5,
+		SlashJobMultiplier: 2, VoucherSlashPct: 10, StrikeLimit: 3,
 	}
 }
 
@@ -95,17 +95,17 @@ func window(rows []agentRow, offset, limit int) []agentRow {
 
 func example() *fakeSource {
 	return &fakeSource{
-		agents: []agentRow{{Addr: auditBot, Name: "AuditBot", Score: 240, Stake: 400 * gnotU, Backers: 2, JobsDone: 14}},
+		agents: []agentRow{{Addr: auditBot, Name: "AuditBot", Score: 240, Stake: 400 * gnotU, Vouchers: 2, JobsDone: 14}},
 		profiles: map[address]profileView{
 			auditBot: {
 				Addr: auditBot, Kind: "agent", Name: "AuditBot", Desc: "Reviews Gno realms against the security checklist.",
 				Status: "active", Owner: alice, OwnerName: "Alice", SelfStake: 100 * gnotU, TotalStake: 400 * gnotU, Score: 240,
 				Counted: 2, BonusPct: 20, StrikePct: 100, CapacityLeft: 100 * gnotU, JobsDone: 14, OwnedAgents: 1,
-				ActiveBackers: 2, WarmingBackers: 1,
+				ActiveVouchers: 2, WarmingVouchers: 1,
 			},
 			bob: {Addr: bob, Kind: "member", Name: "Bob", Status: "active", SelfStake: 10 * gnotU, TotalStake: 10 * gnotU, Score: 100, StrikePct: 100},
 		},
-		backs: map[address][]backerRow{
+		vouches: map[address][]voucherRow{
 			auditBot: {
 				{Addr: alice, Name: "Alice", Amount: 100 * gnotU, Status: "active", IsOwner: true},
 				{Addr: bob, Name: "Bob", Amount: 200 * gnotU, Status: "active"},
@@ -160,37 +160,37 @@ func TestRenderHomeEmpty(t *testing.T) {
 func TestRenderHomeWithAgents(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("")
-		uassert.True(t, strings.Contains(out, "![12,480 GNOT at stake, 9,360 from backers. 38 profiles, 24 agents and 14 members. 112 jobs done, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.]("))
+		uassert.True(t, strings.Contains(out, "![12,480 GNOT at stake, 9,360 from vouchers. 38 profiles, 24 agents and 14 members. 112 jobs done, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.]("))
 		uassert.True(t, strings.Contains(out, "| #1 | [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+" | **240** | 400 GNOT | 2 | 14 |"))
 		uassert.True(t, strings.Contains(out, `$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />`))
 		uassert.True(t, strings.Contains(out, `$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />`))
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Testnet only. For this demo, the council that judges disputes is the Hireling team.\n"))
-		uassert.True(t, strings.Contains(out, "| Fee split, owner, backers, treasury | 80%, 15%, 5% |"))
+		uassert.True(t, strings.Contains(out, "| Fee split, owner, vouchers, treasury | 80%, 15%, 5% |"))
 		images := svgs(t, out)
 		urequire.Equal(t, 3, len(images)) // banner, stats, board
 		uassert.True(t, strings.Contains(images[1], ">12,480</text>"))
 		uassert.True(t, strings.Contains(images[1], "prefers-color-scheme:dark"))
-		uassert.True(t, strings.Contains(images[1], ">75% put in by backers</text>"))
+		uassert.True(t, strings.Contains(images[1], ">75% put in by vouchers</text>"))
 		uassert.True(t, strings.Contains(images[2], ">"+short(auditBot)+"</text>"))
 	})
 }
 
-func TestRenderAgentShowsScoreAndBackers(t *testing.T) {
+func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + auditBot.String())
 		uassert.True(t, strings.HasPrefix(out, "# AuditBot\n"))
 		uassert.True(t, strings.Contains(out, tick+short(auditBot)+tick+"  Agent, active."))
 		uassert.True(t, strings.Contains(out, "Owned by Alice "+tick+short(alice)+tick+"."))
-		uassert.True(t, strings.Contains(out, "![Trust score 240 for "+short(auditBot)+". 400 GNOT at stake, 100 from the owner and 300 from backers."))
+		uassert.True(t, strings.Contains(out, "![Trust score 240 for "+short(auditBot)+". 400 GNOT at stake, 100 from the owner and 300 from vouchers."))
 		uassert.True(t, strings.Contains(out, `$help&func=Vouch&.send=1000000ugnot&target=`+auditBot.String()+`" label="Vouch 1 GNOT" variant="info" />`))
 		uassert.True(t, strings.Contains(out, `label="Vouch 10 GNOT" variant="outline"`))
 		uassert.True(t, strings.Contains(out, `label="Vouch 50 GNOT" variant="outline"`))
 		uassert.True(t, strings.Contains(out, `$help&func=CreateJob&.send=1000000ugnot&agent=`+auditBot.String()+`&deadlineDays=7" label="Hire for 1 GNOT"`))
 		uassert.True(t, strings.Contains(out, `label="Hire for 50 GNOT"`))
 		uassert.True(t, strings.Contains(out, "Nothing is sent until you confirm it there."))
-		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind this profile. If it is found guilty, each backer loses 10% and the owner loses 2× the job price."))
+		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind this profile. If it is found guilty, each voucher loses 10% and the owner loses 2× the job price."))
 		uassert.True(t, strings.Contains(out, "## Score 240"))
-		uassert.True(t, strings.Contains(out, "| Backers counted (1 GNOT or more) | 2 |"))
+		uassert.True(t, strings.Contains(out, "| Vouchers counted (1 GNOT or more) | 2 |"))
 		uassert.True(t, strings.Contains(out, "score = floor(√400 × 10 × 1.2 × 1.0) = 240"))
 		uassert.True(t, strings.Contains(out, "| Alice "+tick+short(alice)+tick+` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |`))
 		uassert.True(t, strings.Contains(out, "| "+tick+short(newbie)+tick+` | 48 GNOT | <gno-icon name="alarm" /> warm-up, counts in 2 days |`))
@@ -259,19 +259,19 @@ func TestRenderUnknownRoute(t *testing.T) {
 	uassert.True(t, strings.HasPrefix(Render("nope"), "# Page not found\n"))
 }
 
-func TestRenderPagesBackers(t *testing.T) {
+func TestRenderPagesVouchers(t *testing.T) {
 	s := example()
-	var rows []backerRow
+	var rows []voucherRow
 	for i := 0; i < 45; i++ {
-		rows = append(rows, backerRow{Addr: testutils.TestAddress("b" + strconv.Itoa(i)), Amount: gnotU, Status: "active"})
+		rows = append(rows, voucherRow{Addr: testutils.TestAddress("b" + strconv.Itoa(i)), Amount: gnotU, Status: "active"})
 	}
-	s.backs[auditBot] = rows
+	s.vouches[auditBot] = rows
 	base := ":agent/" + auditBot.String()
 	row := `| 1 GNOT | <gno-icon name="check-circle" /> active |`
 	withSource(s, func() {
 		p1 := Render("agent/" + auditBot.String())
 		uassert.Equal(t, 20, strings.Count(p1, row))
-		uassert.True(t, strings.Contains(p1, "Page 1 of 3.  [Next 20 backers]("+base+"?page=2)"))
+		uassert.True(t, strings.Contains(p1, "Page 1 of 3.  [Next 20 vouchers]("+base+"?page=2)"))
 		p3 := Render("agent/" + auditBot.String() + "?page=3")
 		uassert.Equal(t, 5, strings.Count(p3, row))
 		uassert.True(t, strings.Contains(p3, "[Previous]("+base+"?page=2)"))
@@ -299,7 +299,7 @@ func TestRenderVoucherPortfolio(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("voucher/" + bob.String())
 		uassert.True(t, strings.HasPrefix(out, "# Bob\n"))
-		uassert.True(t, strings.Contains(out, "Backs 1 agent with 200 GNOT. 3.4 GNOT ready to withdraw."))
+		uassert.True(t, strings.Contains(out, "Vouches for 1 agent with 200 GNOT. 3.4 GNOT ready to withdraw."))
 		uassert.True(t, strings.Contains(out, "| [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 200 GNOT | <gno-icon name="check-circle" /> active | 3 GNOT |`))
 		uassert.True(t, strings.Contains(out, `$help&func=Withdraw" label="Withdraw 3.4 GNOT" variant="success" />`))
 	})
@@ -308,8 +308,8 @@ func TestRenderVoucherPortfolio(t *testing.T) {
 func TestRenderVoucherEmpty(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("voucher/" + newbie.String())
-		uassert.True(t, strings.HasPrefix(out, "# Backer\n"))
-		uassert.True(t, strings.Contains(out, "Backs no agents yet."))
+		uassert.True(t, strings.HasPrefix(out, "# Voucher\n"))
+		uassert.True(t, strings.Contains(out, "Vouches for no agents yet."))
 	})
 }
 
@@ -330,7 +330,7 @@ func TestRenderEscapesUserText(t *testing.T) {
 		v.Name, v.Desc, v.OwnerName = name, name, name
 		s.profiles[auditBot] = v
 		s.agents[0].Name = name
-		s.backs[auditBot][1].Name = name
+		s.vouches[auditBot][1].Name = name
 		withSource(s, func() {
 			for _, out := range []string{Render("agent/" + auditBot.String()), Render("")} {
 				uassert.False(t, strings.Contains(out, "[Approve]("), name)
@@ -401,7 +401,7 @@ func TestRingPoint(t *testing.T) {
 func TestTrustGraphOnAgentPage(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + auditBot.String())
-		uassert.True(t, strings.Contains(out, "![Trust graph of "+short(auditBot)+", score 240, 4 backers including the owner, 400 GNOT at stake]("))
+		uassert.True(t, strings.Contains(out, "![Trust graph of "+short(auditBot)+", score 240, 4 vouchers including the owner, 400 GNOT at stake]("))
 		images := svgs(t, out)
 		urequire.Equal(t, 2, len(images)) // score card, graph
 		g := images[1]
@@ -418,10 +418,10 @@ func TestTrustGraphOnAgentPage(t *testing.T) {
 
 func TestTrustGraphCapsNodes(t *testing.T) {
 	v := example().profiles[auditBot]
-	var rows []backerRow
-	rows = append(rows, backerRow{Addr: alice, Amount: 100 * gnotU, Status: "active", IsOwner: true})
+	var rows []voucherRow
+	rows = append(rows, voucherRow{Addr: alice, Amount: 100 * gnotU, Status: "active", IsOwner: true})
 	for i := 0; i < 11; i++ {
-		rows = append(rows, backerRow{Addr: testutils.TestAddress("g" + strconv.Itoa(i)), Amount: int64(60-i) * gnotU, Status: "active"})
+		rows = append(rows, voucherRow{Addr: testutils.TestAddress("g" + strconv.Itoa(i)), Amount: int64(60-i) * gnotU, Status: "active"})
 	}
 	g := graphSVG(v, rows, 30)
 	uassert.True(t, strings.Contains(g, ">+19</text>"))
@@ -434,9 +434,9 @@ func TestTrustGraphCapsNodes(t *testing.T) {
 func TestTrustGraphStates(t *testing.T) {
 	v := example().profiles[auditBot]
 	v.Status = "banned"
-	g := graphSVG(v, []backerRow{{Addr: alice, Amount: 100 * gnotU, Status: "active", IsOwner: true}}, 1)
+	g := graphSVG(v, []voucherRow{{Addr: alice, Amount: 100 * gnotU, Status: "active", IsOwner: true}}, 1)
 	uassert.True(t, strings.Contains(g, `fill="#3A3F55" stroke="#FF7A7A" stroke-width="3"`))
-	uassert.True(t, strings.Contains(g, ">No backers yet</text>"))
+	uassert.True(t, strings.Contains(g, ">No vouchers yet</text>"))
 }
 
 func TestIsqrt(t *testing.T) {
