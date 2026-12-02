@@ -1,3 +1,5 @@
+import type { ProfileInfo } from "./qeval";
+
 export type JobStatus =
   | "open"
   | "in_progress"
@@ -40,7 +42,8 @@ export interface Job {
  * - `acceptJob` and `deliver` resolve only after the tx is committed in a
  *   block (broadcast-commit). Reads made after they resolve reflect the new
  *   state.
- * - They throw if the tx fails or its commit is unknown.
+ * - They throw if the tx fails or its commit is unknown. A thrown error does not prove the tx
+ *   was not committed (a response can be lost): callers re-read the job before any retry.
  * - Error messages must never contain the signed tx, the mnemonic or key
  *   material, because the runner logs `err.message`.
  */
@@ -50,6 +53,15 @@ export interface HirelingChain {
   openJobIds(agent: string): Promise<bigint[]>;
   /** Realm JobJSON, parsed. */
   job(id: bigint): Promise<Job>;
+  /** Realm ProfileJSON of the agent: status and capacityLeft. */
+  profile(agent: string): Promise<ProfileInfo>;
+  /** ugnot balance of an address (bank query). */
+  balance(address: string): Promise<bigint>;
+  /**
+   * ugnot the agent wallet must hold before accepting a job: the AcceptJob fee and max deposit
+   * plus a later Deliver fee and max deposit, with a margin. Refunds are not counted.
+   */
+  requiredBalance(): Promise<bigint>;
   /** Returns the tx hash; throws on chain panic. */
   acceptJob(id: bigint): Promise<string>;
   /** Returns the tx hash; throws on chain panic. */

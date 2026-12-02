@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { AuditReviewer } from "../src/audit";
-import type { Auditor } from "../src/llm";
+import { BriefRejected, type Auditor } from "../src/llm";
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 
@@ -24,11 +24,37 @@ function setup(opts: { files?: { name: string; content: string }[]; cut?: string
 }
 
 describe("AuditReviewer", () => {
-  test("no realm in the brief: delivers a fixed message and never calls the LLM", async () => {
+  test("no realm in the brief: check and review reject it, never call the LLM, never deliver text", async () => {
     const { reviewer, audits, queried } = setup();
-    expect(await reviewer.review("please look at my code")).toBe("Brief does not name a realm.");
+    await expect(reviewer.check("please look at my code")).rejects.toBeInstanceOf(BriefRejected);
+    await expect(reviewer.review("please look at my code")).rejects.toBeInstanceOf(BriefRejected);
     expect(audits).toHaveLength(0);
     expect(queried).toHaveLength(0);
+  });
+
+  test("two realms in the brief are rejected too", async () => {
+    const { reviewer } = setup();
+    await expect(reviewer.check("compare gno.land/r/a/b with gno.land/r/c/d")).rejects.toBeInstanceOf(BriefRejected);
+  });
+
+  test("check reads the source and passes when it is readable", async () => {
+    const { reviewer, queried, audits } = setup();
+    await reviewer.check("audit gno.land/r/a/b");
+    expect(queried).toEqual(["gno.land/r/a/b"]);
+    expect(audits).toHaveLength(0);
+  });
+
+  test("check fails with a plain error (not BriefRejected) when the source is unreadable", async () => {
+    const llm: Auditor = { audit: async () => ({ findings: [], verdict: "" }) };
+    const reviewer = new AuditReviewer({
+      llm,
+      fetchSource: async () => {
+        throw new Error("source: cannot read realm");
+      },
+    });
+    const err = (await reviewer.check("audit gno.land/r/a/b").catch((e: Error) => e)) as Error;
+    expect(err.message).toBe("source: cannot read realm");
+    expect(err).not.toBeInstanceOf(BriefRejected);
   });
 
   test("fetches the named realm, audits, renders findings", async () => {

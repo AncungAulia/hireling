@@ -72,3 +72,86 @@ describe("loadConfig", () => {
     expect(msg).not.toContain("turbo-secret");
   });
 });
+
+describe("loadConfig: gas, deposits, backoff and state", () => {
+  test("defaults", () => {
+    const c = loadConfig(fullEnv);
+    expect(c.tx).toEqual({
+      gasWanted: 15_000_000n,
+      gasFeeMarginPct: 50,
+      gasFeeMaxUgnot: 100_000n,
+      acceptMaxDepositUgnot: 200_000n,
+      deliverMaxDepositUgnot: 400_000n,
+      simulate: true,
+    });
+    expect(c.backoff).toEqual({ baseS: 30, maxS: 600 });
+    expect(c.maxSendAttempts).toBe(5);
+    expect(c.maxReviewAttempts).toBe(3);
+    expect(c.stateFile).toBe(".state/attempts.json");
+  });
+
+  test("every value can be set", () => {
+    const c = loadConfig({
+      ...fullEnv,
+      GAS_WANTED: "20000000",
+      GAS_FEE_MARGIN_PCT: "10",
+      GAS_FEE_MAX_UGNOT: "50000",
+      ACCEPT_MAX_DEPOSIT_UGNOT: "1",
+      DELIVER_MAX_DEPOSIT_UGNOT: "2",
+      SIMULATE_TXS: "false",
+      BACKOFF_BASE_S: "5",
+      BACKOFF_MAX_S: "50",
+      MAX_SEND_ATTEMPTS: "7",
+      MAX_REVIEW_ATTEMPTS: "2",
+      STATE_FILE: "/var/lib/bot/state.json",
+    });
+    expect(c.tx).toEqual({
+      gasWanted: 20_000_000n,
+      gasFeeMarginPct: 10,
+      gasFeeMaxUgnot: 50_000n,
+      acceptMaxDepositUgnot: 1n,
+      deliverMaxDepositUgnot: 2n,
+      simulate: false,
+    });
+    expect(c.backoff).toEqual({ baseS: 5, maxS: 50 });
+    expect(c.maxSendAttempts).toBe(7);
+    expect(c.maxReviewAttempts).toBe(2);
+    expect(c.stateFile).toBe("/var/lib/bot/state.json");
+  });
+
+  test("rejects bad numbers and names the variable, not the value", () => {
+    for (const k of [
+      "GAS_WANTED",
+      "GAS_FEE_MARGIN_PCT",
+      "GAS_FEE_MAX_UGNOT",
+      "ACCEPT_MAX_DEPOSIT_UGNOT",
+      "DELIVER_MAX_DEPOSIT_UGNOT",
+      "BACKOFF_BASE_S",
+      "BACKOFF_MAX_S",
+      "MAX_SEND_ATTEMPTS",
+      "MAX_REVIEW_ATTEMPTS",
+    ]) {
+      for (const bad of ["abc", "-1", "1.5"]) {
+        let msg = "";
+        try {
+          loadConfig({ ...fullEnv, [k]: bad });
+        } catch (e) {
+          msg = (e as Error).message;
+        }
+        expect(msg).toContain(k);
+      }
+    }
+    expect(() => loadConfig({ ...fullEnv, GAS_WANTED: "0" })).toThrow("GAS_WANTED");
+    expect(() => loadConfig({ ...fullEnv, MAX_SEND_ATTEMPTS: "0" })).toThrow("MAX_SEND_ATTEMPTS");
+    expect(() => loadConfig({ ...fullEnv, BACKOFF_BASE_S: "0" })).toThrow("BACKOFF_BASE_S");
+  });
+
+  test("the maximum backoff cannot be below the first delay", () => {
+    expect(() => loadConfig({ ...fullEnv, BACKOFF_BASE_S: "100", BACKOFF_MAX_S: "50" })).toThrow("BACKOFF_MAX_S");
+  });
+
+  test("SIMULATE_TXS accepts true or false only", () => {
+    expect(loadConfig({ ...fullEnv, SIMULATE_TXS: "true" }).tx.simulate).toBe(true);
+    expect(() => loadConfig({ ...fullEnv, SIMULATE_TXS: "yes" })).toThrow("SIMULATE_TXS");
+  });
+});

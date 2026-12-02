@@ -1,4 +1,5 @@
 import { AuditReviewer } from "./audit";
+import { Attempts, FileAttemptStore } from "./backoff";
 import type { HirelingChain } from "./chain";
 import { loadConfig, type Config } from "./config";
 import { MAX_RESULT_BYTES } from "./findings";
@@ -15,6 +16,8 @@ export function buildRunner(deps: {
   limits: ChainLimits;
   log: Logger;
   fetch?: typeof fetch;
+  /** Failure counters; defaults to the state file named in the config. */
+  attempts?: Attempts;
 }): Runner {
   const { cfg } = deps;
   const llm = new OpenAICompatReviewer({
@@ -34,6 +37,9 @@ export function buildRunner(deps: {
     reviewer,
     log: deps.log,
     acceptWindowS: deps.limits.acceptWindowS,
+    attempts: deps.attempts ?? new Attempts({ policy: cfg.backoff, store: new FileAttemptStore(cfg.stateFile) }),
+    maxSendAttempts: cfg.maxSendAttempts,
+    maxReviewAttempts: cfg.maxReviewAttempts,
   });
 }
 

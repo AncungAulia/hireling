@@ -1,8 +1,6 @@
 import { MAX_RESULT_BYTES, renderFindings, truncateUtf8 } from "./findings";
-import type { Auditor, Reviewer } from "./llm";
+import { BriefRejected, type Auditor, type Reviewer } from "./llm";
 import { parseBrief, type Source } from "./source";
-
-export const NO_REALM_RESULT = "Brief does not name a realm.";
 
 const byteLen = (s: string) => new TextEncoder().encode(s).length;
 
@@ -22,9 +20,21 @@ export class AuditReviewer implements Reviewer {
     this.maxResultBytes = opts.maxResultBytes ?? MAX_RESULT_BYTES;
   }
 
-  async review(brief: string): Promise<string> {
+  // A brief without exactly one realm is never accepted and never answered with a fixed text:
+  // a delivered text would be paid as finished work.
+  private parse(brief: string): { realmPath: string; criteria: string } {
     const parsed = parseBrief(brief);
-    if (!parsed) return truncateUtf8(NO_REALM_RESULT, this.maxResultBytes);
+    if (!parsed) throw new BriefRejected("brief does not name exactly one realm");
+    return parsed;
+  }
+
+  /** Before AcceptJob: the brief names one realm and its source is readable. */
+  async check(brief: string): Promise<void> {
+    await this.fetchSource(this.parse(brief).realmPath);
+  }
+
+  async review(brief: string): Promise<string> {
+    const parsed = this.parse(brief);
     const source = await this.fetchSource(parsed.realmPath);
     const { findings, verdict } = await this.llm.audit({
       realmPath: parsed.realmPath,

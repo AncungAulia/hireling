@@ -10,6 +10,21 @@ export interface Config {
   llmModel: string;
   llmReasoningEffort: ReasoningEffort;
   pollIntervalMs: number;
+  /** Gas, fee and storage-deposit policy of the agent's txs (ugnot, gas units). */
+  tx: {
+    gasWanted: bigint;
+    gasFeeMarginPct: number;
+    gasFeeMaxUgnot: bigint;
+    acceptMaxDepositUgnot: bigint;
+    deliverMaxDepositUgnot: bigint;
+    simulate: boolean;
+  };
+  /** Per-job retry delay in seconds: first delay, doubling up to the maximum. */
+  backoff: { baseS: number; maxS: number };
+  maxSendAttempts: number;
+  maxReviewAttempts: number;
+  /** File with failure counters, so attempt limits survive a restart. */
+  stateFile: string;
 }
 
 const DEFAULT_POLL_INTERVAL_MS = 5000;
@@ -26,8 +41,21 @@ const REQUIRED = [
   "LLM_REASONING_EFFORT",
 ] as const;
 
+type Env = Record<string, string | undefined>;
+
+// Optional non-negative integer. Errors name the variable, never its value.
+function int(env: Env, name: string, dflt: number, min = 0): number {
+  const raw = env[name]?.trim();
+  if (!raw) return dflt;
+  const n = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(n) || n < min) {
+    throw new Error(`${name} must be an integer >= ${min}`);
+  }
+  return n;
+}
+
 // Error messages name variables only, never their values (they may be secrets).
-export function loadConfig(env: Record<string, string | undefined>): Config {
+export function loadConfig(env: Env): Config {
   const missing = REQUIRED.filter((k) => !env[k]?.trim());
   if (missing.length > 0) {
     throw new Error(`Missing required env vars: ${missing.join(", ")}`);
@@ -49,6 +77,13 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     }
   }
 
+  const rawSim = env.SIMULATE_TXS?.trim();
+  if (rawSim && rawSim !== "true" && rawSim !== "false") throw new Error("SIMULATE_TXS must be true or false");
+
+  const baseS = int(env, "BACKOFF_BASE_S", 30, 1);
+  const maxS = int(env, "BACKOFF_MAX_S", 600, 1);
+  if (maxS < baseS) throw new Error("BACKOFF_MAX_S must be >= BACKOFF_BASE_S");
+
   return {
     rpcUrl: env.GNO_RPC_URL!.trim(),
     chainId: env.GNO_CHAIN_ID!.trim(),
@@ -59,5 +94,17 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     llmModel: env.LLM_MODEL!.trim(),
     llmReasoningEffort: effort,
     pollIntervalMs,
+    tx: {
+      gasWanted: BigInt(int(env, "GAS_WANTED", 15_000_000, 1)),
+      gasFeeMarginPct: int(env, "GAS_FEE_MARGIN_PCT", 50),
+      gasFeeMaxUgnot: BigInt(int(env, "GAS_FEE_MAX_UGNOT", 100_000, 1)),
+      acceptMaxDepositUgnot: BigInt(int(env, "ACCEPT_MAX_DEPOSIT_UGNOT", 200_000)),
+      deliverMaxDepositUgnot: BigInt(int(env, "DELIVER_MAX_DEPOSIT_UGNOT", 400_000)),
+      simulate: rawSim !== "false",
+    },
+    backoff: { baseS, maxS },
+    maxSendAttempts: int(env, "MAX_SEND_ATTEMPTS", 5, 1),
+    maxReviewAttempts: int(env, "MAX_REVIEW_ATTEMPTS", 3, 1),
+    stateFile: env.STATE_FILE?.trim() || ".state/attempts.json",
   };
 }

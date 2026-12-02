@@ -4,8 +4,16 @@ import type { SourceFile } from "./source";
 
 export { MAX_RESULT_BYTES, truncateUtf8 };
 
+/** The brief cannot be worked on (for example it names no realm). Retrying will not help. */
+export class BriefRejected extends Error {}
+
 /** What the runner needs: a brief in, the plain-text result out. */
 export interface Reviewer {
+  /**
+   * Called before AcceptJob. Resolves when the job can be done. Throws BriefRejected when the brief is
+   * unusable; any other error means the source cannot be read now and the check may be retried.
+   */
+  check(brief: string): Promise<void>;
   review(brief: string): Promise<string>;
 }
 

@@ -1,17 +1,33 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Attempts, FileAttemptStore } from "../src/backoff";
+import { BriefRejected, type Reviewer } from "../src/llm";
 import { ACCEPT_WINDOW_S, DEADLINE_MARGIN_S, Runner, type Logger } from "../src/runner";
-import type { Reviewer } from "../src/llm";
 import { FakeChain } from "./fake-chain";
 
 const AGENT = "g1agent";
 const NOW = 1_800_000_000;
+const POLICY = { baseS: 30, maxS: 600 };
 
 class StubReviewer implements Reviewer {
   briefs: string[] = [];
+  checks: string[] = [];
   failNext = false;
+  failAlways = false;
+  checkError: Error | undefined;
+  /** Runs inside check or review, to change chain state while the runner is busy. */
+  during: (() => void) | undefined;
+  async check(brief: string): Promise<void> {
+    this.checks.push(brief);
+    this.during?.();
+    if (this.checkError) throw this.checkError;
+  }
   async review(brief: string): Promise<string> {
     this.briefs.push(brief);
-    if (this.failNext) {
+    this.during?.();
+    if (this.failNext || this.failAlways) {
       this.failNext = false;
       throw new Error("llm: request failed");
     }
@@ -19,16 +35,26 @@ class StubReviewer implements Reviewer {
   }
 }
 
-function setup() {
+function setup(opts: { maxSendAttempts?: number; maxReviewAttempts?: number } = {}) {
   const chain = new FakeChain({ agent: AGENT, nowS: NOW });
   const reviewer = new StubReviewer();
   const logs: { msg: string; f?: object }[] = [];
+  const infos: string[] = [];
   const log: Logger = {
-    info: () => {},
+    info: (msg) => infos.push(msg),
     warn: (msg, f) => logs.push({ msg, f }),
   };
-  const mk = () => new Runner({ chain, reviewer, log });
-  return { chain, reviewer, logs, mk };
+  const mk = (extra: { attempts?: Attempts } = {}) =>
+    new Runner({
+      chain,
+      reviewer,
+      log,
+      attempts: extra.attempts ?? new Attempts({ policy: POLICY }),
+      maxSendAttempts: opts.maxSendAttempts,
+      maxReviewAttempts: opts.maxReviewAttempts,
+    });
+  const warned = (msg: string) => logs.filter((l) => l.msg === msg).length;
+  return { chain, reviewer, logs, infos, mk, warned };
 }
 
 describe("Runner", () => {
@@ -103,6 +129,7 @@ describe("Runner", () => {
     expect(first.failed).toEqual([1n]);
     expect(logs).toHaveLength(1);
     expect(JSON.stringify(logs)).not.toContain("SECRET-BRIEF");
+    chain.nowS += 31; // backoff after the failed review
     const second = await runner.tick();
     expect(chain.calls.acceptJob).toEqual([1n]);
     expect(chain.calls.deliver).toEqual([1n]);
@@ -118,6 +145,7 @@ describe("Runner", () => {
     const first = await runner.tick();
     expect(first.failed).toEqual([1n]);
     expect(chain.getJob(1n).status).toBe("in_progress");
+    chain.nowS += 31; // backoff after the failed Deliver
     const second = await runner.tick();
     expect(second.delivered).toEqual([1n]);
     expect(chain.getJob(1n).status).toBe("delivered");
@@ -128,6 +156,7 @@ describe("Runner", () => {
     const { chain } = setup();
     chain.addJob({ id: 1n, brief: "b1", deadline: NOW + 100 });
     const slow: Reviewer = {
+      async check() {},
       async review(b) {
         chain.nowS += 120;
         return `review of ${b}`;
@@ -230,5 +259,342 @@ describe("Runner", () => {
     await new Promise((r) => setTimeout(r, 10));
     ac.abort();
     await done;
+  });
+});
+
+describe("Runner: failed sends back off", () => {
+  test("a failed AcceptJob is not sent again on every tick", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.failAlways("acceptJob");
+    const runner = mk();
+    for (let i = 0; i < 5; i++) await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+    expect(chain.calls.deliver).toEqual([]);
+  });
+
+  test("the AcceptJob delay doubles: 30 s, then 60 s", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.failAlways("acceptJob");
+    const runner = mk();
+    await runner.tick(); // attempt 1
+    chain.nowS += 29;
+    await runner.tick();
+    expect(chain.calls.acceptJob).toHaveLength(1);
+    chain.nowS += 1;
+    await runner.tick(); // attempt 2, next delay 60
+    expect(chain.calls.acceptJob).toHaveLength(2);
+    chain.nowS += 59;
+    await runner.tick();
+    expect(chain.calls.acceptJob).toHaveLength(2);
+    chain.nowS += 1;
+    await runner.tick();
+    expect(chain.calls.acceptJob).toHaveLength(3);
+  });
+
+  test("a failed Deliver of any kind (not only hireling panics) backs off", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    chain.failAlways("deliver");
+    const runner = mk();
+    for (let i = 0; i < 5; i++) await runner.tick();
+    expect(chain.calls.deliver).toEqual([1n]);
+  });
+
+  test("backoff is per job: another job is still served", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.addJob({ id: 2n, brief: "b2" });
+    chain.failNext("acceptJob"); // only job 1's first call
+    const runner = mk();
+    await runner.tick();
+    expect(chain.getJob(2n).status).toBe("delivered");
+    await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([1n, 2n]);
+  });
+
+  test("stops after the attempt limit and logs so the job can be cancelled", async () => {
+    const { chain, mk, warned } = setup({ maxSendAttempts: 3 });
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.failAlways("acceptJob");
+    const runner = mk();
+    for (let i = 0; i < 20; i++) {
+      await runner.tick();
+      chain.nowS += 1000;
+    }
+    expect(chain.calls.acceptJob).toHaveLength(3);
+    expect(warned("giving up")).toBe(1); // once, not on every tick
+  });
+
+  test("Deliver stops after the attempt limit too, and keeps the result cached", async () => {
+    const { chain, reviewer, mk, warned } = setup({ maxSendAttempts: 2 });
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    chain.failAlways("deliver");
+    const runner = mk();
+    for (let i = 0; i < 10; i++) {
+      await runner.tick();
+      chain.nowS += 1000;
+    }
+    expect(chain.calls.deliver).toHaveLength(2);
+    expect(reviewer.briefs).toHaveLength(1);
+    expect(warned("giving up")).toBe(1);
+  });
+
+  test("the send limit holds after a restart (state file)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "runner-"));
+    const file = join(dir, "state.json");
+    const { chain, mk } = setup({ maxSendAttempts: 2 });
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.failAlways("acceptJob");
+    const first = mk({ attempts: new Attempts({ policy: POLICY, store: new FileAttemptStore(file) }) });
+    for (let i = 0; i < 4; i++) {
+      await first.tick();
+      chain.nowS += 1000;
+    }
+    expect(chain.calls.acceptJob).toHaveLength(2);
+    const second = mk({ attempts: new Attempts({ policy: POLICY, store: new FileAttemptStore(file) }) });
+    await second.tick();
+    expect(chain.calls.acceptJob).toHaveLength(2);
+  });
+
+  test("a lost AcceptJob response: the job is re-read and Deliver goes on without a second accept", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.loseResponseOnce("acceptJob"); // commits, then throws
+    const runner = mk();
+    const first = await runner.tick();
+    expect(first.failed).toEqual([1n]);
+    expect(chain.getJob(1n).status).toBe("in_progress");
+    chain.nowS += 31;
+    const second = await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+    expect(second.delivered).toEqual([1n]);
+  });
+
+  test("a lost Deliver response: after the delay the job is delivered, so nothing is sent again", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    chain.loseResponseOnce("deliver");
+    const runner = mk();
+    await runner.tick();
+    expect(chain.getJob(1n).status).toBe("delivered");
+    chain.nowS += 31;
+    await runner.tick();
+    expect(chain.calls.deliver).toEqual([1n]);
+  });
+
+  test("the job is re-read right before AcceptJob: a cancel during the checks stops the send", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.during = () => {
+      chain.getJobRef(1n).status = "cancelled";
+    };
+    const report = await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+  });
+
+  test("the job is re-read right before Deliver: a cancel during the review stops the send", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    reviewer.during = () => {
+      chain.getJobRef(1n).status = "cancelled";
+    };
+    const report = await mk().tick();
+    expect(chain.calls.deliver).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+  });
+});
+
+describe("Runner: failed reviews back off", () => {
+  test("a failing review is not repeated on every tick", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.failAlways = true;
+    const runner = mk();
+    for (let i = 0; i < 5; i++) await runner.tick();
+    expect(reviewer.briefs).toHaveLength(1);
+    expect(chain.calls.deliver).toEqual([]);
+  });
+
+  test("stops after the review attempt limit and logs", async () => {
+    const { chain, reviewer, mk, warned } = setup({ maxReviewAttempts: 3 });
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.failAlways = true;
+    const runner = mk();
+    for (let i = 0; i < 20; i++) {
+      await runner.tick();
+      chain.nowS += 1000;
+    }
+    expect(reviewer.briefs).toHaveLength(3);
+    expect(warned("giving up")).toBe(1);
+    expect(chain.calls.deliver).toEqual([]);
+  });
+
+  test("the review limit holds after a restart (state file)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "runner-"));
+    const file = join(dir, "state.json");
+    const { chain, reviewer, mk } = setup({ maxReviewAttempts: 2 });
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.failAlways = true;
+    const first = mk({ attempts: new Attempts({ policy: POLICY, store: new FileAttemptStore(file) }) });
+    for (let i = 0; i < 5; i++) {
+      await first.tick();
+      chain.nowS += 1000;
+    }
+    expect(reviewer.briefs).toHaveLength(2);
+    const second = mk({ attempts: new Attempts({ policy: POLICY, store: new FileAttemptStore(file) }) });
+    await second.tick();
+    expect(reviewer.briefs).toHaveLength(2);
+  });
+
+  test("an unreadable source after the accept is a failed review: no error text is delivered", async () => {
+    const { chain, reviewer, mk, warned } = setup({ maxReviewAttempts: 2 });
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    reviewer.failAlways = true; // review throws, like fetchSource failing inside it
+    const runner = mk();
+    for (let i = 0; i < 6; i++) {
+      await runner.tick();
+      chain.nowS += 1000;
+    }
+    expect(chain.calls.deliver).toEqual([]);
+    expect(chain.getJob(1n).result).toBe("");
+    expect(warned("giving up")).toBe(1);
+  });
+
+  test("no review is paid for when Deliver has given up", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "runner-"));
+    const file = join(dir, "state.json");
+    const { chain, reviewer, mk } = setup({ maxSendAttempts: 1 });
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    chain.failAlways("deliver");
+    await mk({ attempts: new Attempts({ policy: POLICY, store: new FileAttemptStore(file) }) }).tick();
+    expect(reviewer.briefs).toHaveLength(1);
+    chain.nowS += 1000;
+    // restart: the result cache is gone, but the limit is not
+    await mk({ attempts: new Attempts({ policy: POLICY, store: new FileAttemptStore(file) }) }).tick();
+    expect(reviewer.briefs).toHaveLength(1);
+  });
+});
+
+describe("Runner: checks before AcceptJob", () => {
+  test("a brief that names no realm is never accepted, and the log says so once", async () => {
+    const { chain, reviewer, mk, warned } = setup();
+    chain.addJob({ id: 1n, brief: "no realm here" });
+    reviewer.checkError = new BriefRejected("brief does not name exactly one realm");
+    const runner = mk();
+    for (let i = 0; i < 3; i++) await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(chain.calls.deliver).toEqual([]);
+    expect(reviewer.briefs).toEqual([]);
+    expect(warned("not accepting: brief names no single realm")).toBe(1);
+  });
+
+  test("an unreadable source before the accept is retried with backoff, then the job is accepted", async () => {
+    const { chain, reviewer, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    reviewer.checkError = new Error("source: cannot read realm");
+    const runner = mk();
+    for (let i = 0; i < 4; i++) await runner.tick();
+    expect(reviewer.checks).toHaveLength(1);
+    expect(chain.calls.acceptJob).toEqual([]);
+    reviewer.checkError = undefined;
+    chain.nowS += 31;
+    const report = await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+    expect(report.delivered).toEqual([1n]);
+  });
+
+  test("an open job past min(createdAt + window, deadline) is skipped, deadline first", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + DEADLINE_MARGIN_S }); // deadline before the window ends
+    const report = await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+  });
+
+  test("an open job just inside the limit is accepted", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + DEADLINE_MARGIN_S + 1 });
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+  });
+
+  test("the accept window keeps the margin too", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", createdAt: NOW - ACCEPT_WINDOW_S + DEADLINE_MARGIN_S });
+    const report = await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+  });
+
+  test("an expired job is logged once, not on every tick", async () => {
+    const { chain, mk, warned } = setup();
+    chain.addJob({ id: 1n, brief: "b1", createdAt: NOW - ACCEPT_WINDOW_S });
+    const runner = mk();
+    for (let i = 0; i < 3; i++) await runner.tick();
+    expect(warned("skipping expired job")).toBe(1);
+  });
+
+  test("price above capacityLeft: not accepted", async () => {
+    const { chain, mk, warned } = setup();
+    chain.addJob({ id: 1n, brief: "b1", price: 5_000_001n });
+    chain.profileInfo = { status: "active", capacityLeft: 5_000_000n };
+    const report = await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+    expect(warned("not accepting: price above capacity")).toBe(1);
+  });
+
+  test("price equal to capacityLeft: accepted", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", price: 5_000_000n });
+    chain.profileInfo = { status: "active", capacityLeft: 5_000_000n };
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+  });
+
+  test("an agent without a profile has no capacity: not accepted", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.profileInfo = { status: "none", capacityLeft: 0n };
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+  });
+
+  test("balance below the requirement: not accepted", async () => {
+    const { chain, mk, warned } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.requiredUgnot = 1_000_000n;
+    chain.balanceUgnot = 999_999n;
+    const report = await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+    expect(warned("not accepting: balance too low")).toBe(1);
+  });
+
+  test("balance equal to the requirement: accepted", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1" });
+    chain.balanceUgnot = chain.requiredUgnot;
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+  });
+
+  test("an already accepted job needs neither capacity nor balance to be delivered", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress" });
+    chain.balanceUgnot = 0n;
+    chain.profileInfo = { status: "active", capacityLeft: 0n };
+    await mk().tick();
+    expect(chain.calls.deliver).toEqual([1n]);
+  });
+
+  test("Deliver is only for in_progress jobs before deadline minus margin", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress", deadline: NOW + DEADLINE_MARGIN_S + 1 });
+    await mk().tick();
+    expect(chain.calls.deliver).toEqual([1n]);
   });
 });
