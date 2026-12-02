@@ -204600,7 +204600,7 @@
                                           "id": "Dwged",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "7 days",
+                                          "content": "7 days or longer",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -204698,6 +204698,9 @@
                               "name": "Row",
                               "width": "fill_container",
                               "stroke": "#292929",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
                               "strokeAlignment": "inner",
                               "children": [
                                 {
@@ -217925,7 +217928,7 @@
                                           "id": "Ec4ka",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "7 days",
+                                          "content": "7 days or longer",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -218023,6 +218026,9 @@
                               "name": "Row",
                               "width": "fill_container",
                               "stroke": "#BDBDBD",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
                               "strokeAlignment": "inner",
                               "children": [
                                 {
