@@ -147,52 +147,55 @@ export class OpenAICompatReviewer implements Auditor {
   }
 
   private async complete(input: AuditInput): Promise<string> {
-    let res: Response;
     // AbortSignal.timeout never fires on bun when nothing else holds the loop open.
+    // The timer runs until the body is read: a stalled body must time out too.
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), this.timeoutMs);
     try {
-      res = await this.fetchFn(this.url, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${this.apiKey}`,
-        },
-        body: JSON.stringify({
-          model: this.model,
-          max_tokens: 6000,
-          reasoning: { effort: this.reasoningEffort, exclude: true },
-          response_format: RESPONSE_FORMAT,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: JSON.stringify({
-                realm: input.realmPath,
-                criteria: input.criteria,
-                files: input.files,
-                notShown: input.cut,
-              }),
-            },
-          ],
-        }),
-      });
-    } catch {
-      throw new Error("llm: request failed");
+      let res: Response;
+      try {
+        res = await this.fetchFn(this.url, {
+          method: "POST",
+          signal: ac.signal,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${this.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: this.model,
+            max_tokens: 6000,
+            reasoning: { effort: this.reasoningEffort, exclude: true },
+            response_format: RESPONSE_FORMAT,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              {
+                role: "user",
+                content: JSON.stringify({
+                  realm: input.realmPath,
+                  criteria: input.criteria,
+                  files: input.files,
+                  notShown: input.cut,
+                }),
+              },
+            ],
+          }),
+        });
+      } catch {
+        throw new Error("llm: request failed");
+      }
+      if (!res.ok) throw new Error(`llm: HTTP ${res.status}`);
+
+      let content: unknown;
+      try {
+        const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+        content = data.choices?.[0]?.message?.content; // final answer only, never reasoning fields
+      } catch {
+        throw new Error(ac.signal.aborted ? "llm: request failed" : "llm: empty response");
+      }
+      if (typeof content !== "string" || content.trim() === "") throw new Error("llm: empty response");
+      return content;
     } finally {
       clearTimeout(timer);
     }
-    if (!res.ok) throw new Error(`llm: HTTP ${res.status}`);
-
-    let content: unknown;
-    try {
-      const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
-      content = data.choices?.[0]?.message?.content; // final answer only, never reasoning fields
-    } catch {
-      throw new Error("llm: empty response");
-    }
-    if (typeof content !== "string" || content.trim() === "") throw new Error("llm: empty response");
-    return content;
   }
 }

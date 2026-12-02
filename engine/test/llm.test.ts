@@ -139,6 +139,22 @@ describe("OpenAICompatReviewer.audit", () => {
     await expect(make(hung, "https://llm.example/v1", 10).audit(input)).rejects.toThrow("llm: request failed");
   });
 
+  test("times out a stalled response body, not only the headers", async () => {
+    // Headers arrive at once; the body never ends. Like real fetch, the body errors when the signal aborts.
+    const stalled = (async (_url: unknown, init?: RequestInit) => {
+      const body = new ReadableStream({
+        start(controller) {
+          init?.signal?.addEventListener("abort", () => controller.error(new Error("aborted")));
+        },
+      });
+      return new Response(body, { status: 200 });
+    }) as unknown as typeof fetch;
+    const started = Date.now();
+    const err = (await make(stalled, "https://llm.example/v1", 30).audit(input).catch((e: Error) => e)) as Error;
+    expect(err.message).toBe("llm: request failed");
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
   test("timeout does not use AbortSignal.timeout", async () => {
     const orig = AbortSignal.timeout;
     let used = false;
