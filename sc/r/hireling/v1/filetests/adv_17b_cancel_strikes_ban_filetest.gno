@@ -1,5 +1,5 @@
-// PKGPATH: gno.land/r/test/adv_17_banned_owner_double_stake
-package adv_17_banned_owner_double_stake
+// PKGPATH: gno.land/r/test/adv_17b_cancel_strikes_ban
+package adv_17b_cancel_strikes_ban
 
 import (
 	"chain"
