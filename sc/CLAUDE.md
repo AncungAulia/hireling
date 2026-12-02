@@ -59,7 +59,7 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 - `gno.land/r/<ns>/hireling/v0`
 - `gno.land/r/<ns>/tavernboard/v0`
 
-Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`.
+Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0`, live on Onyx (see "Deployed").
 
 **`v0` is a deploy rehearsal: coins sent to `r/hireling/v0` cannot be withdrawn** (`Withdraw` is a stub, and a live package cannot be changed). Use only small amounts of testnet GNOT. `Render` shows this warning at the top of every path, and `render_test.gno` checks it. Withdrawals are planned for `v1` (#26).
 
@@ -82,4 +82,19 @@ Unit tests in `sc/r/hireling/v0` share helpers in `testenv_test.gno`.
 
 ## Deployed
 
-Nothing deployed yet. Record each deployment here: package path, version, date, transaction hash.
+Record each deployment here: package path, version, date, transaction hash.
+
+### `v0` on Onyx (`onyx-1`), 2 Dec 2026
+
+Deployed by Ancung from `main` at `7bbf705` (#23, #24), in this order. Each package was `live` before the next was sent.
+
+| Package | Height | Gas used | Storage deposit | Transaction hash |
+|---|---:|---:|---:|---|
+| `gno.land/p/<ns>/hireling/v0` | 1563189 | 35,788,359 | 1.3677 GNOT | `HzfHtwtS3408placSJ6l0PC55sJ8iKKamNUN5WRgx7I=` |
+| `gno.land/r/<ns>/hireling/v0` | 1563266 | 73,723,392 | 5.2858 GNOT | `FYmmBrTpoax059reR0qqB+vE/fxnwtqLtMnsl58gukQ=` |
+| `gno.land/r/<ns>/tavernboard/v0` | 1563302 | 3,312,301 | 0.2991 GNOT | `w9/VilTpm+Mk38BGc6KfbUKKgcwAP2rSAiNUc8D3kMM=` |
+
+- Total cost 7.29 GNOT (gas fees 0.34 GNOT, deposits 6.95 GNOT), measured from the deployer balance (300 → 292.7074 GNOT).
+- **Onyx approval, as seen this time:** `addpkg` returns `OK!` and leaves the package `inert` ("waiting for a package approver to enable it") until an approver enables it; `vm/qpkgmeta_json` then reports `live`. The storage deposit is taken when the transaction is sent, not at approval. `p/hireling/v0` was sent at 03:12:50 UTC and was `live` by 03:16 UTC; the other two were `live` within minutes. Later approvals may take longer.
+- Checked on Onyx after deployment: `p/hireling/v0.TrustScore(10000000, 0, 0)` = 31, `r/hireling/v0.TrustScore(<ns>)` = 0, `Render("")` of `r/hireling/v0` starts with the v0 warning, `r/tavernboard/v0` renders its stub page.
+- gnoweb: <https://latest.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v0> (redirects to `onyx.testnets.gno.land`) and `…/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/tavernboard/v0`.
