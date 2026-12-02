@@ -7,6 +7,7 @@ export const DEADLINE_MARGIN_S = 60; // don't start a tx this close to a deadlin
 export const DEFAULT_BACKOFF: BackoffPolicy = { baseS: 30, maxS: 600 };
 export const DEFAULT_MAX_SEND_ATTEMPTS = 5;
 export const DEFAULT_MAX_REVIEW_ATTEMPTS = 3;
+export const DEFAULT_MIN_WORK_TIME_S = 3600; // #45: a job accepted with less time left will probably earn the agent a strike
 
 export interface Logger {
   info(msg: string, f?: object): void;
@@ -31,6 +32,9 @@ export class Runner {
   private readonly attempts: Attempts;
   private readonly maxSend: number;
   private readonly maxReview: number;
+  private readonly minWorkTimeS: number;
+  // Result of the most recent review of any job. In memory only: a new runner starts as "not failing".
+  private lastReviewFailed = false;
   private readonly results = new Map<bigint, string>();
   private readonly logged = new Set<string>();
 
@@ -42,6 +46,7 @@ export class Runner {
     attempts?: Attempts;
     maxSendAttempts?: number;
     maxReviewAttempts?: number;
+    minWorkTimeS?: number;
   }) {
     this.acceptWindowS = deps.acceptWindowS ?? ACCEPT_WINDOW_S;
     this.chain = deps.chain;
@@ -50,6 +55,7 @@ export class Runner {
     this.attempts = deps.attempts ?? new Attempts({ policy: DEFAULT_BACKOFF });
     this.maxSend = deps.maxSendAttempts ?? DEFAULT_MAX_SEND_ATTEMPTS;
     this.maxReview = deps.maxReviewAttempts ?? DEFAULT_MAX_REVIEW_ATTEMPTS;
+    this.minWorkTimeS = deps.minWorkTimeS ?? DEFAULT_MIN_WORK_TIME_S;
   }
 
   async tick(): Promise<TickReport> {
@@ -110,8 +116,20 @@ export class Runner {
     };
     // PRD 5: AcceptJob is valid only before min(createdAt + AcceptWindow, deadline).
     const lastAcceptAt = (j: Job) => Math.min(j.createdAt + this.acceptWindowS, j.deadline) - DEADLINE_MARGIN_S;
+    // #45: with little time left the review may not finish; an accepted job that is cancelled late is a strike.
+    const tooLittleTime = (j: Job) => this.chain.now() >= j.deadline - this.minWorkTimeS;
     if (this.chain.now() >= lastAcceptAt(job)) {
       this.logOnce("skipping expired job", id, "accept window or deadline is over");
+      return skip();
+    }
+    if (tooLittleTime(job)) {
+      this.logOnce("not accepting: too little time to work", id, "less than MIN_WORK_TIME_S is left before the deadline", {
+        minWorkTimeS: this.minWorkTimeS,
+      });
+      return skip();
+    }
+    if (this.lastReviewFailed) {
+      this.logOnce("not accepting: the last review failed", id, "the LLM may be down; accepting resumes after a review succeeds");
       return skip();
     }
 
@@ -165,7 +183,7 @@ export class Runner {
       if (fresh.status === "in_progress") return fresh;
       return skip();
     }
-    if (this.chain.now() >= lastAcceptAt(fresh)) return skip();
+    if (this.chain.now() >= lastAcceptAt(fresh) || tooLittleTime(fresh)) return skip();
 
     try {
       await this.chain.acceptJob(id);
@@ -210,9 +228,11 @@ export class Runner {
         result = await this.reviewer.review(job.brief);
       } catch (err) {
         this.attempts.fail(reviewKey, this.chain.now());
+        if (!(err instanceof BriefRejected)) this.lastReviewFailed = true; // a rejected brief is not an LLM failure
         throw err;
       }
       this.attempts.reset(reviewKey);
+      this.lastReviewFailed = false;
       this.results.set(id, result);
     }
 

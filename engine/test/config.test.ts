@@ -87,6 +87,7 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
     expect(c.backoff).toEqual({ baseS: 30, maxS: 600 });
     expect(c.maxSendAttempts).toBe(5);
     expect(c.maxReviewAttempts).toBe(3);
+    expect(c.minWorkTimeS).toBe(3600);
     expect(c.stateFile).toBe(".state/attempts.json");
   });
 
@@ -103,6 +104,7 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
       BACKOFF_MAX_S: "50",
       MAX_SEND_ATTEMPTS: "7",
       MAX_REVIEW_ATTEMPTS: "2",
+      MIN_WORK_TIME_S: "7200",
       STATE_FILE: "/var/lib/bot/state.json",
     });
     expect(c.tx).toEqual({
@@ -116,6 +118,7 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
     expect(c.backoff).toEqual({ baseS: 5, maxS: 50 });
     expect(c.maxSendAttempts).toBe(7);
     expect(c.maxReviewAttempts).toBe(2);
+    expect(c.minWorkTimeS).toBe(7200);
     expect(c.stateFile).toBe("/var/lib/bot/state.json");
   });
 
@@ -130,6 +133,7 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
       "BACKOFF_MAX_S",
       "MAX_SEND_ATTEMPTS",
       "MAX_REVIEW_ATTEMPTS",
+      "MIN_WORK_TIME_S",
     ]) {
       for (const bad of ["abc", "-1", "1.5"]) {
         let msg = "";
