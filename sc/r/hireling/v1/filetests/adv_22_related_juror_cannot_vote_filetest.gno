@@ -207,11 +207,10 @@ func hire(cur realm, hirer, agent address, amt int64) uint64 {
 // hirer and anyone with stake in the agent. Council wallets only vote (#38,
 // issue #57): a wallet that is already the voucher or the hirer may be added,
 // but it cannot vouch, hire or register after it joins. So bob (voucher) and
-// dave (hirer) act BEFORE their council change is queued. The owner case (an
-// owner on the council) can no longer be queued, so it is covered by the unit
-// tests, not here. The council is j1, j2, j3 (seeded) plus bob and dave, 5
-// members, added after the timelock. j2 is removed later, which does not touch
-// the dispute that is already open.
+// dave (hirer) act BEFORE their council change is queued. An owner cannot join
+// the council at all, which is checked below. The council is j1, j2, j3
+// (seeded) plus bob and dave, 5 members, added after the timelock. j2 is
+// removed later, which does not touch the dispute that is already open.
 func main(cur realm) {
 	auditbot, bob, dave, mallory := u("auditbot"), u("bob"), u("dave"), u("mallory")
 	setup(cur) // bob vouches here
@@ -227,6 +226,12 @@ func main(cur realm) {
 	hireling.ApplyCouncilChange(cross(cur), c1)
 	hireling.ApplyCouncilChange(cross(cur), c2)
 	println("council size: 5")
+
+	// alice owns auditbot, so she has an owner record and cannot join (#59).
+	as(cur, j1)
+	mustAbort(cur, "owner joins the council", func() {
+		hireling.QueueCouncilChange(cross(cur), u("alice"), true)
+	})
 
 	as(cur, auditbot)
 	hireling.Deliver(cross(cur), id, "result: report")
@@ -265,6 +270,7 @@ func main(cur realm) {
 
 // Output:
 // council size: 5
+// owner joins the council: ok
 // voucher on the council votes: ok
 // hirer on the council votes: ok
 // unrelated juror votes: ok

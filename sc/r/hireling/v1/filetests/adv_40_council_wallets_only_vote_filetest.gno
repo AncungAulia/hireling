@@ -1,5 +1,5 @@
-// PKGPATH: gno.land/r/test/adv_40_too_few_jurors_free_refund
-package adv_40_too_few_jurors_free_refund
+// PKGPATH: gno.land/r/test/adv_40_council_wallets_only_vote
+package adv_40_council_wallets_only_vote
 
 import (
 	"chain"
@@ -210,33 +210,102 @@ func aborted(fn func()) bool {
 	return ok && len(s) > 10 && s[:10] == "hireling: "
 }
 
-// ACCEPTED RISK (PRD 5.2 #38, accepted risk C10 and the fallback of 5.1): with
-// fewer than MinVotes eligible jurors a dispute ends at once with a full
-// refund and no slash. Council wallets only vote (#57): a council wallet cannot
-// register, vouch or hire, and a new member must have no profile and no owner
-// record. So the too-few-jurors case is reachable only when the admin adds
-// wallets that ALREADY had roles (stake or jobs from before joining stay; the
-// admin is trusted to add clean wallets), or removes jurors. Here bob (voucher)
-// and dave (hirer) joined after acting, and j2 and j3 were removed, which leaves
-// j1 as the only eligible juror. A hirer then opens a dispute and calls Resolve
-// in the same block: the hirer keeps the delivered result AND gets the price
-// and deposit back. This file records the CURRENT behaviour. It is not a bug
-// report; if the behaviour changes on purpose, update the golden output.
-//
-// The last block checks the #57 guards: a council wallet cannot hire or vouch,
-// and an owner cannot be added. Each call would succeed without its guard, so
-// "aborted=false" would show a missing guard and fail the golden output.
+// abortedWith runs fn and reports whether it aborted with exactly msg.
+func abortedWith(fn func(), msg string) bool {
+	r := revive(fn)
+	s, ok := r.(string)
+	return ok && s == msg
+}
+
+// mustAbortMsg prints "<label>: ok" when fn aborts with exactly msg.
+func mustAbortMsg(cur realm, label, msg string, fn func()) {
+	if abortedWith(fn, msg) {
+		println(label + ": ok")
+		return
+	}
+	println(label + ": FAIL")
+}
+
+const onlyVote = "hireling: council members only vote"
+
+// Council wallets only vote (#57, #59). Part A shows the closed path: a
+// council wallet cannot register, be registered, vouch, hire or be a member,
+// and a wallet with another role cannot be added. Part B shows that a normal
+// dispute keeps the whole council: 3 eligible seats, so a lone-juror free
+// refund is not reachable. Part C shows the remaining accepted limit (PRD 5.2
+// #38): the free refund now needs the admin to add wallets that already had
+// roles (a voucher and a hirer) and to remove the other jurors. This is the
+// documented limit; the admin must add only clean wallets. Part C records the
+// CURRENT behaviour and is not a bug report.
 func main(cur realm) {
 	auditbot, bob, dave, mallory, alice := u("auditbot"), u("bob"), u("dave"), u("mallory"), u("alice")
 
 	setup(cur) // alice owns auditbot, bob and carol vouch, all active
 
+	// ---- Part A: the closed path ----
+	score0 := hireling.TrustScore(auditbot)
+	active0 := prof(auditbot, "activeVouched")
+
+	as(cur, j3)
+	pay(phl.RequiredSelfStake(0))
+	mustAbortMsg(cur, "council wallet registers as owner", onlyVote, func() {
+		hireling.RegisterAgent(cross(cur), u("newagent"), "Bot", "bot", "code")
+	})
+	as(cur, u("eve"))
+	pay(phl.RequiredSelfStake(0))
+	mustAbortMsg(cur, "outsider names a council wallet as agent", onlyVote, func() {
+		hireling.RegisterAgent(cross(cur), j3, "Bot", "bot", "code")
+	})
+	as(cur, j2)
+	pay(phl.MinVouch)
+	mustAbortMsg(cur, "council wallet vouches", onlyVote, func() { hireling.Vouch(cross(cur), auditbot) })
+	as(cur, j1)
+	pay(P)
+	mustAbortMsg(cur, "council wallet hires", onlyVote, func() {
+		hireling.CreateJob(cross(cur), auditbot, "audit this contract, criteria: no reentrancy", 0)
+	})
+	as(cur, j2)
+	pay(phl.MinSelfStake)
+	mustAbortMsg(cur, "council wallet registers as member", onlyVote, func() {
+		hireling.RegisterMember(cross(cur), "Juror", "juror")
+	})
+	as(cur, j1)
+	noPay()
+	mustAbortMsg(cur, "owner joins the council", "hireling: new member has other roles", func() {
+		hireling.QueueCouncilChange(cross(cur), alice, true)
+	})
+	if hireling.TrustScore(auditbot) == score0 && prof(auditbot, "activeVouched") == active0 && hireling.OpenJobIDs(auditbot) == "" {
+		println("no change after the aborts: ok")
+	} else {
+		println("no change after the aborts: FAIL")
+	}
+
+	// ---- Part B: a normal dispute keeps the whole council ----
+	id := startJob(cur, dave, auditbot, P)
+	d := openDispute(cur, dave, id, P)
+	as(cur, mallory)
+	noPay()
+	mustAbortMsg(cur, "resolve in the same block aborts", "hireling: dispute is still open", func() {
+		hireling.Resolve(cross(cur), d)
+	})
+	mustPass(cur, "juror1 abstains", func() { as(cur, j1); hireling.Vote(cross(cur), d, "abstain", "") })
+	mustPass(cur, "juror2 abstains", func() { as(cur, j2); hireling.Vote(cross(cur), d, "abstain", "") })
+	mustPass(cur, "juror3 abstains", func() { as(cur, j3); hireling.Vote(cross(cur), d, "abstain", "") })
+	days(5)
+	as(cur, mallory)
+	noPay()
+	mustPass(cur, "resolve after the window", func() { hireling.Resolve(cross(cur), d) })
+	println("B job status:", status(id))
+	println("B hirer refund:", withdrawn(cur, dave))
+	println("B strikes:", prof(auditbot, "strikes"))
+
+	// ---- Part C: the accepted limit ----
 	// dave hires BEFORE he joins the council; the agent accepts and does not
-	// deliver yet.
-	id := hire(cur, dave, auditbot, P)
+	// deliver yet. bob vouched before he joins.
+	id = hire(cur, dave, auditbot, P)
 
 	self0 := prof(auditbot, "selfStake")
-	active0 := prof(auditbot, "activeVouched")
+	active0 = prof(auditbot, "activeVouched")
 	treasury0 := hireling.TreasuryBalance()
 
 	as(cur, j1)
@@ -255,7 +324,7 @@ func main(cur realm) {
 
 	as(cur, auditbot)
 	hireling.Deliver(cross(cur), id, "result: report")
-	d := openDispute(cur, dave, id, P)
+	d = openDispute(cur, dave, id, P)
 
 	// The only eligible juror is j1: bob has stake and dave is the hirer.
 	as(cur, j1)
@@ -279,7 +348,7 @@ func main(cur realm) {
 		println("JobJSON still holds the result: FAIL")
 	}
 
-	// Guards of #57. Each call would succeed on a tree without the guard.
+	// Guards of #57 after joining. Each call would succeed without its guard.
 	as(cur, dave)
 	pay(P)
 	hires := aborted(func() { hireling.CreateJob(cross(cur), auditbot, "audit this contract again", 0) })
@@ -289,12 +358,24 @@ func main(cur realm) {
 	vouches := aborted(func() { hireling.Vouch(cross(cur), auditbot) })
 	println("bob vouches after joining: aborted=" + strconv.FormatBool(vouches))
 	noPay()
-	as(cur, j1)
-	queues := aborted(func() { hireling.QueueCouncilChange(cross(cur), alice, true) })
-	println("queue owner alice: aborted=" + strconv.FormatBool(queues))
 }
 
 // Output:
+// council wallet registers as owner: ok
+// outsider names a council wallet as agent: ok
+// council wallet vouches: ok
+// council wallet hires: ok
+// council wallet registers as member: ok
+// owner joins the council: ok
+// no change after the aborts: ok
+// resolve in the same block aborts: ok
+// juror1 abstains: ok
+// juror2 abstains: ok
+// juror3 abstains: ok
+// resolve after the window: ok
+// B job status: refunded
+// B hirer refund: 600000
+// B strikes: 0
 // council: j1, bob, dave
 // lone juror votes: ok
 // resolve in the same block: ok
@@ -311,4 +392,3 @@ func main(cur realm) {
 // JobJSON still holds the result: ok
 // dave hires after joining: aborted=true
 // bob vouches after joining: aborted=true
-// queue owner alice: aborted=true
