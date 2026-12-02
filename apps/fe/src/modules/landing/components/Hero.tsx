@@ -116,7 +116,7 @@ export function Hero() {
         ))}
       </div>
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-40 bg-linear-to-b from-transparent to-(--bg) md:h-60 xl:h-[300px]"
+        className="fade-to-bg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-60 md:h-80 xl:h-[420px]"
         aria-hidden
       />
     </section>

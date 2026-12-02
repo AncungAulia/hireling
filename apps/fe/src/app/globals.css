@@ -225,10 +225,26 @@
     animation: fade-in 500ms var(--ease-out) both;
   }
   /* The fluted-glass field: vertical ribs with a soft blue glow behind them. */
+  /* The sections after "Why money" share the frames' flute pattern. */
   .flutes {
-    background-image:
-      repeating-linear-gradient(90deg, var(--flute) 0 3px, transparent 3px 9px),
-      radial-gradient(60% 60% at 50% 0%, var(--flute-glow), transparent 70%);
+    background-image: var(--section-flute);
+    background-size: 16.3636px 100%;
+  }
+  /* Eased fades to the page background (an ease-out curve in stops, so there is no visible edge). */
+  .fade-from-bg,
+  .fade-to-bg {
+    --fade-stops:
+      var(--bg) 0%, color-mix(in srgb, var(--bg) 87%, transparent) 15%,
+      color-mix(in srgb, var(--bg) 68%, transparent) 32%,
+      color-mix(in srgb, var(--bg) 45%, transparent) 50%,
+      color-mix(in srgb, var(--bg) 24%, transparent) 68%,
+      color-mix(in srgb, var(--bg) 8%, transparent) 85%, transparent 100%;
+  }
+  .fade-from-bg {
+    background-image: linear-gradient(to bottom, var(--fade-stops));
+  }
+  .fade-to-bg {
+    background-image: linear-gradient(to top, var(--fade-stops));
   }
   .glass {
     background: var(--glass-card-bg);

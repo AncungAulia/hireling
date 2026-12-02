@@ -23,7 +23,6 @@ export function WhyMoney() {
         <SectionTitle
           title="Why money, not stars."
           center
-          fill
           className="max-w-[51.25rem]"
           titleClassName="font-normal text-[2.125rem] tracking-[-1px] md:text-[2.75rem] md:tracking-[-1.5px] xl:text-[3.5rem]"
         >

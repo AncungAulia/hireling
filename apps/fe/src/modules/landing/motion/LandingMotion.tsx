@@ -9,7 +9,6 @@ import { useEffect } from "react";
 import {
   type DrawDirection,
   drawStart,
-  EASE_IN_OUT,
   EASE_OUT,
   isHeaderPill,
   isPastReveal,
@@ -18,7 +17,6 @@ import {
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 const OUT = CustomEase.create("hl-out", `M0,0 C${EASE_OUT} 1,1`);
-const IN_OUT = CustomEase.create("hl-in-out", `M0,0 C${EASE_IN_OUT} 1,1`);
 
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
@@ -31,9 +29,8 @@ const shown = (el: Element) => el.getClientRects().length > 0;
  * - `data-hero`: the page-load sequence (heading words, `data-hero-in` text, `data-hero-card` cards).
  * - `data-words`: heading words rise from behind a mask.
  * - `data-reveal`: fades in with a 30 px rise the first time it enters.
- * - `data-fill`: words brighten one by one while the block scrolls through.
  * - `data-clip`: opens with a scrubbed clip-path.
- * - `data-grow`: collateral pillars grow from their base, scrubbed.
+ * - `data-grow`: collateral pillars rise from their base once, when they come into view.
  * - `data-draw`: the hire path is drawn as the section scrolls.
  * - `data-parallax="n"`: a decorative layer drifts n px either way.
  * Everything sits inside `prefers-reduced-motion: no-preference`; with reduced motion content
@@ -83,7 +80,7 @@ export function LandingMotion() {
               y: -40 - i * 12,
               ease: "none",
               immediateRender: false,
-              scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+              scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 1.2 },
             },
           ),
         );
@@ -95,9 +92,9 @@ export function LandingMotion() {
         if (hero?.contains(group) || past(group)) return;
         gsap.from(all("[data-word]", group), {
           yPercent: 110,
-          duration: 0.9,
+          duration: 1.1,
           ease: OUT,
-          stagger: 0.05,
+          stagger: 0.06,
           scrollTrigger: { trigger: group, start: "top 85%", once: true },
         });
       });
@@ -107,24 +104,11 @@ export function LandingMotion() {
         gsap.from(el, {
           y: 30,
           opacity: 0,
-          duration: 0.8,
+          duration: 1.1,
           ease: OUT,
           clearProps: "transform,opacity",
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
         });
-      });
-
-      all("[data-fill]").forEach((el) => {
-        gsap.fromTo(
-          all("[data-fill-word]", el),
-          { opacity: 0.25 },
-          {
-            opacity: 1,
-            ease: "none",
-            stagger: 0.1,
-            scrollTrigger: { trigger: el, start: "top 85%", end: "top 45%", scrub: true },
-          },
-        );
       });
 
       all("[data-clip]").forEach((el) => {
@@ -133,26 +117,29 @@ export function LandingMotion() {
           { clipPath: "inset(14% 14% 14% 14% round 24px)" },
           {
             clipPath: "inset(0% 0% 0% 0% round 0px)",
-            ease: "none",
-            scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: true },
+            ease: OUT,
+            scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: 1.2 },
           },
         );
       });
 
+      // Pillars rise from their base once, in time rather than tied to the scroll, so they do not
+      // follow a fast flick. A clip-path reveal keeps their corners and fill undistorted.
       const pillars = all("[data-grow]");
-      if (pillars.length) {
+      if (pillars.length && !past(pillars[0])) {
         gsap.fromTo(
           pillars,
-          { scaleY: 0.08 },
+          { clipPath: "inset(100% 0% 0% 0%)" },
           {
-            scaleY: 1,
-            ease: IN_OUT,
-            stagger: 0.12,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 1.6,
+            ease: OUT,
+            stagger: 0.18,
+            clearProps: "clipPath",
             scrollTrigger: {
               trigger: pillars[0].parentElement?.parentElement ?? pillars[0],
-              start: "top 85%",
-              end: "top 35%",
-              scrub: true,
+              start: "top 75%",
+              once: true,
             },
           },
         );
@@ -165,12 +152,12 @@ export function LandingMotion() {
           { clipPath: drawStart(svg.dataset.draw as DrawDirection) },
           {
             clipPath: "inset(0% 0% 0% 0%)",
-            ease: "none",
+            ease: OUT,
             scrollTrigger: {
               trigger: svg.closest("section") ?? svg,
               start: "top 60%",
               end: "bottom 90%",
-              scrub: true,
+              scrub: 1.2,
             },
           },
         );
@@ -184,12 +171,12 @@ export function LandingMotion() {
           { y: from },
           {
             y: to,
-            ease: "none",
+            ease: OUT,
             scrollTrigger: {
               trigger: el.closest("section") ?? el,
               start: "top bottom",
               end: "bottom top",
-              scrub: true,
+              scrub: 1.2,
             },
           },
         );

@@ -48,7 +48,7 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 
 ## Motion (landing)
 
-GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/LandingMotion.tsx`. Sections opt in with data attributes (`data-words`, `data-reveal`, `data-fill`, `data-clip`, `data-grow`, `data-draw`, `data-parallax`, `data-hero*`); the component explains each one. Pure maths (eases, reveal point, draw direction) lives in `src/lib/motion.ts` with tests.
+GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/LandingMotion.tsx`. Sections opt in with data attributes (`data-words`, `data-reveal`, `data-clip`, `data-grow`, `data-draw`, `data-parallax`, `data-hero*`); the component explains each one. Pure maths (eases, reveal point, draw direction) lives in `src/lib/motion.ts` with tests.
 
 - Only `transform`, `opacity` and `clip-path` animate.
 - Eases: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering, `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for moving across. Never `ease-in`.
@@ -64,6 +64,6 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 | Hero on load | Once per visit | Words rise, text fades up, cards rise with a stagger |
 | Header after 20 px | Every scroll | The row moves up and a glass pill fades in behind it |
 | Section enters | Once per section | Heading words rise; cards fade in with a 30 px rise |
-| "Why money" lead | Scrubbed | Words brighten one by one |
-| Coin image, pillars, hire path | Scrubbed | Clip-path reveal, pillars grow, path draws |
+| Coin image, hire path | Scrubbed | Clip-path reveal, path draws |
+| Collateral pillars | Once | Rise from their base (clip-path, 1.6 s, staggered) |
 | Decorative glows and coins | Scrubbed | Parallax |

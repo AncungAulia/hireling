@@ -12,7 +12,6 @@ export function SectionTitle({
   title,
   children,
   center = false,
-  fill = false,
   className,
   titleClassName,
 }: {
@@ -20,8 +19,6 @@ export function SectionTitle({
   title: string | string[];
   children?: React.ReactNode;
   center?: boolean;
-  /** The lead's words brighten one by one as the section scrolls in. The lead must be a string. */
-  fill?: boolean;
   className?: string;
   titleClassName?: string;
 }) {
@@ -36,19 +33,8 @@ export function SectionTitle({
         <MaskWords lines={title} />
       </h2>
       {children && (
-        <p
-          className="max-w-[40rem] text-base leading-[1.55] text-body md:text-lg"
-          data-reveal={fill ? undefined : true}
-          data-fill={fill || undefined}
-        >
-          {fill && typeof children === "string"
-            ? splitWords(children).map((word, i) => (
-                <span key={i}>
-                  {i > 0 && " "}
-                  <span data-fill-word>{word}</span>
-                </span>
-              ))
-            : children}
+        <p className="max-w-[40rem] text-base leading-[1.55] text-body md:text-lg" data-reveal>
+          {children}
         </p>
       )}
     </div>
