@@ -75,3 +75,21 @@ func TestTreasuryDepositRow(t *testing.T) {
 		uassert.False(t, strings.Contains(out, "Slash after"))
 	})
 }
+
+func TestVoucherPageWithNoVouchesStillOffersWithdraw(t *testing.T) {
+	s := example()
+	s.rewards[newbie] = 3 * gnotU // a hirer's refund, say
+	out := renderWith(s, "voucher/"+newbie.String())
+	uassert.True(t, strings.Contains(out, "Vouches for no agents yet."))
+	uassert.True(t, strings.Contains(out, "3 GNOT ready to withdraw."))
+	uassert.Equal(t, 1, len(funcButtons(out, "Withdraw")))
+	none := renderWith(example(), "voucher/"+newbie.String())
+	uassert.Equal(t, 0, len(funcButtons(none, "Withdraw")))
+}
+
+func TestInactiveProfileHasNoScoreFormula(t *testing.T) {
+	s := withProfile(auditBot, func(v *profileView) { v.Status = "inactive"; v.Score = 0 })
+	out := renderWith(s, "agent/"+auditBot.String())
+	uassert.True(t, strings.Contains(out, "Only an active profile has a score; this one scores 0."))
+	uassert.False(t, strings.Contains(out, "score = floor("))
+}

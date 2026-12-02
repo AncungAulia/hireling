@@ -361,8 +361,12 @@ func renderAgent(s viewSource, raw string, page int) string {
 	} else {
 		b.WriteString("| Self-stake | " + gnotText(v.SelfStake) + " |\n")
 	}
-	b.WriteString("\nscore = floor(√" + gnotNumber(v.TotalStake) + " × 10 × " + pctFactor(100+v.BonusPct) +
-		" × " + pctFactor(v.StrikePct) + ") = " + itoa(v.Score) + "\n\n")
+	if v.Status == "active" {
+		b.WriteString("\nscore = floor(√" + gnotNumber(v.TotalStake) + " × 10 × " + pctFactor(100+v.BonusPct) +
+			" × " + pctFactor(v.StrikePct) + ") = " + itoa(v.Score) + "\n\n")
+	} else {
+		b.WriteString("\nOnly an active profile has a score; this one scores 0.\n\n")
+	}
 
 	now := s.now()
 	b.WriteString("## Vouchers\n\n")
@@ -433,7 +437,13 @@ func renderVoucher(s viewSource, raw string, page int) string {
 		b.WriteString("# Voucher\n\n")
 	}
 	if total == 0 {
-		b.WriteString("`" + short(addr) + "`  Vouches for no agents yet.\n" + footer())
+		b.WriteString("`" + short(addr) + "`  Vouches for no agents yet.\n")
+		// A refund or a payout can wait with no vouch behind it, so the
+		// withdraw button must not depend on having positions.
+		if ready := s.pendingRewards(addr); ready > 0 {
+			b.WriteString("\n" + gnotText(ready) + " ready to withdraw.\n\n" + button(txlink.Call("Withdraw"), "Withdraw "+gnotText(ready), "success") + "\n")
+		}
+		b.WriteString(footer())
 		return b.String()
 	}
 	var sum int64

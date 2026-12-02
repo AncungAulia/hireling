@@ -241,16 +241,20 @@ func (realmSource) jobsOf(addr address, offset, limit int) ([]jobRow, int) {
 	end := addr.String() + "0" // "0" is the byte after "/"
 	n := 0
 	liveJobs.Iterate(prefix, end, func(key string, value any) bool {
-		if j := getJob(value.(uint64)); j != nil {
-			open = append(open, j)
+		if id, ok := value.(uint64); ok {
+			if j := getJob(id); j != nil {
+				open = append(open, j)
+			}
 		}
 		n++
 		return n >= maxJobScan
 	})
 	n = 0
 	p.OpenJobs.Iterate("", "", func(key string, value any) bool {
-		if j := getJob(value.(uint64)); j != nil && (j.Status == JobDelivered || j.Status == JobDisputed) {
-			open = append(open, j)
+		if id, ok := value.(uint64); ok {
+			if j := getJob(id); j != nil && (j.Status == JobDelivered || j.Status == JobDisputed) {
+				open = append(open, j)
+			}
 		}
 		n++
 		return n >= maxJobScan
