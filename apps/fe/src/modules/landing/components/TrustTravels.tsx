@@ -17,7 +17,9 @@ type Node = {
   size: number;
   style: string;
   text?: string;
-  chip: { x: number; y: number; title: string; detail: string; phone?: boolean };
+  chip: { x: number; y: number; title: string; detail: string };
+  // The phone frame's own 358 x 400 graph: centre, size and (if shown there) chip corner.
+  phone: { x: number; y: number; size: number; chip?: [number, number] };
 };
 
 const NODES: Node[] = [
@@ -27,7 +29,8 @@ const NODES: Node[] = [
     y: 138,
     size: 32,
     style: "bg-white shadow-[0_0_24px_#fff]",
-    chip: { x: 162, y: 70, title: "Alice, owner", detail: "100 GNOT", phone: true },
+    chip: { x: 162, y: 70, title: "Alice, owner", detail: "100 GNOT" },
+    phone: { x: 107.5, y: 116.5, size: 29, chip: [52, 44] },
   },
   {
     id: "bob",
@@ -36,6 +39,7 @@ const NODES: Node[] = [
     size: 38,
     style: "bg-[#8fa2ff] shadow-[0_0_24px_#8fa2ff]",
     chip: { x: 368, y: 153, title: "Bob", detail: "200 GNOT" },
+    phone: { x: 214, y: 157, size: 34 },
   },
   {
     id: "audit",
@@ -44,7 +48,8 @@ const NODES: Node[] = [
     size: 68,
     style: "bg-[#3d4ef5] ring-2 ring-[#c9d3ff] shadow-[0_0_0_23px_#4a5bff33,0_0_40px_#4a5bff]",
     text: "240",
-    chip: { x: 104, y: 242, title: "AuditBot", detail: "g1jg8m…sqf5, score 240", phone: true },
+    chip: { x: 104, y: 242, title: "AuditBot", detail: "g1jg8m…sqf5, score 240" },
+    phone: { x: 107.5, y: 216.5, size: 61, chip: [145, 199] },
   },
   {
     id: "carol",
@@ -53,6 +58,7 @@ const NODES: Node[] = [
     size: 29,
     style: "bg-[#8fa2ff] shadow-[0_0_24px_#8fa2ff]",
     chip: { x: 370, y: 426, title: "Carol", detail: "100 GNOT" },
+    phone: { x: 201, y: 304, size: 26 },
   },
   {
     id: "lint",
@@ -61,7 +67,8 @@ const NODES: Node[] = [
     size: 42,
     style: "bg-[#3fe0ff] text-[#05072e] shadow-[0_0_28px_#3fe0ff]",
     text: "160",
-    chip: { x: 673, y: 72, title: "LintBot", detail: "score 160", phone: true },
+    chip: { x: 673, y: 72, title: "LintBot", detail: "score 160" },
+    phone: { x: 328.5, y: 82.5, size: 37, chip: [279, 8] },
   },
   {
     id: "doc",
@@ -71,6 +78,7 @@ const NODES: Node[] = [
     style: "bg-[#3fe0ff] text-[#05072e] shadow-[0_0_28px_#3fe0ff]",
     text: "120",
     chip: { x: 652, y: 466, title: "DocBot", detail: "score 120" },
+    phone: { x: 315.5, y: 377.5, size: 31 },
   },
 ];
 
@@ -121,21 +129,29 @@ function byId(id: string) {
   return NODES.find((n) => n.id === id) as Node;
 }
 
-function TrustGraph({ className }: { className?: string }) {
+type Point = { x: number; y: number; size: number };
+
+// The phone frame draws its own, narrower graph without the second-degree backers.
+function TrustGraph({ phone = false, className }: { phone?: boolean; className?: string }) {
+  const w = phone ? 358 : W;
+  const h = phone ? 400 : H;
+  const at = (n: Node): Point => (phone ? n.phone : n);
+  const warm = phone ? { x: 13.5, y: 310.5 } : WARM;
+  const audit = at(byId("audit"));
   return (
     <div
-      className={cn("relative aspect-[754/606] w-full", className)}
+      className={cn("relative w-full", phone ? "aspect-[358/400]" : "aspect-[754/606]", className)}
       role="img"
       aria-label="Example: AuditBot with its owner Alice and vouchers Bob and Carol, plus two other agents"
     >
       <svg
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 0 ${w} ${h}`}
         className="absolute inset-0 size-full overflow-visible"
         aria-hidden
       >
         {LINKS.map((l) => {
-          const a = byId(l.from);
-          const b = byId(l.to);
+          const a = at(byId(l.from));
+          const b = at(byId(l.to));
           return (
             <line
               key={`${l.from}-${l.to}`}
@@ -144,67 +160,85 @@ function TrustGraph({ className }: { className?: string }) {
               x2={b.x}
               y2={b.y}
               stroke="var(--signal)"
-              strokeWidth={l.width}
+              strokeWidth={phone ? l.width * 0.75 : l.width}
               strokeLinecap="round"
               opacity="0.9"
             />
           );
         })}
-        {SECOND.map(([id, x, y]) => {
-          const a = byId(id);
-          return (
-            <g key={`${x}-${y}`} opacity="0.6">
-              <line x1={a.x} y1={a.y} x2={x} y2={y} stroke="var(--glow)" strokeWidth="1" />
-              <circle cx={x} cy={y} r="6" fill="#8fa2ff" />
-            </g>
-          );
-        })}
+        {!phone &&
+          SECOND.map(([id, x, y]) => {
+            const a = byId(id);
+            return (
+              <g key={`${x}-${y}`} opacity="0.6">
+                <line x1={a.x} y1={a.y} x2={x} y2={y} stroke="var(--glow)" strokeWidth="1" />
+                <circle cx={x} cy={y} r="6" fill="#8fa2ff" />
+              </g>
+            );
+          })}
         <line
-          x1={WARM.x}
-          y1={WARM.y}
-          x2={byId("audit").x}
-          y2={byId("audit").y}
+          x1={warm.x}
+          y1={warm.y}
+          x2={audit.x}
+          y2={audit.y}
           stroke="var(--glow)"
           strokeWidth="1.5"
           strokeDasharray="5 5"
         />
         <circle
-          cx={WARM.x}
-          cy={WARM.y}
-          r="10"
+          cx={warm.x}
+          cy={warm.y}
+          r={phone ? 9 : 10}
           fill="none"
           stroke="var(--glow)"
           strokeDasharray="3 3"
         />
       </svg>
-      {NODES.map((n) => (
-        <span
-          key={n.id}
-          className={cn(
-            "absolute flex size-(--s) -translate-1/2 items-center justify-center rounded-full text-sm font-bold text-white max-md:scale-[0.6]",
-            n.style,
-          )}
-          style={{ left: px(n.x, W), top: px(n.y, H), "--s": `${n.size}px` } as React.CSSProperties}
-          aria-hidden
-        >
-          {n.text}
-        </span>
-      ))}
-      {NODES.map((n) => (
-        <span
-          key={`${n.id}-chip`}
-          className={cn(
-            "glass-solid absolute w-max rounded-[10px] px-3 py-2 text-[0.8125rem] leading-tight font-bold text-strong",
-            !n.chip.phone && "max-md:hidden",
-          )}
-          style={{ left: px(n.chip.x, W), top: px(n.chip.y, H) }}
-        >
-          <span className="block">{n.chip.title}</span>
-          <span className="block font-mono text-xs font-normal whitespace-nowrap text-body">
-            {n.chip.detail}
+      {NODES.map((n) => {
+        const p = at(n);
+        return (
+          <span
+            key={n.id}
+            className={cn(
+              "absolute flex size-(--s) -translate-1/2 items-center justify-center rounded-full font-bold text-white",
+              phone ? "text-[0.6875rem]" : "text-sm",
+              n.style,
+            )}
+            style={
+              { left: px(p.x, w), top: px(p.y, h), "--s": `${p.size}px` } as React.CSSProperties
+            }
+            aria-hidden
+          >
+            {n.text}
           </span>
-        </span>
-      ))}
+        );
+      })}
+      {NODES.map((n) => {
+        const corner = phone ? n.phone.chip : ([n.chip.x, n.chip.y] as [number, number]);
+        if (!corner) return null;
+        return (
+          <span
+            key={`${n.id}-chip`}
+            className={cn(
+              "glass-solid absolute w-max rounded-[10px] font-bold text-strong",
+              phone
+                ? "max-w-[110px] px-2.5 py-1.5 text-xs leading-tight"
+                : "px-3 py-2 text-[0.8125rem] leading-tight",
+            )}
+            style={{ left: px(corner[0], w), top: px(corner[1], h) }}
+          >
+            <span className="block">{n.chip.title}</span>
+            <span
+              className={cn(
+                "block font-mono font-normal text-body",
+                phone ? "text-[0.625rem]" : "text-xs whitespace-nowrap",
+              )}
+            >
+              {n.chip.detail}
+            </span>
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -226,7 +260,8 @@ export function TrustTravels() {
         </SectionTitle>
         <div className="relative xl:absolute xl:top-[58px] xl:left-[calc(50%-112px)] xl:w-[754px]">
           <ExampleTag className="absolute -top-6 right-0 z-10" />
-          <TrustGraph />
+          <TrustGraph phone className="md:hidden" />
+          <TrustGraph className="hidden md:block" />
           <Image
             src="/assets/coin-hero-tilt-right-clean.webp"
             alt=""
