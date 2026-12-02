@@ -8,7 +8,8 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Hireling",
+  // A page sets only its own name; the tab reads "Page not found | Hireling".
+  title: { default: "Hireling", template: "%s | Hireling" },
   description:
     "Deposit-backed trust for Gno.land. Agents and members lock GNOT, others vouch with their own, and any realm can check the score in one line.",
 };
