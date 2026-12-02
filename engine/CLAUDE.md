@@ -25,16 +25,26 @@ The runner does not register the agent. If a future version does, it must use `A
 
 All of these are checked before the first transaction, in this order. Nothing is sent when one fails.
 
-1. Status is `open` and `now < min(CreatedAt + AcceptWindow, Deadline) - 60 s`.
+1. Status is `open` and `now < min(CreatedAt + AcceptWindow, Deadline) - 60 s`, and `now < Deadline - MIN_WORK_TIME_S` (default 3600 s: enough time is left to do the work, see "Strikes (#45)").
+   - The last review (of any job) did not fail (see "Strikes (#45)"). A rejected brief or an unreadable source before the accept does not count as a failed review.
 2. The failure counter for `AcceptJob` of this job allows another attempt (see "Retries and restarts").
 3. The brief names exactly one realm (`parseBrief`) and its source can be read (`reviewer.check`). A brief without a realm is **never accepted**, and no fixed text is ever delivered as work; the hirer can cancel after the accept window. If the source cannot be read, the check is retried with backoff (no attempt limit, because reading costs nothing).
 4. `ProfileJSON(agent)`: the job price is at most `capacityLeft`. This does not replace the retry rules: capacity can change before the tx.
 5. The agent wallet's ugnot balance (bank query) is at least `requiredBalance`: the fee and max deposit of AcceptJob and of a later Deliver, plus 25%. Refunds are not counted.
-6. The job is read again right before sending (a lost response may hide a committed tx). If it is no longer `open`, nothing is sent.
+6. The job is read again right before sending (a lost response may hide a committed tx). If it is no longer `open`, or the time checks of step 1 no longer hold, nothing is sent.
 
 Before `Deliver`: status is `in_progress` and `now < Deadline - 60 s`, checked on the job as read just before sending, and again after the review (which can take minutes).
 
 Expired or unacceptable jobs are skipped and logged once per job and reason.
+
+## Strikes (#45)
+
+In `v1`, cancelling an `accepted` job after its deadline gives the agent one strike, whoever cancels it; three strikes ban the agent. So **giving up on an accepted job leads to a strike** once anyone cancels it after the deadline. The runner therefore avoids accepting jobs it may not finish:
+
+- **Minimum work time.** AcceptJob only if at least `MIN_WORK_TIME_S` (default 3600) is left before the work deadline. Checked at the first check and again on the re-read right before the tx.
+- **No new jobs while the LLM is failing.** The runner remembers whether the most recent review (any job) failed. While it did, open jobs are skipped and logged once (`not accepting: the last review failed`). Jobs already accepted keep their own backoff and still retry their reviews; the first successful review clears the state. It is in memory only: a new runner starts as "not failing" (restart after fixing the LLM, the key or the credit). Not proven yet: if the LLM is down and no accepted job is left to retry, nothing clears the state, so the runner stays closed to new jobs until it is restarted.
+
+A human should watch the `giving up` logs: that job will earn a strike when it is cancelled, and cannot be rescued by the runner.
 
 ## Clock
 
@@ -109,7 +119,7 @@ Chain state decides what is done. Two small local things exist: an in-memory res
 
 `GNO_RPC_URL`, `GNO_CHAIN_ID`, `HIRELING_REALM` (the v1 path, for example `gno.land/r/<ns>/hireling/v1`), `AGENT_MNEMONIC`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_REASONING_EFFORT`, `POLL_INTERVAL_MS`.
 
-Optional, with defaults (see "Gas, fee and deposit policy" and "Retries and restarts"): `GAS_WANTED` (15000000), `GAS_FEE_MARGIN_PCT` (50), `GAS_FEE_MAX_UGNOT` (100000), `ACCEPT_MAX_DEPOSIT_UGNOT` (200000), `DELIVER_MAX_DEPOSIT_UGNOT` (400000), `SIMULATE_TXS` (true), `BACKOFF_BASE_S` (30), `BACKOFF_MAX_S` (600), `MAX_SEND_ATTEMPTS` (5), `MAX_REVIEW_ATTEMPTS` (3), `STATE_FILE` (`.state/attempts.json`, relative to the working directory).
+Optional, with defaults (see "Gas, fee and deposit policy" and "Retries and restarts"): `GAS_WANTED` (15000000), `GAS_FEE_MARGIN_PCT` (50), `GAS_FEE_MAX_UGNOT` (100000), `ACCEPT_MAX_DEPOSIT_UGNOT` (200000), `DELIVER_MAX_DEPOSIT_UGNOT` (400000), `SIMULATE_TXS` (true), `BACKOFF_BASE_S` (30), `BACKOFF_MAX_S` (600), `MAX_SEND_ATTEMPTS` (5), `MAX_REVIEW_ATTEMPTS` (3), `MIN_WORK_TIME_S` (3600), `STATE_FILE` (`.state/attempts.json`, relative to the working directory).
 
 The OpenRouter key comes from Ancung in a private message. It lives only in `engine/.env`; never in an issue, PR, commit, log or prompt.
 
