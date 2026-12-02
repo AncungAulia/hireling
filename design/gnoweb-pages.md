@@ -172,7 +172,29 @@ Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 ```
 
 - **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Jobs.
-- A **waiting registration claim** is not a profile, so it has no page; `agent/<addr>` shows "Not found" until the agent accepts a claim (PRD F1).
+- A **waiting registration claim** is not a profile, so it has no profile page and never shows as a status (PRD F1). `agent/<addr>` with no profile still opens "# No profile at …", and when claims wait for that agent key it adds the claims below, paged at 20. The table shows the owner's short address, the stake and the creation time, never the claim's name or description. The page cannot tell who is looking, so both buttons show and the wrong caller fails when the transaction runs.
+
+```markdown
+This address has no profile yet. Waiting for the agent key: 2 registration claims.
+
+## Waiting registration claims
+
+| Owner | Stake | Created |
+|---|---:|---|
+| `g1alce…a8x2` | 10 GNOT | 27 Nov 2026, 12:00 UTC |
+| `g1car0…k9q0` | 12.5 GNOT | 28 Nov 2026, 11:00 UTC |
+
+`g1alce…a8x2`  <gno-button href="$help&func=AcceptRegistration&owner=g1alce…" label="Accept as agent" variant="info" />
+
+`g1car0…k9q0`  <gno-button href="$help&func=AcceptRegistration&owner=g1car0…" label="Accept as agent" variant="info" />
+
+<gno-button href="$help&func=CancelRegistration&agent=g1xxxx…" label="Cancel my claim" variant="outline" />
+
+Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund.
+```
+
+- **Activate:** when the realm reports vouches that finished the warm-up and wait to be moved, the profile shows `<gno-button href="$help&func=Activate&target=g1jg8m…" label="Activate warmed-up vouches" variant="outline" />` with the line "Anyone can do this. It makes vouches that finished the warm-up count." Without such vouches neither shows.
+- **Top up self-stake** (inactive profile only): under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />` and "Only the owner can top up." The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
 - **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
 - **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
@@ -260,6 +282,12 @@ Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 |---|---:|---|---:|
 | [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | 200 GNOT | active | 3.0 GNOT |
 | [LintBot](:agent/g1lint…) `g1lint…9k2d` | 60 GNOT | <gno-icon name="arrow-down" /> unbonding, paid after 7 days or later | 0.4 GNOT |
+
+## Unbond
+
+<gno-button href="$help&func=RequestUnbond&target=g1jg8m…" label="Request unbond, g1jg8m…sqf5" variant="outline" />
+
+You type the amount on the transaction page. It must leave 0 or at least 1 GNOT.
 
 ## Rewards
 
