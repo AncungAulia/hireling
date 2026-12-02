@@ -575,7 +575,7 @@ This task and Render pages (#17) ship in `v1` after the `v0` deploy of Task 9; t
 
 ### Tasks 12–15: Adversarial filetests (one file per PRD §10 bullet)
 
-**Status (2 Dec):** Task 12 is PR #54, Task 14 and the dispute rows of Task 13 are PR #60, the escrow rows of Task 13 are batch B (#55). Juror filetests act as the three council members seeded at `init` with `testing.SetRealm`; `adv_40_too_few_jurors_free_refund` records the accepted fewer-than-2-jurors refund.
+**Status (2 Dec):** Task 12 is PR #54, Task 14 and the dispute rows of Task 13 are PR #60, the escrow rows of Task 13 are batch B (#55). Juror filetests act as the three council members seeded at `init` with `testing.SetRealm`; `adv_40_council_wallets_only_vote` checks that council wallets only vote (#57, #59) and records the accepted limit (roles held before joining).
 
 All files go in `sc/r/hireling/v1/filetests/`, named `adv_NN_<slug>_filetest.gno`, and target the **v1** rules (#26, #40, #45; PRD §5.2 #25–37). Each one copies the helper block, builds the setup in `main()`, and runs its checks. Where the expected value is a number, the file prints the computed value with `println` and the golden `// Output:` holds the exact number, derived from the constants as written in the table.
 
