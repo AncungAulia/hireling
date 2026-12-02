@@ -56,9 +56,10 @@ func (s Status) String() string {
 // Profile is an address's identity in Hireling (PRD 9.2).
 //
 // Field upkeep: registry.gno and stake.gno own Self.Stake, Status (except the
-// ban) and the unbond rules. job.gno owns AcceptSeq, OpenJobs and Self.Locked
-// (through Self.Lock, Unlock and SlashLocked). dispute.gno owns
-// ActiveDisputes, Strikes and the ban.
+// ban) and the unbond rules. job.gno owns AcceptSeq, OpenJobs, WaitingJobs and
+// Self.Locked (through Self.Lock, Unlock and SlashLocked); a disputed job stays
+// in OpenJobs until Resolve, which is what holds back the vouchers' payout.
+// dispute.gno owns Strikes and the ban.
 type Profile struct {
 	Addr, Owner address // Member: Owner == Addr
 	Kind        ProfileKind
@@ -73,10 +74,12 @@ type Profile struct {
 	// OpenJobs holds the accepted jobs that are not closed, keyed by
 	// seqKey(AcceptSeq) so that the first key is the oldest. Only the keys are
 	// read here; the value is job.gno's.
-	OpenJobs       avl.Tree
-	ActiveDisputes int // disputes in progress; any value > 0 freezes RequestUnbond
-	Strikes        int
-	CreatedAt      int64 // Unix seconds
+	OpenJobs avl.Tree
+	// WaitingJobs counts the jobs not accepted yet, at most MaxWaitingJobs. It
+	// starts at 0; job.gno maintains it.
+	WaitingJobs int
+	Strikes     int
+	CreatedAt   int64 // Unix seconds
 }
 
 // Claim is an owner's pending registration of an agent address (PRD F1). It

@@ -477,8 +477,9 @@ func entryReady(e *Unbond, now int64) bool {
 }
 
 // RequestUnbond queues amount ugnot of the caller's stake in target for
-// withdrawal after UnbondDelay. It aborts while target has any active
-// dispute.
+// withdrawal after UnbondDelay. It also works during a dispute (PRD 5.2 #34):
+// there is no freeze, the stake stays slashable until paid, and a voucher waits
+// only for the jobs accepted before the request.
 //
 // A voucher moves value from the Active pool (the score drops at once) into
 // the Inactive pool, where it stays slashable until Withdraw pays it. The
@@ -499,9 +500,6 @@ func RequestUnbond(cur realm, target address, amount int64) {
 	p := getProfile(target)
 	if p == nil {
 		panic("hireling: unknown profile")
-	}
-	if p.ActiveDisputes > 0 {
-		panic("hireling: stake frozen by dispute")
 	}
 	if amount == 0 {
 		// Only a voucher position whose value rounded to 0 may exit this way.

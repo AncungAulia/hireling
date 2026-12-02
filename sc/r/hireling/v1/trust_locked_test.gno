@@ -37,6 +37,7 @@ func TestCapacityLeftOddFreeStakeRoundsDown(cur realm, t *testing.T) {
 func TestDisputeDoesNotChangeCapacity(cur realm, t *testing.T) {
 	reset(cur)
 	registerActiveAgent(cur, phl.MinSelfStake)
-	mustProfile(t, auditbot).ActiveDisputes = 1
-	contains(t, ProfileJSON(auditbot), num("capacityLeft", phl.MinSelfStake/2))
+	seamAcceptJob(auditbot, phl.MinVouch) // an open job, disputed or not
+	// Only the 2 GNOT of collateral reduce it: (10 - 2) / 2.
+	contains(t, ProfileJSON(auditbot), num("capacityLeft", 4_000_000))
 }
