@@ -62,7 +62,26 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 
 Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and tavernboard are redeployed against it (#19 U1). The current version is `v0` (v1 is not deployed).
 
-`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`, plus `MaxWaitingJobs` (20, issue #40). `r/hireling` is not ported to it yet. `p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). `r/hireling/v0` and `r/tavernboard/v0` are still stubs (bodies panic with `hireling: not implemented`).
+**`v0` is a deploy rehearsal: coins sent to `r/hireling/v0` cannot be withdrawn** (`Withdraw` is a stub, and a live package cannot be changed). Use only small amounts of testnet GNOT. `Render` shows this warning at the top of every path, and `render_test.gno` checks it. Withdrawals are planned for `v1` (#26).
+
+`p/hireling/v1` is implemented but not deployed; the current deployed-target version is still `v0`. It is written against the v1 interface in PR #27 (draft, issue #26): `Self` and `JobCollateral` (no `OwnerSlash`), `SlashVouchers` (no exported `Pool.Slash`), `Pool.AddReward` with a carried `RewardRemainder`, `CanExit`, `Tally` and `MinVotes`, plus `MaxWaitingJobs` (20, issue #40). `r/hireling` is not ported to it yet.
+
+`p/hireling/v0` is implemented (parameters, `ISqrt`, `TrustScore`, fees, `Pool`). In `r/hireling/v0` the registry (`registry.gno`), `Vouch` and `Activate` (`stake.gno`), the Trust API, `ProfileJSON` and `TreasuryBalance` (`trust.gno`) are implemented. `job.gno`, `dispute.gno`, `render.gno`, `RequestUnbond`, `Withdraw`, `OpenJobIDs` and `JobJSON` are still stubs (bodies panic with `hireling: not implemented`), and so is `r/tavernboard/v0`. `Activate` moves at most `maxActivatePerCall` (50) vouches per call; call it again for the rest.
+
+## Seams
+
+Private functions that job and dispute code call (#19 U9). None is crossing: the caller has already authenticated.
+
+- `stake.gno` (Wikan): `addVoucherReward(agent, amount)` adds the voucher share to the Active pool, and sends it to the Treasury when the pool has no shares. `slashVouchers(agent) (removed int64)` cuts both pools (warm-up vouches and queued unbonds included) by `VoucherSlashBps` and returns the total; it does not touch the Treasury, so the caller must pass `removed` to `addTreasury`. `creditBalance(who, amount)` adds to the pull ledger that `Withdraw` (v1) pays. `addTreasury(amount)` is the only way the Treasury grows, and nothing reduces it.
+- `seam_stubs.gno` (stubs until Ancung's files land): `isFrozen(agent) bool` (moves to `dispute.gno`) and `activeJobValue(agent) int64` (moves to `job.gno`). Delete each stub when the real function arrives.
+
+## Realm tests
+
+Unit tests in `sc/r/hireling/v0` share helpers in `testenv_test.gno`.
+
+- Start every test with `reset(cur)` (package state persists between tests) and switch caller with `asUser(cur, addr)` or `asCode(cur)`. `testing.SetRealm` only works from a frame that has `cur`, so every helper that calls it takes `cur` first; `SetOriginCaller` does not change `IsUserCall`.
+- `pay(amt)` attaches ugnot like `-send`. `testing.SkipHeights` (5 s per height, `days(n)`) clears the origin send, so call `pay` again after `days()`.
+- Assert aborts with `mustAbort(t, cur, label, func(cur realm) { F(cur, ...) })`, which uses `revive`. Closures need the parameter named `cur`.
 
 ## Deployed
 
