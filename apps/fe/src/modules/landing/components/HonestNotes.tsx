@@ -23,6 +23,11 @@ export function HonestNotes() {
   return (
     <section className="relative isolate py-18 md:py-24 xl:py-28">
       <SectionFlutes />
+      {/* The flutes fade into the footer. */}
+      <div
+        aria-hidden
+        className="fade-to-bg pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-60 xl:h-80"
+      />
       <Container className="flex flex-col gap-10">
         <SectionTitle title="What to know first." />
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
