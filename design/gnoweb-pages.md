@@ -332,6 +332,8 @@ Three jurors judge disputes. In this demo the jurors are the Hireling team. A se
 |---|---|
 | Juror1 `g1jur1…0a1b` | 25 Nov 2026 |
 
+The Since column shows only when the source knows when a member joined. The realm does not record it, so the live page has the one column "Juror".
+
 ## Open disputes
 
 | Dispute | Job | Votes | Ends |
@@ -360,7 +362,10 @@ Changes wait 3 days and never apply to disputes already open.
 |---|---|---:|
 | 27 Nov 2026 | Fee from [job 12](:job/12) | 2.5 GNOT |
 | 26 Nov 2026 | Slash after [dispute 2](:dispute/2) | 30 GNOT |
+| 25 Nov 2026 | Deposit left after [dispute 1](:dispute/1) | 0.5 GNOT |
 ```
+
+Newest first. A not guilty verdict pays the jurors from the deposit and the rest goes to the Treasury: that row reads "Deposit left after dispute N", not "Slash".
 
 ### 3.8 Footer (every page)
 
