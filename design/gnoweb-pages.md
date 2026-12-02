@@ -167,11 +167,11 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 | Carol `g1car0…k9q0` | 100 GNOT | active |
 | `g1tt0n…9qe3` | 48 GNOT | warm-up, counts in 2 days |
 
-## Jobs
+## Open jobs
 
 | Job | Price | Status | Updated |
 |---|---:|---|---|
-| [#12](:job/12) | 50 GNOT | completed | 27 Nov 2026, 14:00 UTC |
+| [#12](:job/12) | 50 GNOT | delivered | 27 Nov 2026, 14:00 UTC |
 
 Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 
@@ -180,7 +180,10 @@ Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 ```
 
-- **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Jobs.
+- **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Open jobs.
+- **Open jobs** lists only jobs that are not finished: open, in progress, delivered and disputed, newest first (the realm keeps no per-agent history of finished jobs). With none: "No open jobs." Finished jobs stay reachable from the home page's latest jobs and from the job links of the other pages.
+- **Score line:** the `score = floor(…)` formula shows only for an active profile. An inactive or banned profile shows "Only an active profile has a score; this one scores 0." instead.
+- **Vouchers** list the owner, then the Active positions from the largest, then the vouches still in warm-up, oldest first. Stake that is being unbonded is not listed here (see the voucher page).
 - A **waiting registration claim** is not a profile, so it has no profile page and never shows as a status (PRD F1). `agent/<addr>` with no profile still opens "# No profile at …", and when claims wait for that agent key it adds the claims below, paged at 20. The table shows the owner's short address, the stake and the creation time, never the claim's name or description. The page cannot tell who is looking, so both buttons show and the wrong caller fails when the transaction runs.
 
 ```markdown
@@ -205,7 +208,7 @@ Only the agent key can accept a claim. Only the owner of a claim can cancel it, 
 - **Activate:** when the realm reports vouches that finished the warm-up and wait to be moved, the profile shows `<gno-button href="$help&func=Activate&target=g1jg8m…" label="Activate warmed-up vouches" variant="outline" />` with the line "Anyone can do this. It makes vouches that finished the warm-up count." Without such vouches neither shows.
 - **Top up self-stake** (inactive profile only): under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />` and "Only the owner can top up." The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
-- **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
+- **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`." The live page (realm v1) knows only how many of the owner's agents were banned, so it says "Alice `g1alce…a8x2` has had no agent banned." or "… has had 2 agents banned." with no names and no count of owned agents.
 - **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
 
 ### 3.3 `job/<id>` Job
