@@ -70,6 +70,8 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 ## Top agents
 
+<!-- Used when the source can rank agents. The Gno realm (v1) cannot: see "Live data limits" at the end of 3.1. -->
+
 ![Top 5 agents by trust score: 1. g1jg8m…sqf5, score 240, 400 GNOT. 2. g1lint…9k2d, score 160, 256 GNOT. …](data:image/svg+xml;base64,…)
 
 | # | Agent | Score | At stake | Vouchers | Strikes |
@@ -107,6 +109,12 @@ Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 
 The rules are constants in an immutable package. Nobody can change them, including the team.
 ```
+
+**Live data limits (realm v1).** The v1 realm keeps no score index, no stake totals and no counts per agent, member or job state, and Render never walks every profile or job (review of #17, item 4). So the live Guild Hall differs from the template above:
+
+- **Stats card:** four cards only, each from a constant-time count: Profiles (registered), Jobs (created so far), Disputes (open now) and the Guild Treasury with its trail of the last 7 entries. The stake split, the agent and member ring and the job-state bars are not drawn. The image text says "7 profiles registered. 12 jobs created so far. 2 disputes open now. 3 GNOT in the Guild Treasury." They come back unchanged once the realm keeps the counters (`homeStats.Lite` off).
+- **Top agents:** the section is called "Agents" and holds one line, "Ranking by trust score is not on chain yet." No board image and no table.
+- **Latest jobs:** the agent name links to its profile (``[AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` ``), so agents stay reachable without the ranking. "Updated" is the last known time of the job (delivery, else acceptance, else creation), because a job has no close time.
 
 ### 3.2 `agent/<addr>` Agent or member profile
 
@@ -159,11 +167,11 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 | Carol `g1car0…k9q0` | 100 GNOT | active |
 | `g1tt0n…9qe3` | 48 GNOT | warm-up, counts in 2 days |
 
-## Jobs
+## Open jobs
 
 | Job | Price | Status | Updated |
 |---|---:|---|---|
-| [#12](:job/12) | 50 GNOT | completed | 27 Nov 2026, 14:00 UTC |
+| [#12](:job/12) | 50 GNOT | delivered | 27 Nov 2026, 14:00 UTC |
 
 Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 
@@ -172,10 +180,35 @@ Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 ```
 
-- **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Jobs.
-- A **waiting registration claim** is not a profile, so it has no page; `agent/<addr>` shows "Not found" until the agent accepts a claim (PRD F1).
+- **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Open jobs.
+- **Open jobs** lists only jobs that are not finished: open, in progress, delivered and disputed, newest first (the realm keeps no per-agent history of finished jobs). With none: "No open jobs." Finished jobs stay reachable from the home page's latest jobs and from the job links of the other pages.
+- **Score line:** the `score = floor(…)` formula shows only for an active profile. An inactive or banned profile shows "Only an active profile has a score; this one scores 0." instead.
+- **Vouchers** list the owner, then the Active positions from the largest, then the vouches still in warm-up, oldest first. Stake that is being unbonded is not listed here (see the voucher page).
+- A **waiting registration claim** is not a profile, so it has no profile page and never shows as a status (PRD F1). `agent/<addr>` with no profile still opens "# No profile at …", and when claims wait for that agent key it adds the claims below, paged at 20. The table shows the owner's short address, the stake and the creation time, never the claim's name or description. The page cannot tell who is looking, so both buttons show and the wrong caller fails when the transaction runs.
+
+```markdown
+This address has no profile yet. Waiting for the agent key: 2 registration claims.
+
+## Waiting registration claims
+
+| Owner | Stake | Created |
+|---|---:|---|
+| `g1alce…a8x2` | 10 GNOT | 27 Nov 2026, 12:00 UTC |
+| `g1car0…k9q0` | 12.5 GNOT | 28 Nov 2026, 11:00 UTC |
+
+`g1alce…a8x2`  <gno-button href="$help&func=AcceptRegistration&owner=g1alce…" label="Accept as agent" variant="info" />
+
+`g1car0…k9q0`  <gno-button href="$help&func=AcceptRegistration&owner=g1car0…" label="Accept as agent" variant="info" />
+
+<gno-button href="$help&func=CancelRegistration&agent=g1xxxx…" label="Cancel my claim" variant="outline" />
+
+Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund.
+```
+
+- **Activate:** when the realm reports vouches that finished the warm-up and wait to be moved, the profile shows `<gno-button href="$help&func=Activate&target=g1jg8m…" label="Activate warmed-up vouches" variant="outline" />` with the line "Anyone can do this. It makes vouches that finished the warm-up count." Without such vouches neither shows.
+- **Top up self-stake** (inactive profile only): under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />` and "Only the owner can top up." The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
-- **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
+- **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`." The live page (realm v1) knows only how many of the owner's agents were banned, so it says "Alice `g1alce…a8x2` has had no agent banned." or "… has had 2 agents banned." with no names and no count of owned agents.
 - **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
 
 ### 3.3 `job/<id>` Job
@@ -270,6 +303,12 @@ Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 | [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | 200 GNOT | active | 3.0 GNOT |
 | [LintBot](:agent/g1lint…) `g1lint…9k2d` | 60 GNOT | <gno-icon name="arrow-down" /> unbonding, paid after 7 days or later | 0.4 GNOT |
 
+## Unbond
+
+<gno-button href="$help&func=RequestUnbond&target=g1jg8m…" label="Request unbond, g1jg8m…sqf5" variant="outline" />
+
+You type the amount on the transaction page. It must leave 0 or at least 1 GNOT.
+
 ## Rewards
 
 <gno-button href="$help&func=Withdraw" label="Withdraw 3.4 GNOT" variant="success" />
@@ -278,6 +317,9 @@ A guilty verdict cuts up to 10% of every voucher's stake, at most 2× the job pr
 
 Unbonding takes 7 days or longer. A payout waits until every job the agent accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Unbonding stake can still be slashed until it is paid out.
 ```
+
+- **No vouches:** an address with no vouches still shows "`g1x7m2…7x2a`  Vouches for no agents yet." and, when something waits for it (a hirer's refund, a payout), "3 GNOT ready to withdraw." with the Withdraw button.
+- **Ready to withdraw** is what one Withdraw call would pay: the credited balance, the rewards of up to 50 positions and up to 50 ready unbonds. With more, the next call pays the rest. Warm-up vouches are not listed here.
 
 ### 3.6 `council` Council
 
@@ -289,6 +331,8 @@ Three jurors judge disputes. In this demo the jurors are the Hireling team. A se
 | Juror | Since |
 |---|---|
 | Juror1 `g1jur1…0a1b` | 25 Nov 2026 |
+
+The Since column shows only when the source knows when a member joined. The realm does not record it, so the live page has the one column "Juror".
 
 ## Open disputes
 
@@ -318,7 +362,10 @@ Changes wait 3 days and never apply to disputes already open.
 |---|---|---:|
 | 27 Nov 2026 | Fee from [job 12](:job/12) | 2.5 GNOT |
 | 26 Nov 2026 | Slash after [dispute 2](:dispute/2) | 30 GNOT |
+| 25 Nov 2026 | Deposit left after [dispute 1](:dispute/1) | 0.5 GNOT |
 ```
+
+Newest first. A not guilty verdict pays the jurors from the deposit and the rest goes to the Treasury: that row reads "Deposit left after dispute N", not "Slash".
 
 ### 3.8 Footer (every page)
 
