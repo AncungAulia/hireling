@@ -20,9 +20,9 @@ export function ScoreFormula() {
           Money at stake, with a bonus for many independent vouchers. Strikes cut it. Inactive or
           banned agents score zero.
         </SectionTitle>
-        <div className="grid gap-6 xl:grid-cols-[22rem_1fr] xl:items-start">
-          <div className="flex flex-col gap-5 rounded-3xl bg-linear-to-b from-[#f4f5fa] to-[#d3d6e4] p-6 text-[#2a3157] shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)]">
-            <p className="font-mono text-lg leading-snug font-medium text-[#0b1033]">
+        <div className="grid gap-6 xl:grid-cols-[400px_1fr] xl:items-start xl:gap-8">
+          <div className="glass-mist flex flex-col gap-5 rounded-[28px] p-6 shadow-[0_24px_60px_-24px_rgba(34,51,217,0.5)]">
+            <p className="font-mono text-lg leading-normal font-medium text-strong xl:text-xl">
               score = floor(√ total stake × 10 × diversity × strike penalty)
             </p>
             <hr className="border-[#0b1033]/15" />
@@ -33,11 +33,11 @@ export function ScoreFormula() {
             <p className="text-sm">Square root, so 100 times the money gives 10 times the score.</p>
           </div>
 
-          <div className="glass-solid rounded-3xl p-2 md:p-6">
-            <table className="hidden w-full text-sm md:table">
+          <div className="glass-solid rounded-[28px] p-2 md:p-6">
+            <table className="hidden w-full text-[0.9375rem] md:table">
               <caption className="sr-only">Score for five example cases</caption>
               <thead>
-                <tr className="border-b border-line text-left text-xs text-subtle">
+                <tr className="border-b border-white/15 text-left text-sm text-subtle">
                   <th scope="col" className="pb-4 font-normal">
                     Case
                   </th>
@@ -54,15 +54,17 @@ export function ScoreFormula() {
               </thead>
               <tbody>
                 {CASES.map((row) => (
-                  <tr key={row.label} className="border-b border-line last:border-0">
-                    <th scope="row" className="py-4 pr-4 text-left font-normal text-strong">
+                  <tr key={row.label} className="border-b border-white/15 last:border-0">
+                    <th scope="row" className="py-[19px] pr-4 text-left font-normal text-strong">
                       {row.label}
                     </th>
-                    <td className="py-4 pl-4 text-right font-mono text-body">{gnot(row.stake)}</td>
-                    <td className="py-4 pl-4 text-right font-mono text-body">
+                    <td className="py-[19px] pl-4 text-right font-mono text-body">
+                      {gnot(row.stake)}
+                    </td>
+                    <td className="py-[19px] pl-4 text-right font-mono text-body">
                       {formatNumber(row.vouchers)}
                     </td>
-                    <td className="py-4 pl-4 text-right font-mono font-semibold text-strong">
+                    <td className="py-[19px] pl-4 text-right font-mono text-[1.0625rem] font-bold text-strong">
                       {formatNumber(row.score)}
                     </td>
                   </tr>

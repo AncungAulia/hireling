@@ -124,7 +124,7 @@ function MessageCard({
 }) {
   return (
     <div
-      className={cn(FRAME, "glass-solid flex-wrap gap-x-5 gap-y-4 p-6 sm:px-10")}
+      className={cn(FRAME, "glass-mist flex-wrap gap-x-5 gap-y-4 rounded-[28px] p-6 sm:px-10")}
       role={tone === "danger" ? "alert" : undefined}
     >
       <div

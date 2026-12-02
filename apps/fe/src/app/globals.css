@@ -235,9 +235,22 @@
     border: 1px solid var(--glass-card-line);
     backdrop-filter: blur(24px);
   }
+  /* The landing frames' "Glass" recipe (cards, tables, chips). */
   .glass-solid {
-    background: var(--glass-frost);
-    border: 1px solid var(--glass-frost-line);
+    background: var(--seal-bg);
+    border: 1px solid var(--seal-line);
+    backdrop-filter: blur(40px);
+  }
+  /* The "Mist" recipe: near-white glass with dark text, in both themes (formula and score cards). */
+  .glass-mist {
+    --text-strong: #0b1033;
+    --text: #3a4170;
+    --text-muted: #5b6185;
+    background: linear-gradient(180deg, #fffffff5 0%, #ffffffc7 100%);
+    border: 1px solid #ffffffe6;
+    backdrop-filter: blur(40px);
+    box-shadow: 0 30px 60px -20px #02062866;
+    color: var(--text);
   }
 }
 

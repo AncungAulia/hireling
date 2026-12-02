@@ -61,7 +61,12 @@ function CopyButton({ text }: { text: string }) {
   }
   const Icon = state === "copied" ? Check : Copy;
   return (
-    <Button variant="outline" size="sm" onClick={handleCopy} className="text-white">
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={handleCopy}
+      className="glass-solid h-11 rounded-full px-5 text-[0.9375rem] font-semibold text-white"
+    >
       <Icon aria-hidden />
       <span aria-live="polite">
         {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy code"}
@@ -73,7 +78,7 @@ function CopyButton({ text }: { text: string }) {
 export function IntegrateSnippet() {
   return (
     <section id="integrate" className="relative py-18 md:py-24 xl:py-28">
-      <Container className="grid gap-10 xl:grid-cols-[1fr_1.4fr] xl:items-center xl:gap-16">
+      <Container className="grid gap-10 xl:grid-cols-[440px_680px] xl:items-center xl:justify-between">
         <div className="flex min-w-0 flex-col gap-8">
           <SectionTitle title="One line in any realm.">
             Import Hireling and gate anything on real stake. No ABI, no bridge, no oracle.
@@ -93,11 +98,11 @@ export function IntegrateSnippet() {
             className="pointer-events-none absolute -top-8 -right-3 size-14 rounded-full bg-[radial-gradient(circle_at_35%_30%,#8fa2ff,#3d4ef5_55%,#1b2470)] shadow-[0_0_40px_#4a5bff] md:-right-8"
             aria-hidden
           />
-          <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#050a26] p-5 shadow-[0_30px_80px_-30px_rgba(34,51,217,0.7)] md:p-8">
+          <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#03050f] p-5 shadow-[0_30px_80px_-30px_rgba(34,51,217,0.7)] md:p-8">
             <div className="flex justify-end">
               <CopyButton text={SNIPPET} />
             </div>
-            <pre className="mt-6 overflow-x-auto font-mono text-[0.8125rem] leading-[1.6] text-[#c7cef5] md:text-sm">
+            <pre className="mt-6 overflow-x-auto font-mono text-[0.8125rem] leading-[1.5] text-[#c7cef5] md:text-[0.9375rem]">
               <code>
                 <Highlighted code={SNIPPET} />
               </code>
