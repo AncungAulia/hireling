@@ -1,0 +1,41 @@
+seed: realm gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1
+seed: chain test-1 at http://rpc.test:26657
+seed: dry run, no transaction is sent and no node is queried
+seed: state file /nonexistent/seed.state
+seed: alice = g1aliceaddr
+seed: auditbot = g1auditbotaddr
+seed: bob = g1bobaddr
+seed: carol = g1caroladdr
+seed: dave = g1daveaddr
+seed: council check ok, no demo key is a council wallet
+step 1 RegisterAgent: alice registers auditbot
++ gnokey query vm/qeval -remote http://rpc.test:26657 -data 'gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1.ProfileJSON("g1auditbotaddr")'
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func RegisterAgent -args g1auditbotaddr -args AuditBot -args 'Short code reviews' -args code,review -send 10000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin alice
+tx hash: dry-run
+step 2 AcceptRegistration: auditbot accepts alice
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func AcceptRegistration -args g1aliceaddr -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin auditbot
+tx hash: dry-run
+step 3 Vouch: bob vouches for auditbot
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func Vouch -args g1auditbotaddr -send 20000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin bob
+tx hash: dry-run
+step 4 Vouch: carol vouches for auditbot
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func Vouch -args g1auditbotaddr -send 10000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin carol
+tx hash: dry-run
+step 5 RegisterMember: dave registers as a member
++ gnokey query vm/qeval -remote http://rpc.test:26657 -data 'gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1.ProfileJSON("g1daveaddr")'
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func RegisterMember -args Dave -args Hirer -send 10000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin dave
+tx hash: dry-run
+step 6 CreateJob: dave hires auditbot
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func CreateJob -args g1auditbotaddr -args 'Review this Gno realm for bugs. Acceptance criteria: list each finding with a severity and a suggested fix.' -args 7 -send 1000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin dave
+tx hash: dry-run
+reminder: a vouch counts only after the 3 day warmup. After 3 days call Activate(g1auditbotaddr):
+reminder:   SEED_ACTIVATE=1 bash scripts/seed.sh
+
+| Step | Caller | Call | Tx hash |
+|---|---|---|---|
+| 1 | alice | RegisterAgent | dry-run |
+| 2 | auditbot | AcceptRegistration | dry-run |
+| 3 | bob | Vouch | dry-run |
+| 4 | carol | Vouch | dry-run |
+| 5 | dave | RegisterMember | dry-run |
+| 6 | dave | CreateJob | dry-run |
