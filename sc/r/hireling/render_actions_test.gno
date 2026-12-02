@@ -188,3 +188,52 @@ func TestTopUpNotOnActiveOrBannedProfiles(t *testing.T) {
 		uassert.False(t, strings.Contains(renderWith(s, "agent/"+auditBot.String()), "TopUpSelfStake"), status)
 	}
 }
+
+func funcButtons(out, name string) []pageButton {
+	var res []pageButton
+	for _, b := range buttons(out) {
+		if strings.Contains(b.href, "func="+name+"&") || strings.HasSuffix(b.href, "func="+name) {
+			res = append(res, b)
+		}
+	}
+	return res
+}
+
+func TestVoucherPageOffersUnbondOnlyForActiveStake(t *testing.T) {
+	s := example()
+	s.folio[bob] = append(s.folio[bob],
+		vouchRow{Agent: carol, Name: "WarmBot", Stake: 5 * gnotU, Status: "warmup", At: nowUnix + day},
+		vouchRow{Agent: newbie, Name: "OldBot", Stake: 60 * gnotU, Status: "unbonding", At: nowUnix + day})
+	out := renderWith(s, "voucher/"+bob.String())
+	found := funcButtons(out, "RequestUnbond")
+	uassert.Equal(t, 1, len(found))
+	uassert.True(t, strings.Contains(found[0].href, "target="+auditBot.String()))
+	uassert.False(t, strings.Contains(found[0].href, "amount"))
+	uassert.False(t, strings.Contains(found[0].href, ".send"))
+	uassert.Equal(t, "Request unbond, "+short(auditBot), found[0].label)
+	uassert.True(t, strings.Contains(out, "You type the amount on the transaction page. It must leave 0 or at least 1 GNOT."))
+	// The payout note stays.
+	uassert.True(t, strings.Contains(out, "Unbonding takes 7 days or longer. A payout waits until every job"))
+}
+
+func TestVoucherPageHasNoUnbondWithoutActiveStake(t *testing.T) {
+	s := example()
+	s.folio[bob] = []vouchRow{{Agent: carol, Name: "WarmBot", Stake: 5 * gnotU, Status: "warmup", At: nowUnix + day}}
+	out := renderWith(s, "voucher/"+bob.String())
+	uassert.False(t, strings.Contains(out, "RequestUnbond"))
+	uassert.False(t, strings.Contains(out, "You type the amount"))
+}
+
+func TestVoucherWithdrawOnlyWhenSomethingIsReady(t *testing.T) {
+	out := renderWith(example(), "voucher/"+bob.String())
+	found := funcButtons(out, "Withdraw")
+	uassert.Equal(t, 1, len(found))
+	uassert.Equal(t, "Withdraw 3.4 GNOT", found[0].label)
+	uassert.False(t, strings.Contains(found[0].href, ".send"))
+
+	s := example()
+	s.rewards[bob] = 0
+	none := renderWith(s, "voucher/"+bob.String())
+	uassert.Equal(t, 0, len(funcButtons(none, "Withdraw")))
+	uassert.True(t, strings.Contains(none, "Nothing to withdraw yet."))
+}

@@ -431,6 +431,16 @@ func renderVoucher(s viewSource, raw string, page int) string {
 			stakeStatus(r.Status, r.At, now, unbond) + " | " + gnot(r.Rewards) + " |\n")
 	}
 	b.WriteString(pagerLinks(":voucher/"+addr.String(), page, total, "agents"))
+	var unbondBtns []string
+	for _, r := range rows {
+		if r.Status == "active" {
+			unbondBtns = append(unbondBtns, button(txlink.Call("RequestUnbond", "target", r.Agent.String()), "Request unbond, "+short(r.Agent), "outline"))
+		}
+	}
+	if len(unbondBtns) > 0 {
+		b.WriteString("## Unbond\n\n" + strings.Join(unbondBtns, "\n\n") + "\n\n")
+		b.WriteString("You type the amount on the transaction page. It must leave 0 or at least " + gnot(s.params().MinVouch) + ".\n\n")
+	}
 	b.WriteString("## Rewards\n\n")
 	if ready > 0 {
 		b.WriteString(button(txlink.Call("Withdraw"), "Withdraw "+gnot(ready), "success") + "\n\n")
