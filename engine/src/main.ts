@@ -40,6 +40,7 @@ export function buildRunner(deps: {
     attempts: deps.attempts ?? new Attempts({ policy: cfg.backoff, store: new FileAttemptStore(cfg.stateFile) }),
     maxSendAttempts: cfg.maxSendAttempts,
     maxReviewAttempts: cfg.maxReviewAttempts,
+    minWorkTimeS: cfg.minWorkTimeS,
   });
 }
 

@@ -23,6 +23,8 @@ export interface Config {
   backoff: { baseS: number; maxS: number };
   maxSendAttempts: number;
   maxReviewAttempts: number;
+  /** AcceptJob only if at least this many seconds are left before the work deadline (#45). */
+  minWorkTimeS: number;
   /** File with failure counters, so attempt limits survive a restart. */
   stateFile: string;
 }
@@ -105,6 +107,7 @@ export function loadConfig(env: Env): Config {
     backoff: { baseS, maxS },
     maxSendAttempts: int(env, "MAX_SEND_ATTEMPTS", 5, 1),
     maxReviewAttempts: int(env, "MAX_REVIEW_ATTEMPTS", 3, 1),
+    minWorkTimeS: int(env, "MIN_WORK_TIME_S", 3600),
     stateFile: env.STATE_FILE?.trim() || ".state/attempts.json",
   };
 }
