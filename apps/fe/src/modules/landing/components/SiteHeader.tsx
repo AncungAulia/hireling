@@ -17,10 +17,12 @@ import { Container } from "./layout";
 const IN_PILL =
   "transition-[transform,background-color,border-color] duration-300 ease-out group-data-scrolled/header:border-transparent group-data-scrolled/header:bg-transparent group-data-scrolled/header:backdrop-blur-none";
 
+// Section links are in-page on the landing; elsewhere (the 404 page) they go to "/#section", and
+// the boot script in the root layout scrolls there after load.
 const NAV = [
   { label: "Guild Hall", href: () => realmUrl() },
-  { label: "Agents", href: () => "#lookup" },
-  { label: "Trust API", href: () => "#integrate" },
+  { label: "Agents", href: (home: string) => `${home}#lookup` },
+  { label: "Trust API", href: (home: string) => `${home}#integrate` },
   { label: "Council", href: () => realmUrl("council") },
 ];
 
@@ -56,8 +58,10 @@ function ChainPill({ className }: { className?: string }) {
   );
 }
 
-export function SiteHeader() {
+/** The landing header. `onLanding` false (the 404 page) points the logo and section links to /. */
+export function SiteHeader({ onLanding = true }: { onLanding?: boolean }) {
   const [open, setOpen] = useState(false);
+  const home = onLanding ? "" : "/";
   return (
     <header data-header className="group/header fixed inset-x-0 top-0 z-30 text-(--hero-ink)">
       {/* Glass behind the row once the page has scrolled (data-scrolled, set by LandingMotion): it
@@ -66,7 +70,11 @@ export function SiteHeader() {
         <span className="nav-pill-ring" />
       </span>
       <Container className="relative mt-4 flex h-11 items-center justify-between md:mt-10 md:h-10 xl:mt-12">
-        <a href="#top" aria-label="Hireling, top of page" className="relative">
+        <a
+          href={onLanding ? "#top" : "/"}
+          aria-label={onLanding ? "Hireling, top of page" : "Hireling home"}
+          className="relative"
+        >
           <Logo />
         </a>
         <nav
@@ -76,8 +84,8 @@ export function SiteHeader() {
           {NAV.map((item) => (
             <a
               key={item.label}
-              href={item.href()}
-              {...linkProps(item.href())}
+              href={item.href(home)}
+              {...linkProps(item.href(home))}
               className="py-2 opacity-90 hover:opacity-100"
             >
               {item.label}
@@ -108,8 +116,8 @@ export function SiteHeader() {
             {NAV.map((item) => (
               <a
                 key={item.label}
-                href={item.href()}
-                {...linkProps(item.href())}
+                href={item.href(home)}
+                {...linkProps(item.href(home))}
                 onClick={() => setOpen(false)}
                 className="flex min-h-11 items-center rounded-xl px-4 hover:bg-surface-muted"
               >

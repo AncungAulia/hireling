@@ -20,6 +20,8 @@ gsap.registerPlugin(ScrollTrigger, CustomEase);
 
 /** Space kept above a section when a link scrolls to it, for the fixed header. */
 const HEADER_OFFSET = 88;
+/** Set by the boot script in the root layout when the address named a section. */
+const SCROLL_TO_KEY = "hireling:scroll-to";
 const OUT = CustomEase.create("hl-out", `M0,0 C${EASE_OUT} 1,1`);
 
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -68,6 +70,21 @@ export function LandingMotion() {
       }
     };
     document.addEventListener("click", onClick);
+
+    // Arrived through "/#section" (e.g. from the 404 page): the boot script stripped the hash and
+    // left the id here. Jump there before the motion is set up, so sections above it show at once.
+    let target: string | null = null;
+    try {
+      target = sessionStorage.getItem(SCROLL_TO_KEY);
+      sessionStorage.removeItem(SCROLL_TO_KEY);
+    } catch {
+      // Storage blocked: the page simply starts at the top.
+    }
+    const section = target ? document.getElementById(target) : null;
+    if (section) {
+      window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET);
+      onScroll();
+    }
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
