@@ -6,6 +6,8 @@
 
 **Revision 3 (2 Dec).** Updated after Ancung's review of #14 (2 Dec), the merge of #27 (interface v1, rules from #26 and #40), and the merge of #15 and #18 (design, 2 Dec). Changes: Render moves from the `v0` deploy to `v1` (`sc/r/hireling/v1/`), the #26 and #40 rules are applied to Render, design and web tasks, the engine review fixes from #25 are marked done, and the OQ-9 cut-off is removed because TxLinks can carry an amount.
 
+**Revision 4 (2 Dec).** Updated after Ancung's second review of #14 (2 Dec). Changes: one `v1` deploy with Render finished first (R1 to R4 merged by the proposed deploy date, 10 Dec; Render cannot change after the deploy without a `v2` path and fresh state); the Adena signing test moves to the live `v0` realm or `gnodev`; the #45 strike rule is added to constraints, R2 and R4; the engine part of #45 is marked done (#48); `hirelings.xyz` is removed (the team does not own it); W2 step 1 is checked; the status table is updated.
+
 **Goal:** Deliver, in priority order:
 
 1. **P0:** the `Render` pages of `r/<ns>/hireling/v1` for FR-06 (Guild Hall home, agent or member profile, voucher profile), escaped and paged. `v0` (the 1 Dec deploy) gets only the warning line in #24; Render ships with `v1`, after #34 merges (see the schedule).
@@ -24,20 +26,23 @@ The design for all of it lives in `design/hireling.pen` (#15 and #18, merged 2 D
 
 **Spec:** `docs/PRD-Hireling.md` (§5, §5.2 #9 and #21, §6.1, §7, §9.4, §9.7, FR-06, FR-12, FR-13, FR-15, FR-16, NFR-02, NFR-06), `docs/interface.md` (frozen, v1 from #27), issue #2 and `engine/CLAUDE.md` (LLM decisions), `design/gnoweb-pages.md`, `design/guild-hall-svg.md`, `sc/CLAUDE.md`, `apps/fe/CLAUDE.md`. Issue: #6.
 
-## Status (2 Dec)
+## Status (2 Dec, revision 4)
 
 | Task | State | Where |
 |---|---|---|
 | D1 to D3 Brand, foundations, landing, gnoweb look, SVG spec | **done, merged 2 Dec 2026**. The copy and spec points in D1 to D3 below are replaced by #26 and #40. | #15 |
 | gnoweb v2 design: cards, buttons, alerts, icons, SVG cards, trust graph v2, new hero | **done, merged 2 Dec 2026** (the page text in `design/gnoweb-pages.md` is the source of truth) | #18 |
 | R1 Render: home, agent, voucher, not found | code written against `v0` (25 tests passed at `9b986a4`); **moves to `sc/r/hireling/v1/`** and gets the #26/#40 changes (review of #17) | #17 |
-| R3 Guild Hall trust graph SVG | code written (`render_svg.gno`, 23 tests passed at `fa05920`); moves to `v1` with R1 | #17 |
-| R4 TxLinks, paid actions included | code written with web links to `hirelings.xyz`; TxLinks with an amount to be switched on once Adena signing is tested (not proven yet) | #17 |
+| R3 Guild Hall trust graph SVG | **done on the fake source** (`render_svg.gno`, 23 tests passed at `fa05920`, already in #17); pending real `v1` data, moves to `v1` with R1 | #17 |
+| R4 TxLinks, paid actions included | code written with web fallback links; those links are to be replaced (see R4: the host chosen in W3, only if the Adena test fails). TxLinks with an amount to be switched on once Adena signing is tested (not proven yet). Proposed 7 Dec, including Cancel with the #45 alert | #17 |
 | R0 read contract with Wikan | open: accessors, `ProfileJSON` for an unknown address, and the bounded sorting decision (proposal pending, to agree with Wikan on #17) | #4, #17 |
-| R2 job, dispute, council, treasury pages | waiting for Ancung's escrow and disputes in `v1` | |
-| E1, E2 engine | **done** in #25 (commit range `87ccda7..360596a`, waiting for Ancung's re-review). Items not proven on Onyx stay open, see E1 to E3. | #25 |
-| E3 engine chain adapter | code and fixture tests done in #25; the live run on Onyx is open (needs `v1` deployed) | #25 |
-| W1 to W3 landing in `apps/fe` | design is merged, so these are unblocked; they still come after R1 to R4 and E3 (cut order) | |
+| R2 job, dispute, council, treasury pages | proposed 5 Dec on the fake source (the job-page alert for #45 included), then real accessors after #34 | |
+| E1, E2 engine | **done, #25 merged** (commit range `87ccda7..360596a`). Items not proven on Onyx stay open, see E1 to E3. | #25 |
+| Engine #45 follow-up: `MIN_WORK_TIME_S`, no new accepts while the last review failed | **done, #48 merged** (175 pass, 0 fail, `bunx tsc --noEmit` clean, bun 1.4.5; nothing run on Onyx) | #48 |
+| Strike rule #45 (design part) | design in #46 (approved by Dilly); the job-page alert only for `in_progress` in #47 (approved) | #46, #47 |
+| `v0` deploy | deployed on Onyx, `live` (recorded in #43, merged as #44) | #43, #44 |
+| E3 engine chain adapter | code and fixture tests done in #25; the live run on Onyx is open (needs `v1` deployed; wallet and key are ready, see E3) | #25 |
+| W1 to W3 landing in `apps/fe` | design is merged; they start after the `v1` deploy (the website can change later), dates unchanged (15 Dec) | |
 | D4, W4, W5 paid-action screens | **fallback only**: built only if signing a TxLink with an amount from gnoweb with Adena fails (not proven yet) | |
 
 Decisions since revision 2:
@@ -45,30 +50,45 @@ Decisions since revision 2:
 - **OQ-9:** answered yes in #6: TxLinks can carry an amount (`.send`). Signing that transaction with Adena is **not proven yet**. Vouch and Hire offer amount presets: the minimum, 10 and 50 GNOT, with Hire capped at `capacityLeft`.
 - **Render moves to `v1`.** `v0` only gets the warning line in #24 (Ancung, review of #14 and #17).
 - **#26 and #40 rules apply** to Render, design and web (listed in Global Constraints).
+- **#45 applies** (Ancung's approval, 2 Dec): cancelling an accepted job gives the agent 1 strike. Render, design and R4 follow it (see Global Constraints).
+- **One deploy of `v1`, Render finished first** (Ancung, second review of #14, 2 Dec). See the schedule.
 - **JS client:** `@gnolang/gno-js-client` 3.1.0 (#3).
 - **Example names:** the worked example uses Alice, Bob, Carol and Dave.
 
 ## Dependencies and order
 
-Today is 2 Dec. Deadline 18 Dec 01:00 UTC; freeze 16 Dec. Wikan's `v1` has no concrete merge date on #26 (he built it already, so Ancung dropped the estimate request). The only fixed fact is the merge order in #34: #27 (merged), then #23, then #33 and #24, then #41 (#40 docs), then #34. **Dates marked "proposed" are mine, not agreed with Wikan or Ancung.**
+Today is 2 Dec. Deadline 18 Dec 01:00 UTC; freeze 16 Dec. **There is one `v1` deploy.** `render*.gno` lives in the immutable `v1` package, so any later Render change means a `v2` path with fresh state (vouches, jobs and the 3-day warm-up start again). R1 to R4 are therefore merged before the deploy. Ancung suggests **10 Dec** for the deploy; it is a suggestion, not a fixed date, and later Onyx approvals may be slower than the `v0` one (#43). Wikan's `v1` has no concrete merge date on #26 (he built it already, so Ancung dropped the estimate request). The only fixed fact is the merge order in #34: #27 (merged), then #23, then #33 and #24, then #41 (#40 docs), then #34. **Dates marked "proposed" are mine, not agreed with Wikan or Ancung.**
 
 | Task | Priority | Blocked by | Target date |
 |---|---|---|---|
 | D1 to D3, gnoweb v2 design | done | | merged 2 Dec (#15, #18) |
 | R0 Render read contract and bounded sorting decision | P0 | Wikan's answer in #4 and on #17 | proposed 4 Dec |
-| R1 Render: home, agent, voucher, not found (FR-06), on `v1` with the #26/#40 rules | **P0** | R0; **#34 merged** (the `v1` package and its accessors) | proposed 8 Dec, or 3 days after #34 merges if that is later |
-| R3 Guild Hall SVG (FR-12) on `v1` | P1 | R1 | proposed 9 Dec (was 8 Dec) |
-| R2 Render: job, dispute, council, treasury | P1 | Ancung's escrow and disputes in `v1` | 10 Dec (unchanged) |
-| R4 TxLinks and paid-action links (FR-13) | P1 | Adena signing test (not proven yet); R2 for job and dispute actions | 12 Dec (unchanged) |
+| R1 Render: move to `sc/r/hireling/v1` and real accessors (FR-06), with the #26/#40/#45 rules | **P0** | R0; **#34 merged** (the `v1` package and its accessors) | proposed 9 Dec, right after #34 merges (later if #34 is later) |
+| R3 Guild Hall SVG (FR-12) | P1 | already in #17 on the fake source (done); real `v1` data comes with R1 | done on the fake source; moves with R1 on 9 Dec |
+| R2 Render: job, dispute, council, treasury (with the #45 alert) | P1 | fake source first; real accessors need #34 | proposed 5 Dec on the fake source; real accessors with R1 on 9 Dec |
+| Adena signing test | P1 | none: runs on the live `v0` realm or on `gnodev` | proposed 4 Dec |
+| R4 TxLinks and paid-action links (FR-13), Cancel with the #45 alert included | P1 | the Adena signing test; R2 for job and dispute actions. Does not wait for `v1`. | proposed 7 Dec |
+| Final #17 review request to Ancung | P0 | R1 to R4 on `sc/r/hireling/v1/` | proposed 9 Dec, once, after the move to `v1/` |
+| **`v1` deploy by Ancung** | P0 | R1, R2, R3 and R4 merged | **10 Dec** (Ancung's suggestion, not agreed as final) |
 | E1, E2 | done, in review | | PR #25, commit range `87ccda7..360596a`, waiting for Ancung's re-review |
-| E3 live run on Onyx | P1 | `v1` deployed by Ancung (no date yet) | 14 Dec (unchanged, depends on the `v1` deploy) |
-| W1 to W3 Landing page in `apps/fe` | P2, cuttable | R1 to R4 and E3 first | 15 Dec (unchanged) |
+| E3 live run on Onyx | P1 | `v1` deployed by Ancung | 14 Dec (unchanged; can start the day after the deploy) |
+| W1 to W3 Landing page in `apps/fe` | P2, cuttable | after the `v1` deploy (the website can change later) | 15 Dec (unchanged, after 11 Dec, before the 16 Dec freeze) |
 | D4, W4, W5 Paid-action screens | P2, fallback only | the Adena signing test fails | 15 Dec |
 | W6 Final pass and docs | last | | 15 Dec (freeze 16 Dec) |
 
-**Adena signing test (replaces the OQ-9 cut-off).** Because TxLinks can carry an amount, the 4 Dec cut-off no longer applies. R4 includes one real test on Onyx: open a TxLink with an amount in gnoweb and sign it with Adena. If it works, D4, W4 and W5 are dropped. If it fails, they come back, built for **Vouch** first, then Hire, Register and Open dispute in that order. If W5 is not done by 15 Dec, the Render pages show the matching `gnokey maketx call` command instead of a web link, and the screens are dropped and recorded in #6.
+**Adena signing test (replaces the OQ-9 cut-off), proposed 4 Dec.** Because TxLinks can carry an amount, the old cut-off no longer applies. The test does not wait for `v1`. Run it on the live `v0` realm `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v0` with a call that sends nothing, or on `gnodev`. **Do not send an amount to `v0`: it has no `Withdraw`, so the coins would stay locked.** The test checks that gnoweb opens the call form from a TxLink and that Adena signs it. Signing a call with an amount is then not proven by this test; it is checked on `gnodev`, and on `v1` after the deploy. If it works, D4, W4 and W5 are dropped. If it fails, they come back, built for **Vouch** first, then Hire, Register and Open dispute in that order, and the Render links use the web host chosen in W3 (agreed before the `v1` deploy, because a link in an immutable realm cannot be fixed later). If W5 is not done by 15 Dec, the Render pages show the matching `gnokey maketx call` command instead of a web link, and the screens are dropped and recorded in #6.
 
-**Cut order if time runs out** (last cut first): landing page (W1 to W3), then the fallback paid-action screens, then R2's council and treasury pages. R1, R3 and the engine are never cut.
+**Demo data needs the early deploy.** A vouch made on 10 Dec is active on 13 Dec (3-day warm-up). A later deploy leaves little time for a demo with active vouches.
+
+**Cut order if time runs out** (the first line is cut first). If Render is not ready by the deploy date, this order decides what ships in `v1`; there is no later redeploy (a `v2` would reset state).
+
+1. Landing page (W1 to W3).
+2. Fallback paid-action screens (D4, W4, W5).
+3. R2's council and treasury pages (they ship last).
+4. R2's job and dispute pages.
+5. R4 actions (TxLinks).
+
+R1 (home, agent, voucher) and R3 (trust graph) ship first and are never cut. The engine is never cut. Read backwards, this is the build order for Render: R1 and R3, then R4, then R2 job and dispute, then council and treasury.
 
 ## Global Constraints
 
@@ -85,6 +105,7 @@ Today is 2 Dec. Deadline 18 Dec 01:00 UTC; freeze 16 Dec. Wikan's `v1` has no co
   - `CancelJob` can be called by anyone after a missed accept deadline (open job) or work deadline (in-progress job); the hirer is refunded.
   - Voucher payouts take 7 days or longer, because older jobs must close first: about 38 days with a 30-day job, or more if nobody closes an expired job. Stake can be slashed until it is paid out. A status line says "7-day wait ends on <date>; older jobs must also be closed", never "free on <date>".
   - No completed-job counts, dispute percentages or success rates (self-hiring can fake them). Every job list carries "Anyone can hire an agent, including its owner. Jobs are not proof of quality."
+  - **#45:** cancelling an accepted job (`in_progress`, by the agent, its owner, or anyone after the work deadline) gives the agent 1 strike. There is no slash and the hirer is refunded. Cancelling an `open` job gives no strike. A `delivered` job cannot be cancelled. The score drops 25% per strike and the 3rd strike bans the agent. The job page shows the alert "Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund." only while the job is `in_progress` (`design/gnoweb-pages.md`, PR #47).
   - The UI term is **voucher** (not backer). Vouch buttons appear only for `active` profiles; for `inactive` ones the page explains that self-stake is too low.
   - SVG size limit: ≤ 14 KB of raw SVG (`design/guild-hall-svg.md` §7). The gas cost of the largest page is not proven yet.
 - Parameter values come from the `p/<ns>/hireling` constants, never hard-coded, because testnet and mainnet differ (PRD §5). Render prints them from the constants (for example the diversity threshold, testnet 1 GNOT).
@@ -173,7 +194,7 @@ Also ask what `ProfileJSON` returns for an address that never registered (empty 
 
 ### Task R1: Home, agent, voucher and not-found pages (FR-06, P0)
 
-**State:** the code and 25 tests exist from #17 against the `v0` stub. This task moves them to `v1` and applies #26/#40. It starts when #34 merges (the `v1` package exists), see the schedule.
+**State:** the code and 25 tests exist from #17 against the `v0` stub. This task moves them to `v1` and applies #26/#40. It starts when #34 merges (the `v1` package exists), target 9 Dec (proposed). The final #17 review is requested once, after the move to `v1/`.
 
 **Files:**
 - Create or move: `sc/r/hireling/v1/render.gno` (replace the stub `Render`; use Wikan's `gnomod.toml`; no second package at `sc/r/hireling`)
@@ -240,16 +261,18 @@ func TestRenderEscapesUserText(t *testing.T) {
 
 ### Task R2: Job, dispute, council and treasury pages (P1)
 
+**Schedule (proposed):** build on the fake source by 5 Dec; switch to the real accessors with R1 on 9 Dec. All of R2 is merged before the `v1` deploy (10 Dec), or the cut order decides what ships.
+
 **Files:** modify `render.gno`, `render_test.gno`.
 
 **Interfaces:** consumes Ancung's job, dispute and council state in `v1` (accessors asked in #4 the same way as R0, once his code exists); produces `job/<id>`, `dispute/<id>`, `council`, `treasury` as in `gnoweb-pages.md` 3.3, 3.4, 3.6 and 3.7, and the "Latest jobs" table on the home page.
 
-- [ ] **Step 1: Failing tests:** brief and result render as block quotes of escaped text (a result with `## Heading` and `[link](x)` stays literal on every line, including after newlines); the job steps table shows only the steps that happened; a dispute shows "2 of 3 voted" and, after `Resolve`, an "## Outcome" section; the treasury balance equals `TreasuryBalance()`; unknown ids give "No job 99"; every job list and job page carries "Anyone can hire an agent, including its owner. Jobs are not proof of quality."; an open job past its accept deadline or an in-progress job past its work deadline shows that anyone can cancel it (`CancelJob`, the hirer is refunded); no completed-job counts, dispute percentages or success rates. The footer links to Council and Treasury appear only when these pages exist.
+- [ ] **Step 1: Failing tests:** brief and result render as block quotes of escaped text (a result with `## Heading` and `[link](x)` stays literal on every line, including after newlines); the job steps table shows only the steps that happened; a dispute shows "2 of 3 voted" and, after `Resolve`, an "## Outcome" section; the treasury balance equals `TreasuryBalance()`; unknown ids give "No job 99"; every job list and job page carries "Anyone can hire an agent, including its owner. Jobs are not proof of quality."; an open job past its accept deadline or an in-progress job past its work deadline shows that anyone can cancel it (`CancelJob`, the hirer is refunded); **#45:** the job page shows the WARNING alert "Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund." only for an `in_progress` job, never for `open` or `delivered` jobs (as in `design/gnoweb-pages.md` from PR #47), and the rules table has the row "Cancelling an accepted job" (PR #46); no completed-job counts, dispute percentages or success rates. The footer links to Council and Treasury appear only when these pages exist.
 - [ ] **Step 2: Run** (FAIL), **Step 3: Implement**, **Step 4: Verify** in `gnodev`, **Step 5: Commit** (`feat(sc): render job, dispute, council and treasury pages`).
 
 ### Task R3: Guild Hall SVG (FR-12, P1)
 
-**State:** `render_svg.gno` and its tests exist from #17 (23 tests passed at `fa05920`, largest case 12.3 KB). Move them to `v1` with R1.
+**State:** `render_svg.gno` and its tests exist from #17 (23 tests passed at `fa05920`, largest case 12.3 KB). Done on the fake source and already in #17; move them to `v1` with R1 (proposed 9 Dec) and re-run them on real data.
 
 **Files:** `sc/r/hireling/v1/render_svg.gno` (Dilly's; Ancung confirmed on #17, with a separate small PR for `CODEOWNERS`), `render_test.gno`; test data `sc/r/hireling/v1/testdata/guild-hall-sample.svg` copied from `design/`.
 
@@ -268,9 +291,11 @@ func TestRenderEscapesUserText(t *testing.T) {
 
 **Files:** modify `render.gno`, `render_test.gno`, `design/gnoweb-pages.md` (replace `{… link}` placeholders with the chosen form).
 
-- [ ] **Step 1: Confirm on Onyx** that a `$help&func=Approve&id=12` link opens the call form in gnoweb, and whether `p/moul/txlink/v0` builds the same link, including `SetSend` for an amount (OQ-9 is answered yes in #6). **Then sign one TxLink with an amount in Adena** (Vouch with 10 GNOT, say). Signing with Adena is **not proven yet**. If it works, D4, W4 and W5 are dropped; if it fails, they come back as the fallback. Record the result in `sc/CLAUDE.md`.
-- [ ] **Step 2: Failing tests:** free actions appear only in the states where they are allowed (Approve and Open dispute only for `delivered` before T; Release only after T; Accept per PRD F3; **Cancel by the agent or owner before `Deliver`, and by anyone after a missed accept deadline (open job) or work deadline (in-progress job)**; Vote only while voting is open; Withdraw only when something is ready; **`AcceptRegistration(owner)` shown on the agent's own page only for a claim, never as a profile status**); paid actions are TxLinks with an amount (presets: the minimum, 10 and 50 GNOT; Hire capped at `capacityLeft`), with the web link `https://hirelings.xyz/vouch?agent=<addr>` or the `gnokey` command only as the fallback if the Adena test fails; **Vouch only for `active` profiles** (not `inactive`, `banned` or members), and Hire only for `active` agents with `capacityLeft > 0`; no link ever contains user text.
-- [ ] **Step 3: Run** (FAIL), **Step 4: Implement**, **Step 5: Verify** one real TxLink call on Onyx after Ancung deploys, with the tx hash in the PR. **Step 6: Commit** (`feat(sc): action links on render pages`).
+**Schedule (proposed):** the Adena test on 4 Dec, R4 merged by 7 Dec. R4 does not wait for `v1` and is merged before the `v1` deploy.
+
+- [ ] **Step 1: Confirm on the live `v0` realm or on `gnodev`** (never send an amount to `v0`: it has no `Withdraw`) that a `$help&func=<Name>` link opens the call form in gnoweb, and whether `p/moul/txlink/v0` builds the same link, including `SetSend` for an amount (OQ-9 is answered yes in #6). **Then sign one call in Adena** that sends nothing, on `v0` or `gnodev`. Signing a call with an amount is checked on `gnodev` and on `v1` after the deploy. Signing with Adena is **not proven yet**. If it works, D4, W4 and W5 are dropped; if it fails, they come back as the fallback. Record the result in `sc/CLAUDE.md`.
+- [ ] **Step 2: Failing tests:** free actions appear only in the states where they are allowed (Approve and Open dispute only for `delivered` before T; Release only after T; Accept per PRD F3; **Cancel by the agent or owner before `Deliver`, and by anyone after a missed accept deadline (open job) or work deadline (in-progress job)**; **#45: the Cancel action of an `in_progress` job comes with the strike alert next to it ("Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund."); the Cancel action of an `open` job has no such alert; no Cancel action for a `delivered` job**; Vote only while voting is open; Withdraw only when something is ready; **`AcceptRegistration(owner)` shown on the agent's own page only for a claim, never as a profile status**); paid actions are TxLinks with an amount (presets: the minimum, 10 and 50 GNOT; Hire capped at `capacityLeft`), with, only as the fallback if the Adena test fails, a web link to the host chosen in W3 (agreed before the `v1` deploy; the team has no domain yet) or the `gnokey` command; **Vouch only for `active` profiles** (not `inactive`, `banned` or members), and Hire only for `active` agents with `capacityLeft > 0`; no link ever contains user text.
+- [ ] **Step 3: Run** (FAIL), **Step 4: Implement**, **Step 5: Verify** one real TxLink call on `gnodev` before the deploy, and on Onyx after Ancung deploys `v1`, with the tx hash in the PR (a fix at that point needs a `v2`, so check on `gnodev` first). **Step 6: Commit** (`feat(sc): action links on render pages`).
 
 ---
 
@@ -278,12 +303,14 @@ func TestRenderEscapesUserText(t *testing.T) {
 
 Commands run from `engine/`. "Verify" means `bun test && bun run typecheck` passes, output pasted in the PR. Pin `"packageManager": "bun@1.4.5"`.
 
-**State (2 Dec):** E1 to E3 code and tests are **done in PR #25** (commit range `87ccda7..360596a`, waiting for Ancung's re-review; `bun test` gave 164 pass, 0 fail, `bunx tsc --noEmit` clean, on bun 1.4.5). The fixes from Ancung's #25 review are listed under "Review fixes done" below. Items **not proven on Onyx** stay open and are checked in the first live run after `v1` is deployed (E3 step 4):
+**State (2 Dec):** E1 to E3 code and tests are **done in PR #25 (merged)** (commit range `87ccda7..360596a`, merged; `bun test` gave 164 pass, 0 fail, `bunx tsc --noEmit` clean, on bun 1.4.5). The fixes from Ancung's #25 review are listed under "Review fixes done" below. Items **not proven on Onyx** stay open and are checked in the first live run after `v1` is deployed (E3 step 4):
 - whether Onyx accepts the simulate payload (`provider.estimateGas`, `.app/simulate`);
 - gas numbers on the final `v1` code (gas_wanted is 15M, configurable);
 - whether a failed tx costs the full fee on Onyx;
 - the `ProfileJSON` and bank balance formats on the deployed `v1` realm;
 - the real OpenRouter call on a public realm (E2 step 4).
+
+**#45 follow-up, done in #48 (merged):** `AcceptJob` needs `now < deadline - MIN_WORK_TIME_S` (default 3600), checked again right before the tx. While the last review failed, no new jobs are accepted (each skipped job is logged once; a successful review clears the flag). `engine/CLAUDE.md` has a "Strikes (#45)" section: giving up on an accepted job leads to a strike once anyone cancels it. 175 pass, 0 fail, `bunx tsc --noEmit` clean on bun 1.4.5; nothing was run on Onyx. Known limit: the failing flag is in memory, so if the LLM stays down and no accepted job is left to retry, only a restart clears it.
 
 Known limit: the result cache is in memory, so after a restart a reviewed but undelivered job is reviewed again (one extra LLM call per restart).
 
@@ -331,13 +358,14 @@ Known limit: the result cache is in memory, so after a restart a reviewed but un
 - [ ] **Step 1:** use the JS client chosen in #3. `acceptJob` and `deliver` resolve only after commit, and errors never include the signed tx or key material (the `HirelingChain` contract in `chain.ts`). Per-job backoff when `Deliver` panics with a fixed reason is done (state file). Read `MaxResult` and `AcceptWindow` from the `p/` constants at start instead of hard-coding them.
 - [x] **Step 2: Failing tests** with captured `abci_query` and broadcast fixtures; **Step 3: Implement** (done in #25).
 - [ ] **Step 4: Verify live on Onyx** after Ancung deploys `v1` with escrow: a job created with `gnokey` is accepted and delivered by AuditBot, with both tx hashes in the PR. Check the open "not proven" items listed under the Engine tasks heading at the same time. Keep a few GNOT in the agent wallet (the engine's own balance check needs about 0.81 GNOT for one job).
+  - **Live-run prerequisites, facts (2 Dec):** the engine wallet is funded (AuditBot `g108p8cjxksknqaykusmepp484glvjn26j2xqgq8`, 100 GNOT on 2 Dec) and an OpenRouter key is in the local `engine/.env` (checked valid on 2 Dec). No secret is in git. Still open: `v1` deployed.
 - [x] **Step 5: Commit** (`feat(engine): gno chain adapter and main loop`).
 
 ---
 
 ## Web tasks
 
-Web tasks are P2 and start only after R1 to R4 and E3 (see the cut order). W4 and W5 are built only as the fallback described in R4 (signing with Adena is not proven yet). They follow `frontend-starter-kit` with the overrides in `apps/fe/CLAUDE.md`. Commands run from `apps/fe/`. "Verify" always means `bun run typecheck && bun run lint && bun run test && bun run build` passes, with the output pasted in the PR.
+Web tasks are P2 and start after the `v1` deploy (10 Dec, proposed), because the website can change later and the realm cannot. Dates stay on or after 11 Dec and before the 16 Dec freeze (see the cut order). W4 and W5 are built only as the fallback described in R4 (signing with Adena is not proven yet). They follow `frontend-starter-kit` with the overrides in `apps/fe/CLAUDE.md`. Commands run from `apps/fe/`. "Verify" always means `bun run typecheck && bun run lint && bun run test && bun run build` passes, with the output pasted in the PR.
 
 ### Task W1: Scaffold, tokens, format, env
 
@@ -400,7 +428,7 @@ expect(formatDate(0)).toBe("Jan 1, 1970, 12:00 AM UTC");
   - `getJob(id: bigint): Promise<Job | null>`; `Job` from the `JobJSON` fields. `useJob(id)`.
   - `isGnoAddress(s: string): boolean`: `^g1[02-9ac-hj-np-z]{38}$`.
 
-- [ ] **Step 1: Capture fixtures from Onyx** (`gnokey query vm/qeval -remote $RPC`) for a string, an `int64`, a `bool` and a panic, on any deployed realm. If `#3` picked a JS client, capture through it instead. Check that `vm/qeval` works on a `/p/` constant (`gno.land/p/<ns>/hireling.MinVouch`). If it does not, stop and open an `interface-change` issue for a read function that returns the parameters (root rule 2).
+- [ ] **Step 1 (the `/p/` constant check is done, fixtures still to capture): Capture fixtures from Onyx** (`gnokey query vm/qeval -remote $RPC`) for a string, an `int64`, a `bool` and a panic, on any deployed realm. If `#3` picked a JS client, capture through it instead. **The `/p/` check is done (Ancung, 2 Dec, on Onyx):** `vm/qeval` works on a `/p/` constant: `gno.land/p/<ns>/hireling/v0.MinSelfStake` returns `(10000000 int64)`. So `getParams` can read the constants directly and no `interface-change` issue is needed. Use the `/v1` path once `v1` is deployed.
 - [ ] **Step 2: Write the failing tests.**
 
 ```ts
@@ -457,7 +485,7 @@ expect(getProfile).toHaveBeenCalledTimes(2);
 - [ ] **Step 2: Run** `bun run test`. Expected: FAIL.
 - [ ] **Step 3: Implement** the sections and `TrustLookup` from the D3 frames. `TrustLookup` uses `useSearchParams`, so it sits inside `<Suspense>`. Links to gnoweb are built from `env` (`https://latest.testnets.gno.land/r/…:agent/<addr>`).
 - [ ] **Step 4: Verify.** Full command. Then open `bun run dev` in Chrome: every lookup state seen, at 390, 834 and 1440 px, light and dark, no horizontal scroll, no hydration warning in the console. Compare with the D3 PNGs and list differences in the PR.
-- [ ] **Step 5: Commit** (`feat(fe): landing page with trust score lookup`). Ask in the PR where the site is hosted (see the questions in the plan PR); deploying is not part of this task.
+- [ ] **Step 5: Commit** (`feat(fe): landing page with trust score lookup`). The team does not own a domain (`hirelings.xyz` is not purchased, PRD). Choose the host in this task and agree on it with Ancung **before the `v1` deploy**, because the host is only used by Render fallback links (R4) if the Adena test fails; deploying is not part of this task.
 
 ### Task W4: Wallet module (fallback only: if the Adena TxLink signing test fails, see R4)
 
