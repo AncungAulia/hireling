@@ -20,12 +20,10 @@ func SplitFee(price int64) (owner, vouchers, treasury int64) {
 }
 
 // DisputeDeposit is max(price * DisputeDepositBps / 10000 (floor),
-// MinDisputeDeposit).
+// MinDisputeDeposit). It panics if price <= 0.
 func DisputeDeposit(price int64) int64 {
-	// TODO(#12): awaiting Ancung: price <= 0 is undecided (today it returns
-	// MinDisputeDeposit).
 	if price <= 0 {
-		return MinDisputeDeposit
+		panic("hireling: price must be positive")
 	}
 	d := mulBps(price, DisputeDepositBps)
 	if d < MinDisputeDeposit {

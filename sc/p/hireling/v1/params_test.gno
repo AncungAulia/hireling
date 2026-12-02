@@ -43,6 +43,7 @@ func TestTestnetValues(t *testing.T) {
 		{"MaxEvidence", MaxEvidence, 2048},
 		{"MaxName", MaxName, 32},
 		{"MaxDesc", MaxDesc, 280},
+		{"MaxWaitingJobs", MaxWaitingJobs, 20},
 	}
 	for _, c := range ints {
 		if c.got != c.want {
@@ -92,6 +93,7 @@ var (
 	_ int   = MaxEvidence
 	_ int   = MaxName
 	_ int   = MaxDesc
+	_ int   = MaxWaitingJobs
 )
 
 func TestMinVotes(t *testing.T) {

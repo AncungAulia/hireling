@@ -33,4 +33,6 @@ const (
 	MaxEvidence int = 2048
 	MaxName     int = 32  // PRD §5.2 #21, NFR-06
 	MaxDesc     int = 280 // PRD §5.2 #21, NFR-06
+
+	MaxWaitingJobs int = 20 // per agent, jobs not accepted yet (PRD §5.2 #36)
 )

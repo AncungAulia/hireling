@@ -81,6 +81,14 @@ func TestTrustScoreNegativePanics(t *testing.T) {
 	}
 }
 
+func TestTrustScoreNegativeStakePanics(t *testing.T) {
+	for _, stake := range []int64{-1, -999_999, -1_000_000, -50 * gnot} {
+		if m := abortMsg(func() { TrustScore(stake, 0, 0) }); m != "hireling: negative input" {
+			t.Errorf("TrustScore(%d) panic = %q", stake, m)
+		}
+	}
+}
+
 func TestTrustScoreLargeStake(t *testing.T) {
 	// G = 9_223_372_036_854; G * 225 = 2_075_258_708_292_150.
 	if got := TrustScore(math.MaxInt64, 5, 0); got != 45_555_007 {

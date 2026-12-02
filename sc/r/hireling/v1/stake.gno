@@ -40,6 +40,7 @@ type Stake struct {
 	Active    phl.Pool
 	Inactive  phl.Pool
 	positions avl.Tree // voucher address string -> *Position
+	byShares  avl.Tree // sharesKey(shares, voucher) -> voucher address; one entry per open position
 	pending   avl.Tree // zero-padded sequence -> *PendingVouch, oldest first
 	nextSeq   uint64
 	target    address // the agent or member these pools belong to
@@ -72,20 +73,50 @@ func activeVouchedOf(target address) int64 {
 	return st.Active.TotalAmount
 }
 
+// sharesKey orders positions by shares: a fixed-width, zero-padded share count,
+// then the voucher address, so equal shares are ordered by address and every key
+// is unique. Only setShares writes the index.
+func sharesKey(shares int64, voucher address) string {
+	return seqKey(uint64(shares)) + "/" + voucher.String()
+}
+
+// setShares sets the shares of pos and keeps byShares in step: the old key goes,
+// the new one comes unless shares is 0 (the position is closing). It is the only
+// place that changes Position.Shares of an open position.
+func (st *Stake) setShares(pos *Position, shares int64) {
+	if shares < 0 {
+		panic("hireling: negative shares")
+	}
+	if pos.Shares > 0 {
+		st.byShares.Remove(sharesKey(pos.Shares, pos.Voucher))
+	}
+	pos.Shares = shares
+	if shares > 0 {
+		st.byShares.Set(sharesKey(shares, pos.Voucher), pos.Voucher)
+	}
+}
+
 // diverseVouchersOf is N for the trust score: the number of vouchers whose
 // total active stake in target is at least DiversityThreshold (issue #19 U8).
 // The count stops at DiversityCap because the score never uses more.
+//
+// All positions share one price, so more shares never means less value, and a
+// slash moves the price, not the order. It therefore reads byShares from the
+// largest position and stops at the first one below the threshold or after
+// DiversityCap hits: at most DiversityCap+1 entries, whatever the number of
+// positions.
 func diverseVouchersOf(target address) int {
 	st := getStake(target)
 	if st == nil {
 		return 0
 	}
 	n := 0
-	st.positions.Iterate("", "", func(key string, value any) bool {
-		pos := value.(*Position)
-		if st.Active.ValueOf(pos.Shares) >= phl.DiversityThreshold {
-			n++
+	st.byShares.ReverseIterate("", "", func(key string, value any) bool {
+		pos := st.positions.Get(value.(address).String()).(*Position)
+		if st.Active.ValueOf(pos.Shares) < phl.DiversityThreshold {
+			return true // every later position is worth no more
 		}
+		n++
 		return n >= phl.DiversityCap
 	})
 	return n
@@ -212,7 +243,7 @@ func (st *Stake) addToPosition(voucher address, value int64) {
 		st.positions.Set(voucher.String(), pos)
 		st.openPosition(voucher)
 	}
-	pos.Shares += st.Active.Deposit(value)
+	st.setShares(pos, pos.Shares+st.Active.Deposit(value))
 	pos.RewardDebt = st.Active.RewardDebt(pos.Shares)
 }
 
@@ -229,10 +260,8 @@ func seqKey(n uint64) string {
 // crossing: the caller has already authenticated everything.
 
 // addVoucherReward adds the vouchers' share of a fee to target's Active pool.
-// With no active shares it goes to the Treasury instead.
-//
-// TODO(#12): where the 15% fallback lives is undecided. The plan's reading is
-// implemented here, so job.gno can pass the full voucher share unconditionally.
+// With no active shares it goes to the Treasury instead, so job.gno can pass
+// the full voucher share unconditionally (decided for #12).
 func addVoucherReward(target address, amount int64) {
 	if amount < 0 {
 		panic("hireling: negative reward")
@@ -448,8 +477,9 @@ func entryReady(e *Unbond, now int64) bool {
 }
 
 // RequestUnbond queues amount ugnot of the caller's stake in target for
-// withdrawal after UnbondDelay. It aborts while target has any active
-// dispute.
+// withdrawal after UnbondDelay. It also works during a dispute (PRD 5.2 #34):
+// there is no freeze, the stake stays slashable until paid, and a voucher waits
+// only for the jobs accepted before the request.
 //
 // A voucher moves value from the Active pool (the score drops at once) into
 // the Inactive pool, where it stays slashable until Withdraw pays it. The
@@ -470,9 +500,6 @@ func RequestUnbond(cur realm, target address, amount int64) {
 	p := getProfile(target)
 	if p == nil {
 		panic("hireling: unknown profile")
-	}
-	if p.ActiveDisputes > 0 {
-		panic("hireling: stake frozen by dispute")
 	}
 	if amount == 0 {
 		// Only a voucher position whose value rounded to 0 may exit this way.
@@ -518,7 +545,7 @@ func exitZeroPosition(voucher address, p *Profile) {
 		creditBalance(voucher, reward)
 	}
 	st.Active.Withdraw(pos.Shares)
-	pos.Shares = 0
+	st.setShares(pos, 0)
 	st.closePosition(voucher)
 }
 
@@ -560,7 +587,13 @@ func requestVoucherUnbond(voucher address, p *Profile, amount, unlockAt int64) {
 		creditBalance(voucher, reward)
 	}
 	moved := st.Active.Withdraw(burn)
-	pos.Shares -= burn
+	st.setShares(pos, pos.Shares-burn)
+	if pos.Shares > 0 && st.Active.ValueOf(pos.Shares) == 0 {
+		// The rest is worth nothing: burn it too, so a position of value 0 does
+		// not stay open and keep counting in hasStakeIn. It yields 0 ugnot.
+		st.Active.Withdraw(pos.Shares)
+		st.setShares(pos, 0)
+	}
 	shares := st.Inactive.Deposit(moved)
 	enqueueUnbond(&Unbond{
 		Who:       voucher,

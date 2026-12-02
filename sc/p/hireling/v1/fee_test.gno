@@ -73,3 +73,11 @@ func TestDisputeDeposit(t *testing.T) {
 		}
 	}
 }
+
+func TestDisputeDepositNonPositivePanics(t *testing.T) {
+	for _, price := range []int64{0, -1, -50 * gnot} {
+		if m := abortMsg(func() { DisputeDeposit(price) }); m != "hireling: price must be positive" {
+			t.Errorf("DisputeDeposit(%d) panic = %q", price, m)
+		}
+	}
+}
