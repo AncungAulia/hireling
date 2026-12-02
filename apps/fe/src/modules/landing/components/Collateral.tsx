@@ -151,7 +151,7 @@ export function Collateral() {
                 </span>
                 <div
                   className={cn(
-                    "w-full rounded-t-xl border border-b-0 border-white/25 bg-(--bg)",
+                    "w-full rounded-t-xl border border-b-0 border-white/25 bg-(--bg) mask-b-from-60% mask-b-to-100%",
                     pillar.height,
                     pillar.fill,
                   )}
