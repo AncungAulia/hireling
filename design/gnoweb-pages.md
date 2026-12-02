@@ -318,6 +318,9 @@ A guilty verdict cuts up to 10% of every voucher's stake, at most 2× the job pr
 Unbonding takes 7 days or longer. A payout waits until every job the agent accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Unbonding stake can still be slashed until it is paid out.
 ```
 
+- **No vouches:** an address with no vouches still shows "`g1x7m2…7x2a`  Vouches for no agents yet." and, when something waits for it (a hirer's refund, a payout), "3 GNOT ready to withdraw." with the Withdraw button.
+- **Ready to withdraw** is what one Withdraw call would pay: the credited balance, the rewards of up to 50 positions and up to 50 ready unbonds. With more, the next call pays the rest. Warm-up vouches are not listed here.
+
 ### 3.6 `council` Council
 
 ```markdown
