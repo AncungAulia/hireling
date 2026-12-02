@@ -46,7 +46,12 @@ export function LandingMotion() {
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const lenis = new Lenis({ anchors: { offset: -88 } });
+      const lenis = new Lenis({
+        // A longer glide than the default (lerp 0.1), close to the Qredit reference (about 600 ms
+        // to settle 90% of a wheel step, measured).
+        lerp: 0.07,
+        anchors: { offset: -88 },
+      });
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
