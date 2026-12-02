@@ -31,7 +31,7 @@ const shown = (el: Element) => el.getClientRects().length > 0;
  * - `data-reveal`: fades in with a 30 px rise the first time it enters.
  * - `data-clip`: opens with a scrubbed clip-path.
  * - `data-grow`: collateral pillars rise from their base once, when they come into view.
- * - `data-draw`: the hire path is drawn as the section scrolls.
+ * - `data-draw`: the hire path draws itself once when its section comes into view.
  * - `data-parallax="n"`: a decorative layer drifts n px either way.
  * Everything sits inside `prefers-reduced-motion: no-preference`; with reduced motion content
  * simply shows. Blocks already past their trigger on load show at once.
@@ -150,20 +150,21 @@ export function LandingMotion() {
         );
       }
 
+      // The hire path draws itself once, in time, when its section comes into view.
       all<SVGSVGElement>("[data-draw]").forEach((svg) => {
         if (!shown(svg)) return;
+        const section = svg.closest("section") ?? svg;
+        if (past(section)) return;
         gsap.fromTo(
           svg,
           { clipPath: drawStart(svg.dataset.draw as DrawDirection) },
           {
             clipPath: "inset(0% 0% 0% 0%)",
+            duration: 2.4,
             ease: OUT,
-            scrollTrigger: {
-              trigger: svg.closest("section") ?? svg,
-              start: "top 60%",
-              end: "bottom 90%",
-              scrub: 1.2,
-            },
+            delay: 0.3,
+            clearProps: "clipPath",
+            scrollTrigger: { trigger: section, start: "top 45%", once: true },
           },
         );
       });

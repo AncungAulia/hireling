@@ -189,7 +189,8 @@ const PATHS = [
     draw: "right" as const,
     w: 1440,
     h: 1360,
-    money: "M175 1020c345 0 685-320 1145-380",
+    // Ends at marker 4 (the frame runs it 70 px further).
+    money: "M175 1020C502 1020 825 732 1250 651",
     dispute: "M900 785c0 148 110 175 110 325",
   },
 ];

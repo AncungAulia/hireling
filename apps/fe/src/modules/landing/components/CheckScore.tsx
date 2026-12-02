@@ -7,7 +7,7 @@ export function CheckScore() {
     <section id="lookup" className="relative isolate py-18 md:py-24 xl:py-28">
       <SectionFlutes />
       <Container>
-        <div className="flex flex-col gap-8 xl:max-w-[63rem]">
+        <div className="flex flex-col gap-8">
           <SectionTitle title="Check a trust score.">
             Paste any g1 address. The score is read from the chain, nothing is cached.
           </SectionTitle>

@@ -104,7 +104,7 @@ export function IntegrateSnippet() {
             <div className="flex justify-end">
               <CopyButton text={SNIPPET} />
             </div>
-            <pre className="mt-6 [scrollbar-width:thin] [scrollbar-color:#ffffff33_transparent] overflow-x-auto font-mono text-[0.8125rem] leading-[1.5] text-[#c7cef5] md:text-[0.9375rem]">
+            <pre className="mt-6 font-mono text-[0.8125rem] leading-[1.5] [overflow-wrap:anywhere] whitespace-pre-wrap text-[#c7cef5] md:text-[0.9375rem]">
               <code>
                 <Highlighted code={SNIPPET} />
               </code>
