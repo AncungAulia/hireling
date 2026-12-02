@@ -39,8 +39,8 @@ The design for all of it lives in `design/hireling.pen` (#15 and #18, merged 2 D
 | R2 job, dispute, council, treasury pages | proposed 5 Dec on the fake source (the job-page alert for #45 included), then real accessors after #34 | |
 | E1, E2 engine | **done, #25 merged** (commit range `87ccda7..360596a`). Items not proven on Onyx stay open, see E1 to E3. | #25 |
 | Engine #45 follow-up: `MIN_WORK_TIME_S`, no new accepts while the last review failed | **done, #48 merged** (175 pass, 0 fail, `bunx tsc --noEmit` clean, bun 1.4.5; nothing run on Onyx) | #48 |
-| Strike rule #45 (design part) | design in #46 (approved by Dilly); the job-page alert only for `in_progress` in #47 (approved) | #46, #47 |
-| `v0` deploy | deployed on Onyx, `live` (recorded in #43, merged as #44) | #43, #44 |
+| Strike rule #45 | PRD and interface in #46 (approved by Dilly); design, the Rules row and the job-page alert only for `in_progress`, in #47 (approved) | #46, #47 |
+| `v0` deploy | deployed on Onyx, `live`; the record is in #43 (open) | #43 |
 | E3 engine chain adapter | code and fixture tests done in #25; the live run on Onyx is open (needs `v1` deployed; wallet and key are ready, see E3) | #25 |
 | W1 to W3 landing in `apps/fe` | design is merged; they start after the `v1` deploy (the website can change later), dates unchanged (15 Dec) | |
 | D4, W4, W5 paid-action screens | **fallback only**: built only if signing a TxLink with an amount from gnoweb with Adena fails (not proven yet) | |
