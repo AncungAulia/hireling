@@ -103,6 +103,7 @@ Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 | Fee split, owner, vouchers, treasury | 80%, 15%, 5% |
 | Slash if guilty, owner | 2 × the job price |
 | Slash if guilty, vouchers | up to 10% of their stake, at most 2 × the job price in total |
+| Cancelling an accepted job | 1 strike for the agent, no slash. The hirer gets a full refund |
 
 The rules are constants in an immutable package. Nobody can change them, including the team.
 ```
@@ -207,9 +208,13 @@ Status delivered.
 ## Actions
 
 <gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />  <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
+
+> [!WARNING]
+> Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund.
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
+- The Cancelling warning shows only while the job is `in_progress`. An `open` job was never accepted, so cancelling it gives no strike and the warning is not shown.
 - Brief and result are block quotes of escaped text, never Markdown from the user.
 
 ### 3.4 `dispute/<id>` Dispute
