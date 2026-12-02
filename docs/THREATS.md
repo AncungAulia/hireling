@@ -48,7 +48,7 @@ Tests marked **(#54)**, **(#59)**, **(#60)** or **(#61)** are in that pull reque
 | 35 | Fake job history | No job counts or success rates are shown | **Not tested yet:** `Render` (`adv_11`). `ProfileJSON` has no job counts |
 | 36 | Job spam | At most 20 waiting jobs per agent. Accepted risk: a spammer can fill them | `adv_36_waiting_jobs_limit` (#61), `TestWaitingJobsLimit`. Reading cost: `OpenJobIDs` under load in `scripts/gas-table.sh` (#39) |
 | 37 | Accept and vanish | Cancelling an accepted job gives 1 strike, and 3 strikes ban | `adv_38_cancel_accepted_strike` (#61), `adv_17b_cancel_strikes_ban` (#61), `TestCancelAcceptedJobGivesStrike`, `TestCancelOpenJobGivesNoStrike`, `TestThirdCancelStrikeBans` |
-| 38 | Free work through too few jurors | Council wallets only vote. A new member must have no profile and no owner record. Accepted limit: roles held before joining stay | `TestCouncilWalletCannotTakeOtherRoles`, `TestCouncilWalletCannotAcceptClaim`, `TestNewMemberMustHaveNoOtherRoles` (#59), `adv_40_too_few_jurors_free_refund` (#60), `TestTooFewJurorsResolvesAtOnce` |
+| 38 | Free work through too few jurors | Council wallets only vote. A new member must have no profile and no owner record. Accepted limit: roles held before joining stay | `TestCouncilWalletCannotTakeOtherRoles`, `TestCouncilWalletCannotAcceptClaim`, `TestNewMemberMustHaveNoOtherRoles` (#59), `adv_40_council_wallets_only_vote` (#60), `TestTooFewJurorsResolvesAtOnce` |
 | C10 | Absent jurors (accepted risk) | No verdict in 5 days: full refund | `TestNoVerdictAfterVoteWindow`, `adv_05_resolve_early_no_quorum` (#60) |
 
 ## Other attack tests (PRD §10)
