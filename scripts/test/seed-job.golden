@@ -1,6 +1,7 @@
 seed: realm gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1
 seed: chain test-1 at http://rpc.test:26657
 seed: dry run, no transaction is sent and no node is queried
+seed: state file /nonexistent/seed.state
 seed: alice = g1aliceaddr
 seed: auditbot = g1auditbotaddr
 seed: bob = g1bobaddr

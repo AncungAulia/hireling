@@ -11,8 +11,11 @@
 #   5 dave      RegisterMember("Dave", "Hirer")           with -send SEED_SELF_STAKE
 #   6 dave      CreateJob(auditbot, brief, 7)             with -send SEED_JOB_PRICE (SEED_JOB=1 only)
 #   7 alice     Activate(auditbot)                        (SEED_ACTIVATE=1 only, runs alone)
-# Before steps 1 and 5 it queries ProfileJSON and skips the step (and step 2)
-# when the profile already exists. A vouch counts only after VouchWarmup (3
+# Re-runs: every step that returns a tx hash is recorded in a state file, and a
+# later run skips it. The realm has no read API for vouches or claims, so the
+# state file is the only signal for them. Steps 1, 2 and 5 also query
+# ProfileJSON and skip when the profile exists (covers a lost state file).
+# A vouch counts only after VouchWarmup (3
 # days), so run SEED_ACTIVATE=1 three days after the vouches. The script prints
 # every transaction hash and ends with a markdown table for the README.
 #
@@ -30,6 +33,12 @@
 #   SEED_GAS_FEE           default 1000000ugnot
 #   SEED_GAS_WANTED        default 50000000
 #   HIRELING_COUNCIL_EXTRA extra addresses (comma or space separated) no demo key may have
+#   SEED_STATE             state file, one line per done step: "<step-name> <tx-hash>".
+#                          default $HOME/.cache/hireling/seed-<chain>-<realm>.state
+#                          (outside the repo). Never written in DRY_RUN.
+#   SEED_FORCE             step names to run again, comma separated. Names:
+#                          register-agent accept-registration vouch-bob vouch-carol
+#                          register-member create-job. Activate is never recorded.
 #   SEED_JOB=1             also run step 6
 #   SEED_ACTIVATE=1        run only step 7
 #   DRY_RUN=1              print each gnokey command, send and query nothing
@@ -57,6 +66,18 @@ JOB_BRIEF="${SEED_JOB_BRIEF:-Review this Gno realm for bugs. Acceptance criteria
 GAS_FEE="${SEED_GAS_FEE:-1000000ugnot}"
 GAS_WANTED="${SEED_GAS_WANTED:-50000000}"
 DRY="${DRY_RUN:-0}"
+FORCE="${SEED_FORCE:-}"
+STATE="${SEED_STATE:-}"
+if [ -z "$STATE" ]; then
+	[ -n "${HOME:-}" ] || die "HOME is not set and SEED_STATE is empty"
+	STATE="$HOME/.cache/hireling/seed-$CHAIN-$(printf '%s' "$REALM" | tr -c 'A-Za-z0-9._-' '_').state"
+fi
+for f in ${FORCE//,/ }; do
+	case "$f" in
+		register-agent | accept-registration | vouch-bob | vouch-carol | register-member | create-job) ;;
+		*) die "SEED_FORCE: unknown step '$f' (register-agent accept-registration vouch-bob vouch-carol register-member create-job)" ;;
+	esac
+done
 
 for v in KEY_ALICE KEY_AUDITBOT KEY_BOB KEY_CAROL KEY_DAVE; do
 	[ -n "${!v:-}" ] || die "$v is not set (a gnokey key name)"
@@ -96,6 +117,7 @@ addr_of() {
 log "seed: realm $REALM"
 log "seed: chain $CHAIN at $RPC"
 if [ "$DRY" = "1" ]; then log "seed: dry run, no transaction is sent and no node is queried"; fi
+log "seed: state file $STATE"
 
 ALICE="$(addr_of "$KEY_ALICE")"
 AUDITBOT="$(addr_of "$KEY_AUDITBOT")"
@@ -127,6 +149,36 @@ log "seed: council check ok, no demo key is a council wallet"
 ROWS=""
 add_row() { ROWS+="| $1 | $2 | $3 | $4 |"$'\n'; }
 
+# state_hash <step name>: the tx hash recorded for the step (the last one), or nothing.
+state_hash() {
+	[ -f "$STATE" ] || return 0
+	awk -v s="$1" '$1 == s { h = $2 } END { if (h != "") print h }' "$STATE"
+}
+
+# forced <step name>: true when SEED_FORCE names the step.
+forced() {
+	case ",${FORCE// /,}," in *",$1,"*) return 0 ;; *) return 1 ;; esac
+}
+
+# skip_done <step name> <step no> <call> <caller>: when the state file has the
+# step and SEED_FORCE does not name it, print the skip line, add a table row and
+# return 0.
+skip_done() {
+	local name="$1" h
+	forced "$name" && return 1
+	h="$(state_hash "$name")"
+	[ -n "$h" ] || return 1
+	log "skip $name: done in $h"
+	add_row "$2" "$4" "$3" "skipped (done in $h)"
+}
+
+# record <step name> <tx hash>: append "<step-name> <tx-hash>" to the state file.
+record() {
+	if ! { mkdir -p "$(dirname "$STATE")" && printf '%s %s\n' "$1" "$2" >>"$STATE"; }; then
+		die "tx $2 for step $1 was sent but the state file $STATE could not be written; add the line by hand"
+	fi
+}
+
 # profile_exists <key name> <address>: true when ProfileJSON is not "{}".
 profile_exists() {
 	local name="$1" addr="$2" out pair
@@ -143,10 +195,11 @@ profile_exists() {
 	case "$out" in *'("{}" string)'*) return 1 ;; *) return 0 ;; esac
 }
 
-# tx <step> <key name> <func> <send ugnot or ""> <args...>: one maketx call.
+# tx <step> <state name or ""> <key name> <func> <send ugnot or ""> <args...>:
+# one maketx call. A non-empty state name is recorded after a real broadcast.
 tx() {
-	local step="$1" key="$2" fn="$3" send="$4" out hash a
-	shift 4
+	local step="$1" sname="$2" key="$3" fn="$4" send="$5" out hash a
+	shift 5
 	local cmd=(gnokey maketx call -pkgpath "$REALM" -func "$fn")
 	for a in "$@"; do cmd+=(-args "$a"); done
 	if [ -n "$send" ]; then cmd+=(-send "${send}ugnot"); fi
@@ -163,6 +216,7 @@ tx() {
 		[ -n "$hash" ] || die "step $step $fn: no TX HASH in the gnokey output"
 	fi
 	log "tx hash: $hash"
+	if [ "$DRY" != "1" ] && [ -n "$sname" ]; then record "$sname" "$hash"; fi
 	add_row "$step" "$key" "$fn" "$hash"
 }
 
@@ -180,37 +234,56 @@ print_table() {
 
 if [ "${SEED_ACTIVATE:-0}" = "1" ]; then
 	log "step 7 Activate: $KEY_ALICE activates the warmed-up vouches for $KEY_AUDITBOT"
-	tx 7 "$KEY_ALICE" Activate "" "$AUDITBOT"
+	tx 7 "" "$KEY_ALICE" Activate "" "$AUDITBOT"
 	print_table
 	exit 0
 fi
 
+# Steps 1 and 2 share one ProfileJSON query, made only when a state file does
+# not already settle them.
+AGENT_PROFILE="" # "", yes or no
+agent_has_profile() {
+	if [ -z "$AGENT_PROFILE" ]; then
+		if profile_exists "$KEY_AUDITBOT" "$AUDITBOT"; then AGENT_PROFILE=yes; else AGENT_PROFILE=no; fi
+	fi
+	[ "$AGENT_PROFILE" = yes ]
+}
+
 log "step 1 RegisterAgent: $KEY_ALICE registers $KEY_AUDITBOT"
-if profile_exists "$KEY_AUDITBOT" "$AUDITBOT"; then
+if skip_done register-agent 1 RegisterAgent "$KEY_ALICE"; then
+	:
+elif ! forced register-agent && agent_has_profile; then
 	skip 1 RegisterAgent "$KEY_AUDITBOT already has a profile" "$KEY_ALICE"
-	log "step 2 AcceptRegistration: $KEY_AUDITBOT accepts $KEY_ALICE"
+else
+	tx 1 register-agent "$KEY_ALICE" RegisterAgent "$SELF_STAKE" "$AUDITBOT" AuditBot "Short code reviews" "code,review"
+fi
+
+log "step 2 AcceptRegistration: $KEY_AUDITBOT accepts $KEY_ALICE"
+if skip_done accept-registration 2 AcceptRegistration "$KEY_AUDITBOT"; then
+	:
+elif ! forced accept-registration && agent_has_profile; then
 	skip 2 AcceptRegistration "$KEY_AUDITBOT already has a profile" "$KEY_AUDITBOT"
 else
-	tx 1 "$KEY_ALICE" RegisterAgent "$SELF_STAKE" "$AUDITBOT" AuditBot "Short code reviews" "code,review"
-	log "step 2 AcceptRegistration: $KEY_AUDITBOT accepts $KEY_ALICE"
-	tx 2 "$KEY_AUDITBOT" AcceptRegistration "" "$ALICE"
+	tx 2 accept-registration "$KEY_AUDITBOT" AcceptRegistration "" "$ALICE"
 fi
 
 log "step 3 Vouch: $KEY_BOB vouches for $KEY_AUDITBOT"
-tx 3 "$KEY_BOB" Vouch "$VOUCH_BOB" "$AUDITBOT"
+skip_done vouch-bob 3 Vouch "$KEY_BOB" || tx 3 vouch-bob "$KEY_BOB" Vouch "$VOUCH_BOB" "$AUDITBOT"
 log "step 4 Vouch: $KEY_CAROL vouches for $KEY_AUDITBOT"
-tx 4 "$KEY_CAROL" Vouch "$VOUCH_CAROL" "$AUDITBOT"
+skip_done vouch-carol 4 Vouch "$KEY_CAROL" || tx 4 vouch-carol "$KEY_CAROL" Vouch "$VOUCH_CAROL" "$AUDITBOT"
 
 log "step 5 RegisterMember: $KEY_DAVE registers as a member"
-if profile_exists "$KEY_DAVE" "$DAVE"; then
+if skip_done register-member 5 RegisterMember "$KEY_DAVE"; then
+	:
+elif ! forced register-member && profile_exists "$KEY_DAVE" "$DAVE"; then
 	skip 5 RegisterMember "$KEY_DAVE already has a profile" "$KEY_DAVE"
 else
-	tx 5 "$KEY_DAVE" RegisterMember "$SELF_STAKE" Dave Hirer
+	tx 5 register-member "$KEY_DAVE" RegisterMember "$SELF_STAKE" Dave Hirer
 fi
 
 if [ "${SEED_JOB:-0}" = "1" ]; then
 	log "step 6 CreateJob: $KEY_DAVE hires $KEY_AUDITBOT"
-	tx 6 "$KEY_DAVE" CreateJob "$JOB_PRICE" "$AUDITBOT" "$JOB_BRIEF" 7
+	skip_done create-job 6 CreateJob "$KEY_DAVE" || tx 6 create-job "$KEY_DAVE" CreateJob "$JOB_PRICE" "$AUDITBOT" "$JOB_BRIEF" 7
 else
 	skip 6 CreateJob "off, set SEED_JOB=1 to run it"
 fi
