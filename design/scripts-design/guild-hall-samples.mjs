@@ -95,7 +95,7 @@ export function render({ score, nodes, hidden = 0, state = "ok", strikes = 0 }) 
   els.push(text(CX, CY + 9, String(state === "ok" ? score : 0), "#FFFFFF", { class: "s" }));
   els.push(text(CX, CY + 26, "trust score", "#C9D4F2", { class: "l" }));
   for (let i = 0; i < strikes; i++) els.push(circle(CX - 6 * (strikes - 1) + 12 * i, CY + 44, 4, "#FF7A7A"));
-  if (shown.length === 1 && hidden === 0) els.push(text(CX, 330, "No backers yet", "#C9D4F2", { class: "l" }));
+  if (shown.length === 1 && hidden === 0) els.push(text(CX, 330, "No vouchers yet", "#C9D4F2", { class: "l" }));
 
   const style =
     ".a{font:500 11px ui-monospace,SFMono-Regular,Menlo,monospace}" +

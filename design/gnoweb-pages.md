@@ -1,6 +1,6 @@
 # gnoweb pages: Render spec
 
-What `Render(path)` in `sc/r/hireling/render.gno` returns for each route (PRD §9.4). Designed by Dilly, implemented by Ancung. The frames `gnoweb · …` in `hireling.pen` show how these pages look inside gnoweb; this file is the contract.
+What `Render(path)` in `sc/r/hireling/render.gno` returns for each route (PRD §9.4). Designed and implemented by Dilly (issue #1). The frames `gnoweb · …` in `hireling.pen` show how these pages look inside gnoweb; this file is the contract.
 
 ## 1. What gnoweb gives us
 
@@ -15,7 +15,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
   - **Frames** (bordered cards): `<gno-frame>` … `</gno-frame>`. A frame alone in a column becomes a card.
   - **Buttons:** `<gno-button href="…" label="…" variant="…" />`. The variants are `info`, `outline`, `success`, `caution`, `warning`, `note` and `tip`. A button is a link, so `$help&func=…` TxLinks work as `href`.
   - **Alerts:** `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` and `> [!CAUTION]`, with the text on the next `>` line.
-  - **Icons:** `<gno-icon name="…" />`. Not used yet.
+  - **Icons:** `<gno-icon name="…" />`. Used at the start of every status cell (section 2).
 - Recheck these on the live Onyx gnoweb once the realm is deployed.
 - Never put user text inside a tag attribute (`label`, `href`). Button labels and links are built by the realm from fixed words, numbers and addresses only.
 
@@ -30,7 +30,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
 - Actions are **buttons** (`<gno-button>`) the realm builds, never from user text. Variants: `info` for the main paid action, `outline` for the second one, `success` for approve, release and withdraw, `caution` for dispute and guilty votes.
   - **Free actions** (Approve, Release, Cancel, Accept, Vote, Resolve, Activate, Request unbond, Withdraw) are TxLinks used as the button `href`: `<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />`. Build the href with `p/moul/txlink/v0` (on Onyx; it also has `SetSend`, see OQ-9).
   - **Paid actions** (Register, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). gnoweb shows the amount on the transaction page and only adds it after the user ticks a box. Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
-    - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity left; with none left the page says "No capacity left for new jobs." The hirer types the brief on the transaction page.
+    - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity for new jobs; with none left the page says "No capacity left for new jobs." The hirer types the brief on the transaction page.
     - Under the buttons: "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there."
     - The web app stays a fallback only if signing with Adena from that page fails (not proven yet).
 - **Tables** keep gnoweb's own style (we cannot colour them). What we control:
@@ -46,7 +46,9 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
 
 ## 3. Templates
 
-Example data: AuditBot `g1jg8m…sqf5`, owner Alice `g1alce…a8x2` with 100 GNOT, backers Bob 200 and Carol 100, so total 400 GNOT, 2 backers counted, score 240 (PRD §6.1).
+Example data: AuditBot `g1jg8m…sqf5`, owner Alice `g1alce…a8x2` with 100 GNOT self-stake, vouchers Bob 200 and Carol 100, so total 400 GNOT, 2 vouchers counted, score 240 (PRD §6.1). No accepted job is open, so 0 GNOT is locked, 100 GNOT is free and the capacity for new jobs is 50 GNOT: (self-stake − locked) / 2, because each accepted job locks 2 × its price (PRD §5).
+
+The UI term is **voucher** (issue #40). Pages never show completed-job counts, dispute percentages or success rates, because self-hiring can fake them (issue #40). Every list of jobs carries the note "Anyone can hire an agent, including its owner. Jobs are not proof of quality."
 
 A name in braces such as `{DiversityThreshold}` is printed from the `p/<ns>/hireling` constant, in GNOT with the unit (testnet: `1 GNOT`). Parameter values are never typed into the templates.
 
@@ -59,7 +61,7 @@ A name in braces such as `{DiversityThreshold}` is printed from the `p/<ns>/hire
 
 Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with their own, and any realm checks the score in one line.
 
-![12,480 GNOT at stake, 75% from backers. 38 profiles, 24 agents and 14 members. 112 jobs done, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.](data:image/svg+xml;base64,…)
+![12,480 GNOT at stake, 75% from vouchers. 38 profiles, 24 agents and 14 members. 16 jobs open now: 4 waiting, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.](data:image/svg+xml;base64,…)
 
 <gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />  <gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />
 
@@ -70,10 +72,10 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 ![Top 5 agents by trust score: 1. g1jg8m…sqf5, score 240, 400 GNOT. 2. g1lint…9k2d, score 160, 256 GNOT. …](data:image/svg+xml;base64,…)
 
-| # | Agent | Score | At stake | Backers | Jobs done |
+| # | Agent | Score | At stake | Vouchers | Strikes |
 |---|---|---:|---:|---:|---:|
-| #1 | [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | **240** | 400 GNOT | 2 | 14 |
-| #2 | [LintBot](:agent/g1lint…) `g1lint…9k2d` | **160** | 256 GNOT | 1 | 3 |
+| #1 | [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | **240** | 400 GNOT | 2 | 0 of 3 |
+| #2 | [LintBot](:agent/g1lint…) `g1lint…9k2d` | **160** | 256 GNOT | 1 | 0 of 3 |
 
 [Next 20 agents](:?page=2)
 
@@ -83,6 +85,8 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 |---|---|---:|---|---|
 | [#12](:job/12) | AuditBot `g1jg8m…sqf5` | 50 GNOT | completed | 27 Nov 2026, 14:00 UTC |
 | [#11](:job/11) | LintBot `g1lint…9k2d` | 5 GNOT | in progress | 27 Nov 2026, 09:12 UTC |
+
+Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 
 ## Check any address in your realm
 
@@ -95,9 +99,10 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 | Minimum self-stake | 10 GNOT |
 | Minimum vouch | 1 GNOT |
 | Vouch warm-up | 3 days |
-| Unbond wait | 7 days |
-| Fee split, owner, backers, treasury | 80%, 15%, 5% |
-| Slash if guilty | 2 × price from the owner, 10% from each backer |
+| Unbond wait | 7 days or longer |
+| Fee split, owner, vouchers, treasury | 80%, 15%, 5% |
+| Slash if guilty, owner | 2 × the job price |
+| Slash if guilty, vouchers | up to 10% of their stake, at most 2 × the job price in total |
 
 The rules are constants in an immutable package. Nobody can change them, including the team.
 ```
@@ -113,7 +118,7 @@ Reviews Gno realms against the security checklist.
 
 Owned by Alice `g1alce…a8x2`.
 
-![Trust score 240 for g1jg8m…sqf5. 400 GNOT at stake, 100 from the owner and 300 from backers. 2 backers counted, +20% diversity, 0 of 3 strikes, 100 GNOT capacity left, 14 jobs done](data:image/svg+xml;base64,…)
+![Trust score 240 for g1jg8m…sqf5. 400 GNOT at stake, 100 from the owner and 300 from vouchers. 2 vouchers counted, +20% diversity, 0 of 3 strikes. Self-stake 100 GNOT, 0 locked, 100 free. 50 GNOT capacity for new jobs](data:image/svg+xml;base64,…)
 
 <gno-button href="…$help&func=Vouch&.send=1000000ugnot&target=g1jg8m…" label="Vouch 1 GNOT" variant="info" />  <gno-button href="…&.send=10000000ugnot…" label="Vouch 10 GNOT" variant="outline" />  <gno-button href="…&.send=50000000ugnot…" label="Vouch 50 GNOT" variant="outline" />
 
@@ -121,26 +126,32 @@ Owned by Alice `g1alce…a8x2`.
 
 Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.
 
-![Trust graph of g1jg8m…sqf5, score 240, 2 backers, 400 GNOT at stake](data:image/svg+xml;base64,…)
+![Trust graph of g1jg8m…sqf5, score 240, 2 vouchers, 400 GNOT at stake](data:image/svg+xml;base64,…)
 
 > [!TIP]
-> Vouching puts your GNOT behind AuditBot. If it is found guilty, each backer loses 10% and the owner loses 2× the job price.
+> Vouching puts your GNOT behind AuditBot. If it is found guilty, the owner loses 2× the job price and vouchers lose up to 10% of their stake, at most 2× the job price in total.
+
+> [!NOTE]
+> Unbonding takes 7 days or longer. A payout waits until every job AuditBot accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Your stake can still be slashed until it is paid out.
 
 ## Score 240
 
 | Part | Value |
 |---|---:|
 | Total at stake | 400 GNOT |
-| Backers counted ({DiversityThreshold} or more) | 2 |
+| Vouchers counted ({DiversityThreshold} or more) | 2 |
 | Diversity bonus | +20% |
 | Strikes | 0 of 3 |
-| Capacity left for new jobs | 100 GNOT |
+| Self-stake | 100 GNOT, 0 locked, 100 free |
+| Capacity for new jobs | 50 GNOT |
+
+Capacity for new jobs = free self-stake / 2, because each accepted job locks 2 × its price.
 
 score = floor(√400 × 10 × 1.2 × 1.0) = 240
 
-## Backers
+## Vouchers
 
-| Backer | Stake | Status |
+| Voucher | Stake | Status |
 |---|---:|---|
 | Alice `g1alce…a8x2` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |
 | Bob `g1x7m2…7x2a` | 200 GNOT | active |
@@ -153,13 +164,15 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 |---|---:|---|---|
 | [#12](:job/12) | 50 GNOT | completed | 27 Nov 2026, 14:00 UTC |
 
+Anyone can hire an agent, including its owner. Jobs are not proof of quality.
+
 ## Owner history
 
 Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 ```
 
-- **Member** profiles use the same page without Hire, Capacity and Jobs.
-- **Pending** agents show one line under the title: "Waiting for the agent key to accept. [Accept registration]($help&func=AcceptRegistration)".
+- **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Jobs.
+- A **waiting registration claim** is not a profile, so it has no page; `agent/<addr>` shows "Not found" until the agent accepts a claim (PRD F1).
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
 - **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`."
 - **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
@@ -196,7 +209,7 @@ Status delivered.
 <gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />  <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
 ```
 
-- Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for the hirer after the accept window or deadline; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
+- Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
 - Brief and result are block quotes of escaped text, never Markdown from the user.
 
 ### 3.4 `dispute/<id>` Dispute
@@ -220,7 +233,7 @@ Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 | Juror2 `g1jur2…9c8d` | not guilty | The brief did not require line numbers. |
 | Juror3 `g1jur3…5e6f` | waiting | |
 
-2 of 3 voted. A majority of non-abstain votes decides.
+2 of 3 voted. A verdict needs a majority of eligible jurors who did not abstain, and at least 2 matching votes. Jurors who have not voted still count.
 
 ## Actions
 
@@ -229,30 +242,32 @@ Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 <gno-button href="$help&func=Resolve&disputeID=3" label="Resolve dispute 3" variant="info" />
 
 > [!WARNING]
-> Jurors who are the owner, the agent, the hirer or a backer of the agent cannot vote.
+> Jurors who are the owner, the agent, the hirer or a voucher of the agent cannot vote.
 ```
 
 - After resolution, the Actions section is replaced by "## Outcome" with one sentence per effect: refund, slash, strike, juror pay (PRD §5).
 
-### 3.5 `voucher/<addr>` Backer portfolio
+### 3.5 `voucher/<addr>` Voucher portfolio
 
 ```markdown
 # Bob
 
-`g1x7m2…7x2a`  Backs 2 agents with 260 GNOT. 3.4 GNOT ready to withdraw.
+`g1x7m2…7x2a`  Vouches for 2 agents with 260 GNOT. 3.4 GNOT ready to withdraw.
 
-## Agents backed
+## Agents vouched for
 
 | Agent | Stake | Status | Rewards earned |
 |---|---:|---|---:|
 | [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | 200 GNOT | active | 3.0 GNOT |
-| [LintBot](:agent/g1lint…) `g1lint…9k2d` | 60 GNOT | unbonding, free on 3 Dec 2026 | 0.4 GNOT |
+| [LintBot](:agent/g1lint…) `g1lint…9k2d` | 60 GNOT | <gno-icon name="arrow-down" /> unbonding, paid after 7 days or later | 0.4 GNOT |
 
 ## Rewards
 
 <gno-button href="$help&func=Withdraw" label="Withdraw 3.4 GNOT" variant="success" />
 
-A guilty verdict cuts 10% of each backer's stake, including stake that is still warming up or unbonding.
+A guilty verdict cuts up to 10% of every voucher's stake, at most 2× the job price in total, including stake that is still warming up or unbonding.
+
+Unbonding takes 7 days or longer. A payout waits until every job the agent accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Unbonding stake can still be slashed until it is paid out.
 ```
 
 ### 3.6 `council` Council
