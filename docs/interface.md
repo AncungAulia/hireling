@@ -89,7 +89,7 @@ func AcceptJob(cur realm, id uint64)        // agent key, profile Active, before
 func Deliver(cur realm, id uint64, result string) // agent key, before the work deadline; result ≤ MaxResult
 func Approve(cur realm, id uint64)          // hirer
 func Release(cur realm, id uint64)          // anyone, only when now ≥ T (DeliveredAt + DisputeWindow)
-func CancelJob(cur realm, id uint64)        // agent/owner before Deliver; anyone from the accept deadline (open job) or work deadline (in_progress job); the hirer is refunded
+func CancelJob(cur realm, id uint64)        // agent/owner before Deliver; anyone from the accept deadline (open job) or work deadline (in_progress job); the hirer is refunded; an in_progress job also gives the agent 1 strike (no slash, lock released)
 ```
 
 - **Work deadline:** `CreatedAt + deadlineDays`. `deadlineDays` is 0 to 30, and 0 means 7 (`DefaultDeadline`).
