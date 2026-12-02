@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Attempts, FileAttemptStore } from "../src/backoff";
 import { BriefRejected, type Reviewer } from "../src/llm";
-import { ACCEPT_WINDOW_S, DEADLINE_MARGIN_S, Runner, type Logger } from "../src/runner";
+import { ACCEPT_WINDOW_S, DEADLINE_MARGIN_S, DEFAULT_MIN_WORK_TIME_S, Runner, type Logger } from "../src/runner";
 import { FakeChain } from "./fake-chain";
 
 const AGENT = "g1agent";
@@ -35,7 +35,7 @@ class StubReviewer implements Reviewer {
   }
 }
 
-function setup(opts: { maxSendAttempts?: number; maxReviewAttempts?: number } = {}) {
+function setup(opts: { maxSendAttempts?: number; maxReviewAttempts?: number; minWorkTimeS?: number } = {}) {
   const chain = new FakeChain({ agent: AGENT, nowS: NOW });
   const reviewer = new StubReviewer();
   const logs: { msg: string; f?: object }[] = [];
@@ -52,6 +52,7 @@ function setup(opts: { maxSendAttempts?: number; maxReviewAttempts?: number } = 
       attempts: extra.attempts ?? new Attempts({ policy: POLICY }),
       maxSendAttempts: opts.maxSendAttempts,
       maxReviewAttempts: opts.maxReviewAttempts,
+      minWorkTimeS: opts.minWorkTimeS,
     });
   const warned = (msg: string) => logs.filter((l) => l.msg === msg).length;
   return { chain, reviewer, logs, infos, mk, warned };
@@ -507,7 +508,7 @@ describe("Runner: checks before AcceptJob", () => {
   });
 
   test("an open job past min(createdAt + window, deadline) is skipped, deadline first", async () => {
-    const { chain, mk } = setup();
+    const { chain, mk } = setup({ minWorkTimeS: 0 });
     chain.addJob({ id: 1n, brief: "b1", deadline: NOW + DEADLINE_MARGIN_S }); // deadline before the window ends
     const report = await mk().tick();
     expect(chain.calls.acceptJob).toEqual([]);
@@ -515,7 +516,7 @@ describe("Runner: checks before AcceptJob", () => {
   });
 
   test("an open job just inside the limit is accepted", async () => {
-    const { chain, mk } = setup();
+    const { chain, mk } = setup({ minWorkTimeS: 0 });
     chain.addJob({ id: 1n, brief: "b1", deadline: NOW + DEADLINE_MARGIN_S + 1 });
     await mk().tick();
     expect(chain.calls.acceptJob).toEqual([1n]);
@@ -594,6 +595,55 @@ describe("Runner: checks before AcceptJob", () => {
   test("Deliver is only for in_progress jobs before deadline minus margin", async () => {
     const { chain, mk } = setup();
     chain.addJob({ id: 1n, brief: "b1", status: "in_progress", deadline: NOW + DEADLINE_MARGIN_S + 1 });
+    await mk().tick();
+    expect(chain.calls.deliver).toEqual([1n]);
+  });
+});
+
+describe("Runner: minimum work time before AcceptJob (#45)", () => {
+  test("the default is one hour", () => {
+    expect(DEFAULT_MIN_WORK_TIME_S).toBe(3600);
+  });
+
+  test("a job with less than the minimum work time left is not accepted, and logged once", async () => {
+    const { chain, mk, warned } = setup({ minWorkTimeS: 3600 });
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + 3600 }); // exactly the minimum: not enough
+    const runner = mk();
+    const report = await runner.tick();
+    await runner.tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+    expect(warned("not accepting: too little time to work")).toBe(1);
+  });
+
+  test("a job with more than the minimum work time left is accepted", async () => {
+    const { chain, mk } = setup({ minWorkTimeS: 3600 });
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + 3601 });
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([1n]);
+  });
+
+  test("the rule uses one hour when no option is given", async () => {
+    const { chain, mk } = setup();
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + 1800 });
+    await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+  });
+
+  test("the job is checked again right before AcceptJob: time passing during the checks stops the send", async () => {
+    const { chain, reviewer, mk } = setup({ minWorkTimeS: 3600 });
+    chain.addJob({ id: 1n, brief: "b1", deadline: NOW + 3601 });
+    reviewer.during = () => {
+      chain.nowS += 5;
+    };
+    const report = await mk().tick();
+    expect(chain.calls.acceptJob).toEqual([]);
+    expect(report.skipped).toEqual([1n]);
+  });
+
+  test("a job already accepted is delivered even with less than the minimum left", async () => {
+    const { chain, mk } = setup({ minWorkTimeS: 3600 });
+    chain.addJob({ id: 1n, brief: "b1", status: "in_progress", acceptedAt: NOW, deadline: NOW + 600 });
     await mk().tick();
     expect(chain.calls.deliver).toEqual([1n]);
   });
