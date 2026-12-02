@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { env } from "@/lib/env";
 import { Providers } from "./Providers";
 import "./globals.css";
 
@@ -30,6 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
+        {/* The chain status pill reads the RPC on load; open the connection early. */}
+        <link rel="preconnect" href={new URL(env.rpcUrl).origin} crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <noscript>
           <style>{".intro{display:none}"}</style>
