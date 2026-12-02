@@ -130,6 +130,7 @@ func deadlineSeconds(days int) int64 {
 func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 {
 	hirer := cur.Previous().Address()
 	price := receiveUgnot(cur.Previous().IsUserCall())
+	rejectCouncil(hirer)
 
 	p := getProfile(agent)
 	if p == nil {
@@ -245,7 +246,9 @@ func Approve(cur realm, id uint64) {
 	if j.Status != JobDelivered {
 		panic("hireling: job is not delivered")
 	}
+	before := treasury
 	completeJob(j)
+	logTreasury(before, "job_completed", j.ID)
 	chain.Emit("JobApproved", "id", idString(id))
 }
 
@@ -259,7 +262,9 @@ func Release(cur realm, id uint64) {
 	if time.Now().Unix() < j.disputeEnd() {
 		panic("hireling: dispute window is still open")
 	}
+	before := treasury
 	completeJob(j)
+	logTreasury(before, "job_completed", j.ID)
 	chain.Emit("JobReleased", "id", idString(id))
 }
 
