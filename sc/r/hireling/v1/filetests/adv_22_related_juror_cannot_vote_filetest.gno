@@ -191,38 +191,63 @@ func topUp(cur realm, owner, agent address, amt int64) {
 	noPay()
 }
 
+// hire is S1 without the delivery: the hirer creates a job at amt and the
+// agent accepts it.
+func hire(cur realm, hirer, agent address, amt int64) uint64 {
+	as(cur, hirer)
+	pay(amt)
+	id := hireling.CreateJob(cross(cur), agent, "audit this contract, criteria: no reentrancy", 0)
+	as(cur, agent)
+	noPay()
+	hireling.AcceptJob(cross(cur), id)
+	return id
+}
+
 // PRD 5.2 #12: the electorate is the council minus the agent, its owner, the
-// hirer and anyone with stake in the agent. Council here is j1, j2, j3 (seeded)
-// plus bob (voucher), dave (hirer) and alice (owner), added after the timelock.
+// hirer and anyone with stake in the agent. Council wallets only vote (#38,
+// issue #57): a wallet that is already the voucher or the hirer may be added,
+// but it cannot vouch, hire or register after it joins. So bob (voucher) and
+// dave (hirer) act BEFORE their council change is queued. The owner case (an
+// owner on the council) can no longer be queued, so it is covered by the unit
+// tests, not here. The council is j1, j2, j3 (seeded) plus bob and dave, 5
+// members, added after the timelock. j2 is removed later, which does not touch
+// the dispute that is already open.
 func main(cur realm) {
-	alice, auditbot, bob, dave, mallory := u("alice"), u("auditbot"), u("bob"), u("dave"), u("mallory")
-	setup(cur)
+	auditbot, bob, dave, mallory := u("auditbot"), u("bob"), u("dave"), u("mallory")
+	setup(cur) // bob vouches here
+
+	id := hire(cur, dave, auditbot, P) // dave hires here
 
 	as(cur, j1)
 	c1 := hireling.QueueCouncilChange(cross(cur), bob, true)
 	c2 := hireling.QueueCouncilChange(cross(cur), dave, true)
-	c3 := hireling.QueueCouncilChange(cross(cur), alice, true)
 	days(3)
 	as(cur, mallory)
 	noPay()
 	hireling.ApplyCouncilChange(cross(cur), c1)
 	hireling.ApplyCouncilChange(cross(cur), c2)
-	hireling.ApplyCouncilChange(cross(cur), c3)
-	println("council size: 6")
+	println("council size: 5")
 
-	id := startJob(cur, dave, auditbot, P)
+	as(cur, auditbot)
+	hireling.Deliver(cross(cur), id, "result: report")
 	d := openDispute(cur, dave, id, P) // electorate: j1, j2, j3
 
 	as(cur, bob)
 	mustAbort(cur, "voucher on the council votes", func() { hireling.Vote(cross(cur), d, "yes", "") })
 	as(cur, dave)
 	mustAbort(cur, "hirer on the council votes", func() { hireling.Vote(cross(cur), d, "yes", "") })
-	as(cur, alice)
-	mustAbort(cur, "owner on the council votes", func() { hireling.Vote(cross(cur), d, "yes", "") })
 	as(cur, j1)
 	mustPass(cur, "unrelated juror votes", func() { hireling.Vote(cross(cur), d, "yes", "") })
 
-	// A juror who vouches after the dispute opened keeps the seat but cannot vote.
+	// A juror who vouches after the dispute opened keeps the seat but cannot
+	// vote. A council member cannot vouch, so j2 leaves the council first. The
+	// removal does not change the saved electorate.
+	as(cur, j1)
+	c3 := hireling.QueueCouncilChange(cross(cur), j2, false)
+	days(3)
+	as(cur, mallory)
+	noPay()
+	hireling.ApplyCouncilChange(cross(cur), c3)
 	as(cur, j2)
 	pay(phl.MinVouch)
 	mustPass(cur, "juror2 vouches after the dispute opened", func() { hireling.Vouch(cross(cur), auditbot) })
@@ -239,10 +264,9 @@ func main(cur realm) {
 }
 
 // Output:
-// council size: 6
+// council size: 5
 // voucher on the council votes: ok
 // hirer on the council votes: ok
-// owner on the council votes: ok
 // unrelated juror votes: ok
 // juror2 vouches after the dispute opened: ok
 // juror2 votes after vouching: ok

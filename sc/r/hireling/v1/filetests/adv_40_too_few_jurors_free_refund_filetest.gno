@@ -191,40 +191,77 @@ func topUp(cur realm, owner, agent address, amt int64) {
 	noPay()
 }
 
-// ACCEPTED RISK (PRD 5.2, accepted risk C10 and the fallback of 5.1): with
-// fewer than MinVotes eligible jurors a dispute ends at once with a full
-// refund and no slash. An owner who sits on the council and has a second juror
-// vouch for the agent leaves one eligible juror, so a hirer can open a dispute
-// and Resolve in the same block: the hirer keeps the delivered result AND gets
-// the price and deposit back. This file records the CURRENT behaviour. It is not
-// a bug report; if the behaviour changes on purpose, update the golden output.
-func main(cur realm) {
-	auditbot, dave := u("auditbot"), u("dave")
+// hire is S1 without the delivery: the hirer creates a job at amt and the
+// agent accepts it.
+func hire(cur realm, hirer, agent address, amt int64) uint64 {
+	as(cur, hirer)
+	pay(amt)
+	id := hireling.CreateJob(cross(cur), agent, "audit this contract, criteria: no reentrancy", 0)
+	as(cur, agent)
+	noPay()
+	hireling.AcceptJob(cross(cur), id)
+	return id
+}
 
-	// wikan (j3) is the owner and sits on the council. dilly (j2) vouches.
-	as(cur, j3)
-	pay(phl.RequiredSelfStake(0))
-	hireling.RegisterAgent(cross(cur), auditbot, "AuditBot", "audits code", "code,review")
-	as(cur, auditbot)
-	noPay()
-	hireling.AcceptRegistration(cross(cur), j3)
-	as(cur, j2)
-	pay(2 * phl.MinVouch)
-	hireling.Vouch(cross(cur), auditbot)
-	noPay()
-	activate(cur, auditbot)
+// aborted runs fn and reports whether it aborted with a "hireling: " message.
+func aborted(fn func()) bool {
+	r := revive(fn)
+	s, ok := r.(string)
+	return ok && len(s) > 10 && s[:10] == "hireling: "
+}
+
+// ACCEPTED RISK (PRD 5.2 #38, accepted risk C10 and the fallback of 5.1): with
+// fewer than MinVotes eligible jurors a dispute ends at once with a full
+// refund and no slash. Council wallets only vote (#57): a council wallet cannot
+// register, vouch or hire, and a new member must have no profile and no owner
+// record. So the too-few-jurors case is reachable only when the admin adds
+// wallets that ALREADY had roles (stake or jobs from before joining stay; the
+// admin is trusted to add clean wallets), or removes jurors. Here bob (voucher)
+// and dave (hirer) joined after acting, and j2 and j3 were removed, which leaves
+// j1 as the only eligible juror. A hirer then opens a dispute and calls Resolve
+// in the same block: the hirer keeps the delivered result AND gets the price
+// and deposit back. This file records the CURRENT behaviour. It is not a bug
+// report; if the behaviour changes on purpose, update the golden output.
+//
+// The last block checks the #57 guards. They hold only once #57 is merged, so
+// the block prints a value instead of failing: "aborted=false" means the guard
+// is absent. The golden output matches the tree WITHOUT #57; after #57 lands,
+// the three aborted= lines become true.
+func main(cur realm) {
+	auditbot, bob, dave, mallory, alice := u("auditbot"), u("bob"), u("dave"), u("mallory"), u("alice")
+
+	setup(cur) // alice owns auditbot, bob and carol vouch, all active
+
+	// dave hires BEFORE he joins the council; the agent accepts and does not
+	// deliver yet.
+	id := hire(cur, dave, auditbot, P)
 
 	self0 := prof(auditbot, "selfStake")
 	active0 := prof(auditbot, "activeVouched")
 	treasury0 := hireling.TreasuryBalance()
 
-	id := startJob(cur, dave, auditbot, P)
+	as(cur, j1)
+	c1 := hireling.QueueCouncilChange(cross(cur), bob, true)
+	c2 := hireling.QueueCouncilChange(cross(cur), dave, true)
+	c3 := hireling.QueueCouncilChange(cross(cur), j2, false)
+	c4 := hireling.QueueCouncilChange(cross(cur), j3, false)
+	days(3)
+	as(cur, mallory)
+	noPay()
+	hireling.ApplyCouncilChange(cross(cur), c1)
+	hireling.ApplyCouncilChange(cross(cur), c2)
+	hireling.ApplyCouncilChange(cross(cur), c3)
+	hireling.ApplyCouncilChange(cross(cur), c4)
+	println("council: j1, bob, dave")
+
+	as(cur, auditbot)
+	hireling.Deliver(cross(cur), id, "result: report")
 	d := openDispute(cur, dave, id, P)
 
-	// The only eligible juror is j1: owner j3 and voucher j2 are excluded.
+	// The only eligible juror is j1: bob has stake and dave is the hirer.
 	as(cur, j1)
 	mustAbort(cur, "lone juror votes", func() { hireling.Vote(cross(cur), d, "yes", "") })
-	as(cur, u("mallory"))
+	as(cur, mallory)
 	mustPass(cur, "resolve in the same block", func() { hireling.Resolve(cross(cur), d) })
 
 	println("job status:", status(id))
@@ -236,15 +273,30 @@ func main(cur realm) {
 	println("activeVouched change:", prof(auditbot, "activeVouched")-active0)
 	println("treasury change:", hireling.TreasuryBalance()-treasury0)
 	println("juror1 pay:", withdrawn(cur, j1))
-	println("owner keeps no fee:", withdrawn(cur, j3))
+	println("owner keeps no fee:", withdrawn(cur, alice))
 	if strings.Contains(hireling.JobJSON(id), `"result":"result: report"`) {
 		println("JobJSON still holds the result: ok")
 	} else {
 		println("JobJSON still holds the result: FAIL")
 	}
+
+	// Guards of #57. Each call would succeed on a tree without the guard.
+	as(cur, dave)
+	pay(P)
+	hires := aborted(func() { hireling.CreateJob(cross(cur), auditbot, "audit this contract again", 0) })
+	println("dave hires after joining: aborted=" + strconv.FormatBool(hires))
+	as(cur, bob)
+	pay(phl.MinVouch)
+	vouches := aborted(func() { hireling.Vouch(cross(cur), auditbot) })
+	println("bob vouches after joining: aborted=" + strconv.FormatBool(vouches))
+	noPay()
+	as(cur, j1)
+	queues := aborted(func() { hireling.QueueCouncilChange(cross(cur), alice, true) })
+	println("queue owner alice: aborted=" + strconv.FormatBool(queues))
 }
 
 // Output:
+// council: j1, bob, dave
 // lone juror votes: ok
 // resolve in the same block: ok
 // job status: refunded
@@ -258,3 +310,6 @@ func main(cur realm) {
 // juror1 pay: 0
 // owner keeps no fee: 0
 // JobJSON still holds the result: ok
+// dave hires after joining: aborted=false
+// bob vouches after joining: aborted=false
+// queue owner alice: aborted=false
