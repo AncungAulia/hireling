@@ -14,6 +14,7 @@ import {
   isPastReveal,
   parallaxRange,
 } from "@/lib/motion";
+import { INTRO_DONE } from "../intro/events";
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 const OUT = CustomEase.create("hl-out", `M0,0 C${EASE_OUT} 1,1`);
@@ -63,8 +64,10 @@ export function LandingMotion() {
       // Hero: once per visit, on load.
       const hero = document.querySelector("[data-hero]");
       if (hero) {
-        gsap
-          .timeline({ defaults: { ease: OUT } })
+        // When an intro is playing (data-intro on <html>), the hero waits for its end.
+        const waiting = root.dataset.intro === "playing";
+        const heroIn = gsap
+          .timeline({ defaults: { ease: OUT }, paused: waiting })
           .from(all("[data-word]", hero), { yPercent: 110, duration: 1.1, stagger: 0.06 })
           .from(
             all("[data-hero-in]", hero),
@@ -76,6 +79,9 @@ export function LandingMotion() {
             { y: 120, opacity: 0, duration: 1.4, stagger: 0.08 },
             0.45,
           );
+        if (waiting) {
+          window.addEventListener(INTRO_DONE, () => heroIn.play(), { once: true });
+        }
         all("[data-hero-card]", hero).forEach((card, i) =>
           // fromTo with immediateRender off, so it does not record the entrance's start offset.
           gsap.fromTo(

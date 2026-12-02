@@ -350,3 +350,12 @@
 :root::-webkit-scrollbar {
   display: none;
 }
+
+/* Intro (src/modules/landing/intro): the page does not scroll, and the header logo waits for the
+   intro's mark to land in its place. */
+html[data-intro="playing"] {
+  overflow: hidden;
+}
+[data-intro="playing"] [data-header] a[href="#top"] {
+  opacity: 0;
+}
