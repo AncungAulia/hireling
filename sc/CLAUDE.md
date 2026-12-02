@@ -81,7 +81,7 @@ Private functions that job and dispute code call (#19 U9). None is crossing: the
 Who maintains which `Profile` field in v1 (`registry.gno` declares it):
 
 - Wikan: `Self.Stake` (top-up, owner unbond), `Status` except the ban.
-- Ancung (`job.gno`): `AcceptSeq` (starts at 0; the first accepted job gets 1), `OpenJobs` (key `seqKey(AcceptSeq)`, 20-digit zero-padded, value is the job; the first key is read as the oldest open job; keep a disputed job in it until `Resolve` closes it, because that is what holds back the vouchers' payout), `WaitingJobs` (jobs not accepted yet, at most `MaxWaitingJobs`; starts at 0), `Self.Locked` (only through `Self.Lock`, `Unlock`, `SlashLocked`). Ancung (`dispute.gno`): `Strikes`, `Status = StatusBanned`, `owners` ban count.
+- Ancung (`job.gno`): `AcceptSeq` (starts at 0; the first accepted job gets 1), `OpenJobs` (key `seqKey(AcceptSeq)`, 20-digit zero-padded, value is the job id (`uint64`); only the keys are read outside `job.gno`; the first key is read as the oldest open job; keep a disputed job in it until `Resolve` closes it, because that is what holds back the vouchers' payout), `WaitingJobs` (jobs not accepted yet, at most `MaxWaitingJobs`; starts at 0), `Self.Locked` (only through `Self.Lock`, `Unlock`, `SlashLocked`). Ancung (`dispute.gno`): `Strikes`, `Status = StatusBanned`, `owners` ban count.
 
 ## Realm tests
 
