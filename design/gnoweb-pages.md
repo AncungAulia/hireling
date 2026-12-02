@@ -114,7 +114,7 @@ The rules are constants in an immutable package. Nobody can change them, includi
 
 - **Stats card:** four cards only, each from a constant-time count: Profiles (registered), Jobs (created so far), Disputes (open now) and the Guild Treasury with its trail of the last 7 entries. The stake split, the agent and member ring and the job-state bars are not drawn. The image text says "7 profiles registered. 12 jobs created so far. 2 disputes open now. 3 GNOT in the Guild Treasury." They come back unchanged once the realm keeps the counters (`homeStats.Lite` off).
 - **Top agents:** the section is called "Agents" and holds one line, "Ranking by trust score is not on chain yet." No board image and no table.
-- **Latest jobs:** the agent name links to its profile (`[AuditBot](:agent/g1jg8m…) \`g1jg8m…sqf5\``), so agents stay reachable without the ranking. "Updated" is the last known time of the job (delivery, else acceptance, else creation), because a job has no close time.
+- **Latest jobs:** the agent name links to its profile (``[AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` ``), so agents stay reachable without the ranking. "Updated" is the last known time of the job (delivery, else acceptance, else creation), because a job has no close time.
 
 ### 3.2 `agent/<addr>` Agent or member profile
 
