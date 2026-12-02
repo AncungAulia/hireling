@@ -10,6 +10,26 @@ import (
 // one entry for each call that added to the Treasury. Both are paged by key,
 // so no page reads every entry. None of these may be exported.
 
+// Counters for the Render stats card (#63), so no page scans every job or
+// profile. A profile is never deleted, so agentCount + memberCount equals
+// profiles.Size(); a banned agent stays in agentCount.
+var (
+	jobCount     [JobRefunded + 1]int // indexed by JobStatus; index 0 is unused
+	agentCount   int
+	memberCount  int
+	bannedAgents int
+)
+
+// setJobStatus is the only way a job's status changes, so jobCount cannot
+// miss a transition. A new job has status 0 and is only counted in.
+func setJobStatus(j *Job, s JobStatus) {
+	if j.Status != 0 {
+		jobCount[j.Status]--
+	}
+	j.Status = s
+	jobCount[s]++
+}
+
 // treasuryEntry records what one call added to the Treasury.
 type treasuryEntry struct {
 	Amount int64

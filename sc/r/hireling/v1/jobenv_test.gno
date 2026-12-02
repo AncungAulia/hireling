@@ -10,4 +10,6 @@ func resetJobs() {
 	openDisputes = avl.Tree{}
 	treasuryLog = avl.Tree{}
 	lastTreasuryEntry = 0
+	jobCount = [JobRefunded + 1]int{}
+	agentCount, memberCount, bannedAgents = 0, 0, 0
 }
