@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { parseIdList, parseJob, parseQevalInt, parseQevalString } from "../src/qeval";
+import { parseIdList, parseJob, parseProfile, parseQevalInt, parseQevalString } from "../src/qeval";
 
 describe("parseQevalInt", () => {
   test("parses typed integer constants", () => {
@@ -140,5 +140,20 @@ describe("parseJob", () => {
   });
   test("invalid JSON throws", () => {
     expect(() => parseJob("{nope")).toThrow(/^qeval: /);
+  });
+});
+
+describe("parseProfile", () => {
+  test("reads status and capacityLeft", () => {
+    const p = parseProfile(JSON.stringify({ addr: "g1x", status: "active", capacityLeft: 5000000, selfStake: 10000000 }));
+    expect(p).toEqual({ status: "active", capacityLeft: 5000000n });
+  });
+  test("{} (no profile) has no status and zero capacity", () => {
+    expect(parseProfile("{}")).toEqual({ status: "none", capacityLeft: 0n });
+  });
+  test("rejects non-JSON, non-objects and a bad capacityLeft", () => {
+    for (const bad of ["", "[]", "nope", '{"status":"active","capacityLeft":"x"}', '{"status":"active","capacityLeft":-1}']) {
+      expect(() => parseProfile(bad)).toThrow("qeval:");
+    }
   });
 });

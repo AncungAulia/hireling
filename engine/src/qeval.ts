@@ -92,7 +92,7 @@ function str(o: Obj, key: string): string {
 
 function big(o: Obj, key: string): bigint {
   const v = o[key];
-  if (typeof v === "number" && Number.isInteger(v)) return BigInt(v);
+  if (typeof v === "number" && Number.isInteger(v) && v >= 0) return BigInt(v);
   if (typeof v === "string" && /^\d+$/.test(v)) return BigInt(v);
   fail(`job field ${key} missing or not numeric`);
 }
@@ -135,4 +135,25 @@ export function parseQevalInt(raw: string): number {
   const n = Number(m[1]);
   if (!Number.isSafeInteger(n)) fail("integer out of range", raw);
   return n;
+}
+
+export interface ProfileInfo {
+  /** `active`, `inactive`, `banned`, or `none` when the address has no profile (`{}`). */
+  status: string;
+  /** Highest job price the agent can accept now, in ugnot. 0 unless active. */
+  capacityLeft: bigint;
+}
+
+/** The two ProfileJSON fields the runner needs. */
+export function parseProfile(json: string): ProfileInfo {
+  let o: unknown;
+  try {
+    o = JSON.parse(json);
+  } catch {
+    fail("profile is not valid JSON", json);
+  }
+  if (typeof o !== "object" || o === null || Array.isArray(o)) fail("profile is not an object", json);
+  const r = o as Obj;
+  if (Object.keys(r).length === 0) return { status: "none", capacityLeft: 0n };
+  return { status: str(r, "status"), capacityLeft: big(r, "capacityLeft") };
 }
