@@ -12,10 +12,6 @@ import (
 	phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
 )
 
-// notImplemented is the abort message of the stubs that job.gno and
-// dispute.gno still use. Delete it when the last stub is gone.
-const notImplemented = "hireling: not implemented"
-
 // Tag limits (issue #19 U7).
 const (
 	maxTags   = 5
@@ -137,6 +133,7 @@ func refreshStatus(p *Profile) {
 func RegisterAgent(cur realm, agent address, name, desc, tags string) {
 	owner := cur.Previous().Address()
 	amount := receiveUgnot(cur.Previous().IsUserCall())
+	rejectCouncil(owner, agent)
 
 	if !agent.IsValid() {
 		panic("hireling: invalid agent address")
@@ -180,6 +177,7 @@ func RegisterAgent(cur realm, agent address, name, desc, tags string) {
 func AcceptRegistration(cur realm, owner address) {
 	rejectSend()
 	agent := cur.Previous().Address()
+	rejectCouncil(agent, owner)
 
 	c := getClaim(agent, owner)
 	if c == nil {
@@ -237,6 +235,7 @@ func CancelRegistration(cur realm, agent address) {
 func RegisterMember(cur realm, name, desc string) {
 	caller := cur.Previous().Address()
 	amount := receiveUgnot(cur.Previous().IsUserCall())
+	rejectCouncil(caller)
 
 	if getProfile(caller) != nil {
 		panic("hireling: profile exists")
