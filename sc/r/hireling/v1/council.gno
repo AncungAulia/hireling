@@ -60,6 +60,22 @@ func checkCouncilChange(member address, add bool) {
 	if !add && !council.Has(member) {
 		panic("hireling: not a council member")
 	}
+	// #57: a new member must be a wallet that only votes. Stake or jobs it
+	// had before joining cannot be seen here; the admin adds clean wallets.
+	if add && (getProfile(member) != nil || owners.Has(member.String())) {
+		panic("hireling: new member has other roles")
+	}
+}
+
+// rejectCouncil aborts if any address is a council member. Council wallets
+// only vote, so a juror is never the owner, agent, hirer or voucher of an
+// agent on chain (#57).
+func rejectCouncil(addrs ...address) {
+	for _, a := range addrs {
+		if council.Has(a) {
+			panic("hireling: council members only vote")
+		}
+	}
 }
 
 // QueueCouncilChange lets the admin queue a membership change. It can be
