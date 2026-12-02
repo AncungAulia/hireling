@@ -14,7 +14,7 @@ export function SectionTitle({
   className,
   titleClassName,
 }: {
-  title: string;
+  title: React.ReactNode;
   children?: React.ReactNode;
   center?: boolean;
   className?: string;

@@ -99,6 +99,17 @@
   --tile-line: #ffffff26;
   --tile-cell-line: #ffffff1f;
   --tile-panel-end: #1b2470;
+  --col-glow-1: radial-gradient(closest-side, #0b37c4cc 0%, #0b37c400 100%);
+  --col-glow-2: radial-gradient(closest-side, #3fe0ff59 0%, #3fe0ff00 100%);
+  --section-flute: linear-gradient(90deg, #ffffff14 0%, #00000000 50%, #00000080 100%);
+  --bar-1: linear-gradient(180deg, #fffffff2 0%, #afc0ff99 25%, #4a5bff33 100%);
+  --bar-2: linear-gradient(180deg, #c9d3ffe6 0%, #6f7dff99 30%, #2233d933 100%);
+  --bar-3: linear-gradient(180deg, #8fa2ff99 0%, #4a5bff4d 35%, #2233d91a 100%);
+  --seal-bg: linear-gradient(180deg, #ffffff29 0%, #ffffff0d 100%);
+  --seal-line: #ffffff40;
+  --seal-track: #ffffff1f;
+  --seal-2: #8fa2ff;
+  --seal-3: #5cf2a6;
   --hb-wedge: radial-gradient(closest-side, #000006 0%, #000006 45%, #00000600 100%);
   --hb-field: radial-gradient(closest-side, #0b37c4 0%, #061a66b3 60%, #00000600 100%);
   --hb-lower: radial-gradient(closest-side, #1a3fd9b3 0%, #0a1e8a00 100%);
@@ -142,6 +153,23 @@
   --tile-line: #e1e5f2;
   --tile-cell-line: #e1e5f2;
   --tile-panel-end: #dde2f7;
+  --col-glow-1: radial-gradient(closest-side, #8fa2ff99 0%, #8fa2ff00 100%);
+  --col-glow-2: radial-gradient(closest-side, #3fe0ff50 0%, #3fe0ff00 100%);
+  --section-flute: linear-gradient(
+    90deg,
+    #ffffffb3 0%,
+    #ffffff00 35%,
+    #8fa2ff14 75%,
+    #6f80f04d 100%
+  );
+  --bar-1: linear-gradient(180deg, #4a5bff 0%, #8fa2ff4d 100%);
+  --bar-2: linear-gradient(180deg, #4a5bff 0%, #8fa2ff4d 100%);
+  --bar-3: linear-gradient(180deg, #4a5bffa6 0%, #8fa2ff33 100%);
+  --seal-bg: linear-gradient(180deg, #ffffffb3 0%, #ffffff59 100%);
+  --seal-line: #ffffff;
+  --seal-track: #0b10331f;
+  --seal-2: #4a5bff;
+  --seal-3: #15803d;
   --hero-flute: linear-gradient(90deg, #ffffffb3 0%, #ffffff00 35%, #8fa2ff14 75%, #6f80f04d 100%);
 }
 
@@ -183,6 +211,11 @@
 
 @layer components {
   /* 16.36 px per flute: the design fits 88 across 1440, 51 across 834 and 24 across 390. */
+  .section-flutes {
+    background-image: var(--section-flute);
+    background-size: 16.3636px 100%;
+    backdrop-filter: blur(14px);
+  }
   .hero-flutes {
     background-image: var(--hero-flute);
     background-size: 16.3636px 100%;
