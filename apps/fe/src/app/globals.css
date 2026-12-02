@@ -301,8 +301,8 @@
   }
 }
 
-/* Header pill: glass around the header row once the page has scrolled. It only fades, in and out,
-   with an ease-out curve. --side is the gap between the pill and the screen edge. */
+/* Header pill: glass around the header row once the page has scrolled. It only fades: in with
+   ease-out, out with a gentle start. --side is the gap between the pill and the screen edge. */
 .nav-pill {
   --side: 8px;
   position: absolute;
@@ -314,7 +314,8 @@
   backdrop-filter: blur(40px);
   clip-path: inset(0 var(--side) 0 var(--side) round 9999px);
   opacity: 0;
-  transition: opacity 250ms var(--ease-out);
+  /* Leaving: a gentle start, so the pill eases away instead of vanishing at once. */
+  transition: opacity 450ms ease;
 }
 .nav-pill-ring {
   position: absolute;
@@ -325,7 +326,8 @@
 }
 [data-scrolled] .nav-pill {
   opacity: 1;
-  transition-duration: 350ms;
+  /* Arriving: ease-out. */
+  transition: opacity 350ms var(--ease-out);
 }
 @media (min-width: 48rem) {
   .nav-pill {
