@@ -3,7 +3,7 @@
 
 /sc/p/                            @RANGGAWIKAN @AncungAulia
 /sc/r/hireling/                   @RANGGAWIKAN @AncungAulia
-/sc/r/hireling/render.gno         @dillybrainy @AncungAulia
+/sc/r/hireling/*/render*.gno      @dillybrainy @AncungAulia
 /sc/r/tavernboard/                @RANGGAWIKAN
 /sc/**/*_filetest.gno             @RANGGAWIKAN @AncungAulia
 /engine/                          @dillybrainy

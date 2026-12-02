@@ -360,38 +360,6 @@ func TestUnbondQueueIsCappedAndBlockedScanStaysBounded(cur realm, t *testing.T) 
 	eq(t, "all entries stay", int64(maxQueuePerUser), int64(queueLen(bob)))
 }
 
-func TestFreezeWhileDisputesActive(cur realm, t *testing.T) {
-	reset(cur)
-	activeAgentWithVouch(cur, 5)
-	p := mustProfile(t, auditbot)
-	p.ActiveDisputes = 2
-	asUser(cur, bob)
-	mustAbort(t, cur, "voucher, two disputes", func(cur realm) { RequestUnbond(cur, auditbot, phl.MinVouch) })
-	asUser(cur, alice)
-	mustAbort(t, cur, "owner, two disputes", func(cur realm) { RequestUnbond(cur, auditbot, 1) })
-	p.ActiveDisputes = 1 // one of the two resolved
-	asUser(cur, bob)
-	mustAbort(t, cur, "voucher, one dispute left", func(cur realm) { RequestUnbond(cur, auditbot, phl.MinVouch) })
-	asUser(cur, alice)
-	mustAbort(t, cur, "owner, one dispute left", func(cur realm) { RequestUnbond(cur, auditbot, 1) })
-	eq(t, "nothing moved", 5*phl.MinVouch, activeVouchedOf(auditbot))
-	eq(t, "stake unchanged", phl.MinSelfStake, p.Self.Stake)
-	p.ActiveDisputes = 0
-	asUser(cur, bob)
-	mustPass(t, cur, "voucher after all disputes", func(cur realm) { RequestUnbond(cur, auditbot, phl.MinVouch) })
-}
-
-func TestFreezeDoesNotBlockWithdrawOfQueuedEntries(cur realm, t *testing.T) {
-	reset(cur)
-	activeAgentWithVouch(cur, 3)
-	unbondAs(cur, bob, auditbot, 3*phl.MinVouch)
-	days(7)
-	mustProfile(t, auditbot).ActiveDisputes = 1
-	// Only open jobs older than the request block a payout (a disputed job
-	// stays in OpenJobs); the freeze alone does not.
-	eq(t, "paid", 3*phl.MinVouch, withdrawAs(cur, bob))
-}
-
 func TestOwnerUnbondFreeStakeOnly(cur realm, t *testing.T) {
 	reset(cur)
 	registerActiveAgent(cur, phl.MinSelfStake+4*phl.MinVouch)
@@ -554,4 +522,29 @@ func TestZeroAmountAbortsWhenValueIsPositive(cur realm, t *testing.T) {
 	asUser(cur, bob)
 	mustAbort(t, cur, "zero on a live position", func(cur realm) { RequestUnbond(cur, auditbot, 0) })
 	eq(t, "unchanged", 3*phl.MinVouch, activeVouchedOf(auditbot))
+}
+
+func TestPartialUnbondBurnsWorthlessLeftover(cur realm, t *testing.T) {
+	reset(cur)
+	activeAgentWithVouch(cur, 3)
+	st := getStake(auditbot)
+	// Slashes left a price of 0.4 ugnot per share: bob holds 5 of 100 shares,
+	// worth 2. Unbonding 1 burns 3 shares and leaves 2, which are worth 0.
+	pos := st.positions.Get(bob.String()).(*Position)
+	st.setShares(pos, 5)
+	pos.RewardDebt = st.Active.RewardDebt(5)
+	st.Active.TotalShares = 100
+	st.Active.TotalAmount = 40
+	eq(t, "position value", 2, st.Active.ValueOf(5))
+
+	unbondAs(cur, bob, auditbot, 1)
+	eq(t, "position closed", 0, int64(st.positions.Size()))
+	eq(t, "all five shares burned", 95, st.Active.TotalShares)
+	eq(t, "only the unbond entry counts", 1, stakeCount(auditbot, bob))
+	eq(t, "one queue entry", 1, int64(queueLen(bob)))
+	eq(t, "no voucher index", 0, int64(vouchedBy.Size()))
+	checkIndex(t, st)
+	if !hasStakeIn(auditbot, bob) {
+		t.Fatal("the unbond entry is still stake")
+	}
 }

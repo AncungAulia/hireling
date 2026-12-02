@@ -64,8 +64,9 @@ func (p *Pool) Deposit(amount int64) (shares int64) {
 	if p.TotalShares == 0 {
 		shares = amount
 	} else {
-		// TODO(#12): awaiting Ancung: shares > 0 with TotalAmount == 0 (fully
-		// slashed) is undecided; today mulDiv panics on the zero divisor.
+		// SlashVouchers never leaves shares > 0 with TotalAmount == 0, and
+		// Withdraw never does either, so the divisor is never 0. The panic
+		// in mulDiv is a safety net.
 		shares = mulDiv(amount, p.TotalShares, p.TotalAmount)
 		if shares == 0 {
 			panic("hireling: deposit too small")
@@ -117,7 +118,9 @@ func (p *Pool) cut(amount int64) {
 // TotalShares/1e6 ugnot is carried at any time. If TotalShares changes, the
 // carried part goes to whoever holds shares at the next AddReward (at most
 // TotalShares/1e6 ugnot), spread over the new share count; payouts still never exceed
-// the rewards added. When the pool empties the remainder stays as dust.
+// the rewards added. When the pool empties the remainder stays in the pool, and later holders
+// can receive it at the next AddReward; total payouts never exceed the rewards
+// added.
 func (p *Pool) AddReward(amount int64) {
 	if amount < 0 {
 		panic("hireling: reward must not be negative")

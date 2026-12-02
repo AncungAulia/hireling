@@ -37,14 +37,6 @@ func IsTrusted(addr address, min int64) bool {
 
 // Read API for off-chain clients (read-only).
 
-func OpenJobIDs(agent address) string {
-	return ""
-}
-
-func JobJSON(id uint64) string {
-	return ""
-}
-
 // ProfileJSON describes the profile at addr as JSON for the engine and the
 // web app. An unknown address gives "{}". It returns a fresh string and no
 // pointer into realm state.

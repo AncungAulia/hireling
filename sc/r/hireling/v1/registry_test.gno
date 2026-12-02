@@ -69,6 +69,40 @@ func TestRegisterAgentTags(cur realm, t *testing.T) {
 	}
 }
 
+func TestRegisterAgentEmptyTagOK(cur realm, t *testing.T) {
+	reset(cur)
+	pay(phl.RequiredSelfStake(0))
+	mustPass(t, cur, "empty list", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", "") })
+	acceptAs(cur, auditbot, alice)
+	if n := len(mustProfile(t, auditbot).Tags); n != 0 {
+		t.Fatalf("empty list must store no tags, got %d", n)
+	}
+}
+
+func TestRegisterAgentTagMiddleEmptyAborts(cur realm, t *testing.T) {
+	reset(cur)
+	pay(phl.RequiredSelfStake(0))
+	mustAbort(t, cur, "a,,b", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", "a,,b") })
+}
+
+func TestRegisterAgentTagLeadingCommaAborts(cur realm, t *testing.T) {
+	reset(cur)
+	pay(phl.RequiredSelfStake(0))
+	mustAbort(t, cur, ",a", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", ",a") })
+}
+
+func TestRegisterAgentTagTrailingCommaAborts(cur realm, t *testing.T) {
+	reset(cur)
+	pay(phl.RequiredSelfStake(0))
+	mustAbort(t, cur, "a,", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", "a,") })
+}
+
+func TestRegisterAgentTagOnlyCommaAborts(cur realm, t *testing.T) {
+	reset(cur)
+	pay(phl.RequiredSelfStake(0))
+	mustAbort(t, cur, ",", func(cur realm) { RegisterAgent(cur, auditbot, "n", "d", ",") })
+}
+
 func TestRegisterAgentSelfOwnedAborts(cur realm, t *testing.T) {
 	reset(cur)
 	pay(phl.RequiredSelfStake(0))

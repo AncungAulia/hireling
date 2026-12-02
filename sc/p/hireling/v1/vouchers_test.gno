@@ -50,14 +50,122 @@ func TestSlashVouchersProRata(t *testing.T) {
 	}
 }
 
-func TestSlashVouchersRoundingRemainderToInactive(t *testing.T) {
-	a, i := poolWith(1), poolWith(2) // total 3: floor(0.3) = 0
-	if got := SlashVouchers(a, i, 1); got != 0 {
-		t.Fatalf("removed %d", got)
-	}
-	a, i = poolWith(7), poolWith(3) // total 10: cut 1; fromActive floor(7/10) = 0, inactive 1
-	if got := SlashVouchers(a, i, 5); got != 1 || a.TotalAmount != 7 || i.TotalAmount != 2 {
+func TestSlashVouchersSmallerPoolLosesFloorLargerTakesRest(t *testing.T) {
+	// total 3: cut floor(0.3) = 0, nothing moves.
+	a, i := poolWith(1), poolWith(2)
+	if got := SlashVouchers(a, i, 1); got != 0 || a.TotalAmount != 1 || i.TotalAmount != 2 {
 		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+	// total 10, cut 1. Inactive (3) is smaller: floor(1*3/10) = 0, Active takes 1.
+	a, i = poolWith(7), poolWith(3)
+	if got := SlashVouchers(a, i, 5); got != 1 || a.TotalAmount != 6 || i.TotalAmount != 3 {
+		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+	// Mirror: Active (3) is smaller and loses 0; Inactive takes 1.
+	a, i = poolWith(3), poolWith(7)
+	if got := SlashVouchers(a, i, 5); got != 1 || a.TotalAmount != 3 || i.TotalAmount != 6 {
+		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+	// total 25, cut 2. Active (10) smaller: floor(2*10/25) = 0; Inactive (15) takes 2.
+	a, i = poolWith(10), poolWith(15)
+	if got := SlashVouchers(a, i, 5); got != 2 || a.TotalAmount != 10 || i.TotalAmount != 13 {
+		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+	// total 90, cut 9. Inactive (40) smaller: floor(9*40/90) = 4; Active takes 5.
+	a, i = poolWith(50), poolWith(40)
+	if got := SlashVouchers(a, i, 50); got != 9 || a.TotalAmount != 45 || i.TotalAmount != 36 {
+		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+	// Tie, total 40, cut 4: Active is the "smaller" side, loses floor(4*20/40) = 2; Inactive 2.
+	a, i = poolWith(20), poolWith(20)
+	if got := SlashVouchers(a, i, 50); got != 4 || a.TotalAmount != 18 || i.TotalAmount != 18 {
+		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+	// Tie, total 30, cut 3: Active loses floor(3*15/30) = 1; Inactive takes 2.
+	a, i = poolWith(15), poolWith(15)
+	if got := SlashVouchers(a, i, 50); got != 3 || a.TotalAmount != 14 || i.TotalAmount != 13 {
+		t.Fatalf("removed=%d a=%d i=%d", got, a.TotalAmount, i.TotalAmount)
+	}
+}
+
+// Review scenario: 0.1 GNOT job (JobCollateral 200_000), Active 102 GNOT,
+// Inactive 1 ugnot with 1 share. The old rule put the whole remainder on
+// Inactive and emptied it while it still had a share.
+func TestSlashVouchersTinyInactivePoolKeepsAmount(t *testing.T) {
+	a, i := poolWith(102*gnot), poolWith(1)
+	if got := SlashVouchers(a, i, 100_000); got != 200_000 {
+		t.Fatalf("removed %d, want 200000", got)
+	}
+	if i.TotalShares != 1 || i.TotalAmount < 1 {
+		t.Fatalf("inactive shares=%d amount=%d", i.TotalShares, i.TotalAmount)
+	}
+	if a.TotalAmount != 102*gnot-200_000 {
+		t.Fatalf("active amount %d", a.TotalAmount)
+	}
+	if s := i.Deposit(gnot); s <= 0 {
+		t.Fatalf("deposit minted %d shares", s)
+	}
+}
+
+func checkNoOrphanShares(t *testing.T, label string, p *Pool) {
+	t.Helper()
+	if p.TotalAmount < 0 || p.TotalShares < 0 {
+		t.Fatalf("%s: negative pool %+v", label, *p)
+	}
+	if p.TotalShares > 0 && p.TotalAmount <= 0 {
+		t.Fatalf("%s: shares %d with amount %d", label, p.TotalShares, p.TotalAmount)
+	}
+}
+
+func TestSlashVouchersNoOrphanSharesGrid(t *testing.T) {
+	sizes := []int64{1, 2, 3, 9, 10, 11, 19, 100, 1_001, gnot, 102 * gnot}
+	prices := []int64{1, 5, 100_000, 50 * gnot}
+	for _, sa := range sizes {
+		for _, si := range sizes {
+			for _, price := range prices {
+				a, i := poolWith(sa), poolWith(si)
+				for k := 0; k < 20; k++ {
+					before := a.TotalAmount + i.TotalAmount
+					got := SlashVouchers(a, i, price)
+					if before-(a.TotalAmount+i.TotalAmount) != got {
+						t.Fatalf("A=%d I=%d price=%d round %d: dropped %d, removed %d",
+							sa, si, price, k, before-(a.TotalAmount+i.TotalAmount), got)
+					}
+					checkNoOrphanShares(t, "active", a)
+					checkNoOrphanShares(t, "inactive", i)
+				}
+			}
+		}
+	}
+}
+
+func TestSlashVouchersNoOrphanSharesMixedOps(t *testing.T) {
+	seed := uint64(99)
+	next := func(n uint64) int64 {
+		seed = seed*6364136223846793005 + 1442695040888963407
+		return int64((seed >> 33) % n)
+	}
+	for run := 0; run < 60; run++ {
+		a, i := poolWith(1+next(30)), poolWith(1+next(30))
+		pools := []*Pool{a, i}
+		for k := 0; k < 40; k++ {
+			p := pools[next(2)]
+			switch next(3) {
+			case 0:
+				m := abortMsg(func() { p.Deposit(1 + next(40)) })
+				if m != "" && m != "hireling: deposit too small" {
+					t.Fatalf("deposit panic %q", m)
+				}
+			case 1:
+				if p.TotalShares > 0 {
+					p.Withdraw(1 + next(uint64(p.TotalShares)))
+				}
+			default:
+				SlashVouchers(a, i, 1+next(200))
+			}
+			checkNoOrphanShares(t, "active", a)
+			checkNoOrphanShares(t, "inactive", i)
+		}
 	}
 }
 

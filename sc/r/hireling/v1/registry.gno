@@ -56,9 +56,10 @@ func (s Status) String() string {
 // Profile is an address's identity in Hireling (PRD 9.2).
 //
 // Field upkeep: registry.gno and stake.gno own Self.Stake, Status (except the
-// ban) and the unbond rules. job.gno owns AcceptSeq, OpenJobs and Self.Locked
-// (through Self.Lock, Unlock and SlashLocked). dispute.gno owns
-// ActiveDisputes, Strikes and the ban.
+// ban) and the unbond rules. job.gno owns AcceptSeq, OpenJobs, WaitingJobs and
+// Self.Locked (through Self.Lock, Unlock and SlashLocked); a disputed job stays
+// in OpenJobs until Resolve, which is what holds back the vouchers' payout.
+// dispute.gno owns Strikes and the ban.
 type Profile struct {
 	Addr, Owner address // Member: Owner == Addr
 	Kind        ProfileKind
@@ -73,10 +74,12 @@ type Profile struct {
 	// OpenJobs holds the accepted jobs that are not closed, keyed by
 	// seqKey(AcceptSeq) so that the first key is the oldest. Only the keys are
 	// read here; the value is job.gno's.
-	OpenJobs       avl.Tree
-	ActiveDisputes int // disputes in progress; any value > 0 freezes RequestUnbond
-	Strikes        int
-	CreatedAt      int64 // Unix seconds
+	OpenJobs avl.Tree
+	// WaitingJobs counts the jobs not accepted yet, at most MaxWaitingJobs. It
+	// starts at 0; job.gno maintains it.
+	WaitingJobs int
+	Strikes     int
+	CreatedAt   int64 // Unix seconds
 }
 
 // Claim is an owner's pending registration of an agent address (PRD F1). It
@@ -317,12 +320,8 @@ func checkText(name, desc string) {
 }
 
 // parseTags splits a comma-separated list: at most maxTags elements, each at
-// most maxTagLen bytes of [a-z0-9-].
-//
-// TODO(#12): the empty list and an empty element ("a,,b") are undecided. The
-// plan's literal reading is implemented: "" is no tags, and an empty element
-// has zero characters, so it passes the length and charset rule and is stored
-// as given.
+// most maxTagLen bytes of [a-z0-9-]. "" means no tags. An empty element ("a,,b",
+// ",a", "a,") aborts (decided for #12).
 func parseTags(s string) []string {
 	if s == "" {
 		return nil
@@ -332,6 +331,9 @@ func parseTags(s string) []string {
 		panic("hireling: too many tags")
 	}
 	for _, tag := range parts {
+		if tag == "" {
+			panic("hireling: empty tag")
+		}
 		if len(tag) > maxTagLen {
 			panic("hireling: tag too long")
 		}
