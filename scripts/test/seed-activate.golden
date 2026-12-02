@@ -1,0 +1,17 @@
+seed: realm gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1
+seed: chain test-1 at http://rpc.test:26657
+seed: dry run, no transaction is sent and no node is queried
+seed: state file /nonexistent/seed.state
+seed: alice = g1aliceaddr
+seed: auditbot = g1auditbotaddr
+seed: bob = g1bobaddr
+seed: carol = g1caroladdr
+seed: dave = g1daveaddr
+seed: council check ok, no demo key is a council wallet
+step 7 Activate: alice activates the warmed-up vouches for auditbot
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func Activate -args g1auditbotaddr -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin alice
+tx hash: dry-run
+
+| Step | Caller | Call | Tx hash |
+|---|---|---|---|
+| 7 | alice | Activate | dry-run |
