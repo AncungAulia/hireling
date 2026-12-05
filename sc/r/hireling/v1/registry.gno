@@ -191,6 +191,7 @@ func AcceptRegistration(cur realm, owner address) {
 	}
 
 	claims.Remove(claimKey(agent, owner))
+	agentCount++
 	profiles.Set(agent.String(), &Profile{
 		Addr:      agent,
 		Owner:     owner,
@@ -245,6 +246,7 @@ func RegisterMember(cur realm, name, desc string) {
 	}
 	checkText(name, desc)
 
+	memberCount++
 	profiles.Set(caller.String(), &Profile{
 		Addr:      caller,
 		Owner:     caller,

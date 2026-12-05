@@ -112,7 +112,7 @@ func OpenDispute(cur realm, jobID uint64, evidence string) uint64 {
 	disputes.Set(seqKey(d.ID), d)
 	openDisputes.Set(seqKey(d.ID), d.ID)
 	j.DisputeID = d.ID
-	j.Status = JobDisputed
+	setJobStatus(j, JobDisputed)
 	chain.Emit("DisputeOpened",
 		"id", idString(d.ID),
 		"jobId", idString(jobID),
@@ -211,7 +211,7 @@ func Resolve(cur realm, disputeID uint64) {
 
 // refundHirer returns the price and the deposit, and nothing more.
 func refundHirer(d *Dispute, j *Job) {
-	j.Status = JobRefunded
+	setJobStatus(j, JobRefunded)
 	creditBalance(j.Hirer, j.Price)
 	creditBalance(j.Hirer, d.Deposit)
 }
