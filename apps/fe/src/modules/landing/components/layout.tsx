@@ -1,5 +1,6 @@
 import { splitWords } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { FluteField } from "./FluteField";
 
 /** The page column, as in the design: 16 px gutters on a phone, 40 px on a tablet, 1200 px wide on desktop. */
 export function Container({ className, ...props }: React.ComponentProps<"div">) {
@@ -90,5 +91,5 @@ export function MaskWords({
 
 /** The frames' flute pattern behind a section's content. The section needs `relative isolate`. */
 export function SectionFlutes() {
-  return <div aria-hidden className="section-flutes pointer-events-none absolute inset-0 -z-10" />;
+  return <FluteField variant="section" className="pointer-events-none absolute inset-0 -z-10" />;
 }

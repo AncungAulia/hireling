@@ -72,3 +72,5 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 | Hire path | Once | Draws itself (clip-path, 2.4 s, ease-out) |
 | Collateral pillars | Once | Rise from their base (clip-path, 1.6 s, staggered) |
 | Decorative glows and coins | Scrubbed | Parallax |
+| Theme switch | On click | The new theme fills the screen rib by rib (16.36 px ribs, each opening from its centre with ease-out), starting at the toggle, 900 ms. View Transitions plus a clip-path from `ribWipe` in `src/lib/motion.ts` (`ThemeToggle.tsx`); switches at once without View Transitions or with reduced motion |
+| Fluted glass (hero, sections, 404) | While the cursor moves | The ribs bow around the cursor and drag a little with its speed, then straighten once it rests. WebGL in `FluteField.tsx`; only with a fine pointer and motion allowed, otherwise the CSS ribs stay. Draws only while something changes and the field is on screen |

@@ -3,6 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { realmUrl } from "@/lib/gnoweb";
 import { cn, linkProps } from "@/lib/utils";
 import { Container, MaskWords } from "./layout";
+import { FluteField } from "./FluteField";
 
 // The fan of cards is art from the Hero Cards frame. The numbers in it are sample data.
 // Each card copies its frame in Landing · Mobile 390 / Tablet 834 / Desktop 1440: --x is the
@@ -63,7 +64,7 @@ export function HeroBackdrop() {
           )}
         />
       ))}
-      <div className="hero-flutes absolute inset-0" />
+      <FluteField />
     </div>
   );
 }
