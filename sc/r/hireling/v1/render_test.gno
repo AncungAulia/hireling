@@ -74,7 +74,15 @@ func (f *fakeSource) vouchers(a address, offset, limit int) ([]voucherRow, int) 
 }
 
 func (f *fakeSource) jobsOf(a address, offset, limit int) ([]jobRow, int) {
-	return f.jobs[a], len(f.jobs[a])
+	rows := f.jobs[a]
+	end := offset + limit
+	if offset > len(rows) {
+		offset = len(rows)
+	}
+	if end > len(rows) {
+		end = len(rows)
+	}
+	return rows[offset:end], len(rows)
 }
 
 func (f *fakeSource) portfolio(a address, offset, limit int) ([]vouchRow, int) {
@@ -634,4 +642,38 @@ func TestRenderAgentPathAcceptsAllCapitals(t *testing.T) {
 	uassert.True(t, strings.HasPrefix(renderWith(s, "agent/"+mixed), "# Not a valid address"))
 	uassert.True(t, strings.HasPrefix(renderWith(s, "voucher/"+strings.ToUpper(bob.String())), "# "))
 	uassert.False(t, strings.HasPrefix(renderWith(s, "voucher/"+strings.ToUpper(bob.String())), "# Not a valid address"))
+}
+
+// The open jobs list pages on its own query parameter, so paging it keeps the
+// vouchers page where it is, and the other way round.
+func TestRenderAgentOpenJobsArePaged(t *testing.T) {
+	s := example()
+	var jobsRows []jobRow
+	for i := 1; i <= 45; i++ {
+		jobsRows = append(jobsRows, jobRow{ID: uint64(100 + i), Price: gnotU, Status: "open", Updated: nowUnix})
+	}
+	s.jobs[auditBot] = jobsRows
+	base := "agent/" + auditBot.String()
+	count := func(out string) int { return strings.Count(section(out, "## Open jobs\n", "\n## Owner history"), "| [#") }
+
+	p1 := renderWith(s, base)
+	uassert.Equal(t, 20, count(p1))
+	uassert.True(t, strings.Contains(p1, "Page 1 of 3.  [Next 20 jobs](:agent/"+auditBot.String()+"?jobs=2)"))
+	uassert.True(t, strings.Contains(p1, "| [#101](:job/101) |"))
+	p3 := renderWith(s, base+"?jobs=3")
+	uassert.Equal(t, 5, count(p3))
+	uassert.True(t, strings.Contains(p3, "Page 3 of 3.  [Previous](:agent/"+auditBot.String()+"?jobs=2)"))
+	uassert.True(t, strings.Contains(p3, "| [#145](:job/145) |"))
+	uassert.False(t, strings.Contains(p3, "| [#101](:job/101) |"))
+	// An out-of-range page is an empty page, not a crash.
+	uassert.Equal(t, 0, count(renderWith(s, base+"?jobs=9")))
+
+	// With more than one page of vouchers, each pager keeps the other list's page.
+	for i := 0; i < 25; i++ {
+		s.vouches[auditBot] = append(s.vouches[auditBot], voucherRow{Addr: carol, Amount: gnotU, Status: "active"})
+	}
+	both := renderWith(s, base+"?jobs=2&page=2")
+	uassert.True(t, strings.Contains(both, "[Previous](:agent/"+auditBot.String()+"?page=2&jobs=1)"))
+	uassert.True(t, strings.Contains(both, "[Previous](:agent/"+auditBot.String()+"?jobs=2&page=1)"))
+	uassert.True(t, strings.Contains(both, "[Next 5 jobs](:agent/"+auditBot.String()+"?page=2&jobs=3)"))
 }

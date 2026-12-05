@@ -218,7 +218,7 @@ func Render(path string) string {
 	case route == "":
 		return renderHome(source, page)
 	case strings.HasPrefix(route, "agent/"):
-		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page)
+		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page, pageParam(query, paramJobs))
 	case route == "council":
 		return renderCouncil(source, query)
 	case route == "treasury":
@@ -290,7 +290,24 @@ func renderHome(s viewSource, page int) string {
 	return b.String()
 }
 
-func renderAgent(s viewSource, raw string, page int) string {
+// paramJobs is the query parameter of the open jobs list on the agent page.
+// The vouchers list pages on "page", so paging one keeps the other where it is.
+const paramJobs = "jobs"
+
+// agentBase is ":agent/<addr>", plus the page of the list that is not being
+// paged (skip is "page" or "jobs") when it is not page 1.
+func agentBase(addr address, skip string, page, jobsPage int) string {
+	base := ":agent/" + addr.String()
+	if skip != "page" && page > 1 {
+		return base + "?page=" + strconv.Itoa(page)
+	}
+	if skip != paramJobs && jobsPage > 1 {
+		return base + "?" + paramJobs + "=" + strconv.Itoa(jobsPage)
+	}
+	return base
+}
+
+func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 	addr, ok := parseAddr(raw)
 	if !ok {
 		return notAddress()
@@ -387,12 +404,12 @@ func renderAgent(s viewSource, raw string, page int) string {
 			}
 			b.WriteString("| " + name + " | " + gnotText(r.Amount) + " | " + stakeStatus(r.Status, r.At, now, p.UnbondDays) + " |\n")
 		}
-		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "vouchers"))
+		b.WriteString(pagerLinks(agentBase(addr, "page", page, jobsPage), page, total, "vouchers"))
 	}
 
 	if isAgent {
 		b.WriteString("## Open jobs\n\n")
-		jobs, jt := s.jobsOf(addr, 0, pageSize)
+		jobs, jt := s.jobsOf(addr, (jobsPage-1)*pageSize, pageSize)
 		if jt == 0 {
 			b.WriteString("No open jobs.\n\n")
 		} else {
@@ -402,7 +419,7 @@ func renderAgent(s viewSource, raw string, page int) string {
 				b.WriteString("| [#" + id + "](:job/" + id + ") | " + gnotText(j.Price) + " | " +
 					withIcon(j.Status, strings.ReplaceAll(j.Status, "_", " ")) + " | " + utc(j.Updated) + " |\n")
 			}
-			b.WriteString("\n")
+			b.WriteString(pagerParam(agentBase(addr, paramJobs, page, jobsPage), paramJobs, jobsPage, jt, "jobs"))
 		}
 		b.WriteString(jobsNote + "\n\n")
 
