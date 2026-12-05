@@ -513,7 +513,9 @@ func TestRealmHarvestTargetsFollowTheWithdrawCursor(t *testing.T) {
 // The stats card reads the ledger counters (#64), not a walk over jobs or profiles.
 func TestRealmStatsComeFromTheLedgerCounters(t *testing.T) {
 	savedJobs, savedAgents, savedMembers, savedBanned := jobCount, agentCount, memberCount, bannedAgents
-	defer func() { jobCount, agentCount, memberCount, bannedAgents = savedJobs, savedAgents, savedMembers, savedBanned }()
+	defer func() {
+		jobCount, agentCount, memberCount, bannedAgents = savedJobs, savedAgents, savedMembers, savedBanned
+	}()
 	jobCount = [JobRefunded + 1]int{}
 	jobCount[JobOpen], jobCount[JobDelivered], jobCount[JobInProgress], jobCount[JobDisputed] = 2, 1, 3, 4
 	jobCount[JobCompleted], jobCount[JobCancelled], jobCount[JobRefunded] = 9, 8, 7 // finished: not shown

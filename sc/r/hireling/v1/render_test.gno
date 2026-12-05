@@ -233,8 +233,8 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		uassert.True(t, strings.Contains(out, `$help&func=CreateJob&.send=1000000ugnot&agent=`+auditBot.String()+`&deadlineDays=7" label="Hire for 1 GNOT"`))
 		uassert.True(t, strings.Contains(out, `label="Hire for 50 GNOT"`))
 		uassert.False(t, strings.Contains(out, "Nothing is sent until you confirm it there."))
-	uassert.False(t, strings.Contains(out, "with the amount filled in"))
-	uassert.True(t, strings.Contains(out, "In Adena, set send to `1000000ugnot` before you approve. The gnokey command below already includes it."))
+		uassert.False(t, strings.Contains(out, "with the amount filled in"))
+		uassert.True(t, strings.Contains(out, "In Adena, set send to `1000000ugnot` before you approve. The gnokey command below already includes it."))
 		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind AuditBot "+tick+short(auditBot)+tick+". If it is found guilty, the owner loses 2× the job price and vouchers lose up to 10% of their stake, at most 2× the job price in total.\n"))
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Unbonding takes 7 days or longer. A payout waits until every job AuditBot "+tick+short(auditBot)+tick+" accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Your stake can still be slashed until it is paid out.\n"))
 		uassert.True(t, strings.Contains(out, "| Self-stake | 100 GNOT, 0 locked, 100 free |"))
@@ -672,7 +672,9 @@ func TestRenderAgentOpenJobsArePaged(t *testing.T) {
 	}
 	s.jobs[auditBot] = jobsRows
 	base := "agent/" + auditBot.String()
-	count := func(out string) int { return strings.Count(section(out, "## Open jobs\n", "\n## Owner history"), "| [#") }
+	count := func(out string) int {
+		return strings.Count(section(out, "## Open jobs\n", "\n## Owner history"), "| [#")
+	}
 
 	p1 := renderWith(s, base)
 	uassert.Equal(t, 20, count(p1))
