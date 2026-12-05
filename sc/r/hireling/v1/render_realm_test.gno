@@ -332,7 +332,7 @@ func TestRealmRenderVoucherPortfolioUnbondAndWithdraw(cur realm, t *testing.T) {
 	noPay()
 	RequestUnbond(cross(cur), auditbot, 2*gnotU)
 	out = Render("voucher/" + bob.String())
-	has(t, out, "Vouches for 2 agents with ") // the active position and the unbonding one
+	has(t, out, "Vouches for 1 agent with ") // one agent, though it has an active position and an unbonding entry (2 rows)
 	has(t, out, `<gno-icon name="arrow-down" /> unbonding, paid after 7 days or later |`)
 	has(t, out, `<gno-icon name="check-circle" /> active |`)
 	has(t, out, `label="Request unbond, `+short(auditbot)+`"`)
@@ -470,4 +470,42 @@ func TestRealmRenderAuditEveryPageOfTheRealState(cur realm, t *testing.T) {
 	for _, fn := range []string{"Vouch", "CreateJob", "AcceptJob", "CancelJob", "Vote", "AcceptRegistration", "CancelRegistration", "RequestUnbond", "RegisterAgent", "RegisterMember"} {
 		uassert.True(t, seen[fn], "never linked: "+fn)
 	}
+}
+
+// harvestTargets must pick what harvestRewards visits: after the cursor, up to
+// maxWithdrawPerCall keys, wrapping around at the end.
+func TestRealmHarvestTargetsFollowTheWithdrawCursor(t *testing.T) {
+	idx := &voucherIndex{}
+	var keys []string
+	for i := 0; i < 70; i++ {
+		k := "k" + string(rune('A'+i/26)) + string(rune('a'+i%26)) // sorted, 70 keys
+		keys = append(keys, k)
+		idx.targets.Set(k, true)
+	}
+	got := harvestTargets(idx)
+	uassert.Equal(t, maxWithdrawPerCall, len(got))
+	uassert.Equal(t, keys[0], got[0])
+	uassert.Equal(t, keys[49], got[49])
+
+	idx.cursor = keys[29] // the previous call stopped at key 30
+	got = harvestTargets(idx)
+	uassert.Equal(t, maxWithdrawPerCall, len(got))
+	uassert.Equal(t, keys[30], got[0])
+	uassert.Equal(t, keys[69], got[39])
+	uassert.Equal(t, keys[0], got[40]) // wrapped around
+	uassert.Equal(t, keys[9], got[49])
+
+	idx.cursor = keys[69] // at the end: start again from the first
+	got = harvestTargets(idx)
+	uassert.Equal(t, keys[0], got[0])
+	uassert.Equal(t, maxWithdrawPerCall, len(got))
+
+	small := &voucherIndex{}
+	small.targets.Set("a", true)
+	small.targets.Set("b", true)
+	small.cursor = "a"
+	got = harvestTargets(small)
+	uassert.Equal(t, 2, len(got)) // visits b, then wraps to a, each once
+	uassert.Equal(t, "b", got[0])
+	uassert.Equal(t, "a", got[1])
 }

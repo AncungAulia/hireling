@@ -357,10 +357,35 @@ func (realmSource) claims(agent address, offset, limit int) ([]claimRow, int) {
 	return rows, total
 }
 
-// pendingRewards is what one Withdraw call would pay now, as far as it can be
-// told without writing: the credited balance, the rewards of up to
-// maxWithdrawPerCall positions, and up to maxWithdrawPerCall ready unbonds.
-// With more than that, the next call pays the rest.
+// harvestTargets are the positions the next Withdraw call harvests: up to
+// maxWithdrawPerCall keys of the voucher's index, in key order, starting after
+// the cursor and wrapping around at the end. It is the selection of
+// harvestRewards (stake.gno) without its writes, and a test ties the two.
+func harvestTargets(idx *voucherIndex) []string {
+	var visited []string
+	visit := func(key string, value any) bool {
+		if len(visited) >= maxWithdrawPerCall {
+			return true
+		}
+		visited = append(visited, key)
+		return false
+	}
+	start := ""
+	if idx.cursor != "" {
+		start = idx.cursor + "\x00" // first key after the cursor
+	}
+	idx.targets.Iterate(start, "", visit)
+	if len(visited) < maxWithdrawPerCall && start != "" {
+		idx.targets.Iterate("", start, visit)
+	}
+	return visited
+}
+
+// pendingRewards is what the next Withdraw call pays, read without writing:
+// the credited balance, up to maxWithdrawPerCall ready unbonds (queue order),
+// and the rewards of the positions harvestTargets selects, which resume after
+// the harvest cursor like Withdraw does. With more than that, a later call
+// pays the rest.
 func (realmSource) pendingRewards(addr address) int64 {
 	total := balanceOf(addr)
 	now := time.Now().Unix()
@@ -384,12 +409,36 @@ func (realmSource) pendingRewards(addr address) int64 {
 		})
 	}
 	if v := vouchedBy.Get(addr.String()); v != nil {
-		v.(*voucherIndex).targets.IterateByOffset(0, maxWithdrawPerCall, func(key string, value any) bool {
+		for _, key := range harvestTargets(v.(*voucherIndex)) {
 			total = satAdd(total, pendingRewardOf(address(key), addr))
+		}
+	}
+	return total
+}
+
+// vouchedAgents counts the distinct agents addr vouches for: the Active
+// positions (one per target) plus the targets of unbonding entries that have
+// no position any more. It reads the index and at most maxQueueScan entries.
+func (realmSource) vouchedAgents(addr address) int {
+	var idx *voucherIndex
+	n := 0
+	if v := vouchedBy.Get(addr.String()); v != nil {
+		idx = v.(*voucherIndex)
+		n = idx.targets.Size()
+	}
+	if q := getQueue(addr); q != nil {
+		seen := map[address]bool{}
+		q.entries.IterateByOffset(0, maxQueueScan, func(key string, value any) bool {
+			e := value.(*Unbond)
+			if e.Owner || seen[e.Agent] || (idx != nil && idx.targets.Has(e.Agent.String())) {
+				return false
+			}
+			seen[e.Agent] = true
+			n++
 			return false
 		})
 	}
-	return total
+	return n
 }
 
 func (realmSource) job(id uint64) (jobView, bool) {
