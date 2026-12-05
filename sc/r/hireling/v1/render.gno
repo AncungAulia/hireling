@@ -362,8 +362,13 @@ func renderAgent(s viewSource, raw string, page int) string {
 		b.WriteString("| Self-stake | " + gnotText(v.SelfStake) + " |\n")
 	}
 	if v.Status == "active" {
-		b.WriteString("\nscore = floor(√" + gnotNumber(v.TotalStake) + " × 10 × " + pctFactor(100+v.BonusPct) +
+		// TrustScore counts whole GNOT only (the fraction of the stake is cut off
+		// first), so the formula prints the whole GNOT the score really uses.
+		b.WriteString("\nscore = floor(√" + itoa(v.TotalStake/1_000_000) + " × 10 × " + pctFactor(100+v.BonusPct) +
 			" × " + pctFactor(v.StrikePct) + ") = " + itoa(v.Score) + "\n\n")
+		if v.TotalStake%1_000_000 != 0 {
+			b.WriteString("The score counts whole GNOT only. The fraction of a GNOT is left out.\n\n")
+		}
 	} else {
 		b.WriteString("\nOnly an active profile has a score; this one scores 0.\n\n")
 	}
@@ -716,7 +721,12 @@ func pageParam(q, name string) int {
 	return 1
 }
 
+// parseAddr accepts a bech32 address in lowercase or in all capitals (both are
+// valid bech32, but every lookup key is lowercase). Mixed case is not valid.
 func parseAddr(s string) (address, bool) {
+	if lower := strings.ToLower(s); s == strings.ToUpper(s) && s != lower {
+		s = lower
+	}
 	a := address(s)
 	if !a.IsValid() {
 		return "", false

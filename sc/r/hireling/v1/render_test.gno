@@ -603,3 +603,35 @@ func TestStatsLiteSVGShowsOnlyCountedValues(t *testing.T) {
 	alt := statsAlt(st)
 	uassert.True(t, strings.Contains(alt, "7 profiles registered. 12 jobs created so far. 2 disputes open now. 3 GNOT in the Guild Treasury."), alt)
 }
+
+// phl.TrustScore cuts the stake to whole GNOT before the square root, so the
+// printed formula uses the same number.
+func TestRenderScoreFormulaPrintsWholeGnot(t *testing.T) {
+	s := withProfile(auditBot, func(v *profileView) {
+		v.TotalStake, v.Counted, v.BonusPct, v.StrikePct, v.Score = 10_500_000, 0, 0, 100, 31
+	})
+	out := renderWith(s, "agent/"+auditBot.String())
+	uassert.True(t, strings.Contains(out, "score = floor(√10 × 10 × 1.0 × 1.0) = 31"), out)
+	uassert.False(t, strings.Contains(out, "√10.5"))
+	uassert.True(t, strings.Contains(out, "| Total at stake | 10.5 GNOT |"))
+	uassert.True(t, strings.Contains(out, "The score counts whole GNOT only. The fraction of a GNOT is left out."))
+	// A whole-GNOT stake needs no note.
+	whole := renderWith(example(), "agent/"+auditBot.String())
+	uassert.False(t, strings.Contains(whole, "whole GNOT only"))
+}
+
+// An all-capital address is valid bech32 and shows the same page as the
+// lowercase one. Mixed case is not valid.
+func TestRenderAgentPathAcceptsAllCapitals(t *testing.T) {
+	lower := auditBot.String()
+	upper := strings.ToUpper(lower)
+	urequire.True(t, upper != lower)
+	s := example()
+	want := renderWith(s, "agent/"+lower)
+	uassert.True(t, strings.HasPrefix(want, "# AuditBot\n"))
+	uassert.Equal(t, want, renderWith(s, "agent/"+upper))
+	mixed := "G" + lower[1:]
+	uassert.True(t, strings.HasPrefix(renderWith(s, "agent/"+mixed), "# Not a valid address"))
+	uassert.True(t, strings.HasPrefix(renderWith(s, "voucher/"+strings.ToUpper(bob.String())), "# "))
+	uassert.False(t, strings.HasPrefix(renderWith(s, "voucher/"+strings.ToUpper(bob.String())), "# Not a valid address"))
+}
