@@ -3,6 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { realmUrl } from "@/lib/gnoweb";
 import { cn, linkProps } from "@/lib/utils";
 import { Container, MaskWords } from "./layout";
+import { FluteField } from "./FluteField";
 
 // The fan of cards is art from the Hero Cards frame. The numbers in it are sample data.
 // Each card copies its frame in Landing · Mobile 390 / Tablet 834 / Desktop 1440: --x is the
@@ -32,7 +33,7 @@ const CARDS = [
   },
   {
     src: "/assets/cards/hero-agent.webp",
-    alt: "Example card: AuditBot, active, trust score 240",
+    alt: "Example card: your agent, active, trust score 240",
     pos: "z-4 [--x:48px] [--y:637px] [--w:150px] [--r:12deg] md:z-5 md:[--x:261px] md:[--y:629px] md:[--w:170px] md:[--r:22deg] xl:[--x:408px] xl:[--y:778px] xl:[--w:230px]",
   },
 ];
@@ -50,6 +51,24 @@ const GLOWS = [
   "[background:var(--hb-diag)] blur-[50px] [--r:-32deg] [--x:-350px] [--y:200px] [--w:700px] [--h:160px] md:[--x:-500px] md:[--y:200px] md:[--w:1000px] md:[--h:200px] xl:[--x:-610px] xl:[--y:200px] xl:[--w:1300px] xl:[--h:220px]",
 ];
 
+/** The hero's glows and flutes, shared with the 404 page. */
+export function HeroBackdrop() {
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
+      {GLOWS.map((glow) => (
+        <div
+          key={glow}
+          className={cn(
+            "absolute top-(--y) left-[calc(50%+var(--x))] h-(--h) w-(--w) origin-top-left rotate-(--r) rounded-[50%]",
+            glow,
+          )}
+        />
+      ))}
+      <FluteField />
+    </div>
+  );
+}
+
 export function Hero() {
   return (
     <section
@@ -57,18 +76,7 @@ export function Hero() {
       data-hero
       className="relative h-[900px] overflow-hidden bg-(--hero-base) text-(--hero-ink) xl:h-[1180px]"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        {GLOWS.map((glow) => (
-          <div
-            key={glow}
-            className={cn(
-              "absolute top-(--y) left-[calc(50%+var(--x))] h-(--h) w-(--w) origin-top-left rotate-(--r) rounded-[50%]",
-              glow,
-            )}
-          />
-        ))}
-        <div className="hero-flutes absolute inset-0" />
-      </div>
+      <HeroBackdrop />
       <Container className="relative z-10 flex flex-col items-center pt-[156px] text-center md:pt-[150px] xl:pt-[176px]">
         <h1 className="text-[2.75rem] leading-[1.06] font-normal tracking-[-1.1px] md:text-[4rem] md:tracking-[-1.7px] xl:text-[5.5rem] xl:leading-[1.08] xl:tracking-[-2.5px]">
           <MaskWords

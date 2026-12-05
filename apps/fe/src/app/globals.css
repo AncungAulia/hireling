@@ -221,6 +221,11 @@
     background-size: 16.3636px 100%;
     backdrop-filter: blur(14px);
   }
+  /* FluteField draws the ribs itself (WebGL) once it runs; the CSS ribs stay as the fallback. */
+  .hero-flutes[data-live],
+  .section-flutes[data-live] {
+    background-image: none;
+  }
   .animate-fade {
     animation: fade-in 500ms var(--ease-out) both;
   }
@@ -358,4 +363,11 @@ html[data-intro="playing"] {
 }
 [data-intro="skip"] .intro {
   display: none;
+}
+
+/* Theme switch: the old page stays put while ThemeToggle reveals the new one rib by rib. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

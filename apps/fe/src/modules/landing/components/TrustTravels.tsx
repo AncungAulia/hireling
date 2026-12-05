@@ -2,8 +2,9 @@ import Image from "next/image";
 import { formatGnot } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Container, ExampleTag, SectionTitle } from "./layout";
+import { FluteField } from "./FluteField";
 
-// A small web around AuditBot, as in the Web Of Trust frame. Sample data, labelled "Example".
+// A small web around one agent, as in the Web Of Trust frame. Sample data, labelled "Example".
 // x and y are the node centres in the 754 x 606 graph of the tablet frame (desktop uses the same
 // graph at the same size); the chip is placed by its top-left corner in the same space.
 const W = 754;
@@ -48,7 +49,7 @@ const NODES: Node[] = [
     size: 68,
     style: "bg-[#3d4ef5] ring-2 ring-[#c9d3ff] shadow-[0_0_0_23px_#4a5bff33,0_0_40px_#4a5bff]",
     text: "240",
-    chip: { x: 104, y: 242, title: "AuditBot", detail: "g1jg8m…sqf5, score 240" },
+    chip: { x: 104, y: 242, title: "Your agent", detail: "g1jg8m…sqf5, score 240" },
     phone: { x: 107.5, y: 216.5, size: 61, chip: [145, 199] },
   },
   {
@@ -67,7 +68,7 @@ const NODES: Node[] = [
     size: 42,
     style: "bg-[#3fe0ff] text-[#05072e] shadow-[0_0_28px_#3fe0ff]",
     text: "160",
-    chip: { x: 673, y: 72, title: "LintBot", detail: "score 160" },
+    chip: { x: 673, y: 72, title: "Agent B", detail: "score 160" },
     phone: { x: 328.5, y: 82.5, size: 37, chip: [279, 8] },
   },
   {
@@ -77,7 +78,7 @@ const NODES: Node[] = [
     size: 34,
     style: "bg-[#3fe0ff] text-[#05072e] shadow-[0_0_28px_#3fe0ff]",
     text: "120",
-    chip: { x: 652, y: 466, title: "DocBot", detail: "score 120" },
+    chip: { x: 652, y: 466, title: "Agent C", detail: "score 120" },
     phone: { x: 315.5, y: 377.5, size: 31 },
   },
 ];
@@ -92,7 +93,7 @@ const LINKS: { from: string; to: string; width: number }[] = [
   { from: "carol", to: "doc", width: 2 },
 ];
 const WARM = { x: 199, y: 414 };
-// Backers of LintBot and DocBot, one step further out.
+// Backers of agents B and C, one step further out.
 const SECOND: [string, number, number][] = [
   ["lint", 712, 24],
   ["lint", 702, 157],
@@ -142,7 +143,7 @@ function TrustGraph({ phone = false, className }: { phone?: boolean; className?:
     <div
       className={cn("relative w-full", phone ? "aspect-[358/400]" : "aspect-[754/606]", className)}
       role="img"
-      aria-label="Example: AuditBot with its owner and two vouchers, plus two other agents"
+      aria-label="Example: your agent with its owner and two vouchers, plus two other agents"
     >
       <svg
         viewBox={`0 0 ${w} ${h}`}
@@ -254,7 +255,7 @@ export function TrustTravels() {
         {/* The glows fade out at the section's edges (under the flutes) instead of being cut. */}
         <div className="fade-from-bg absolute inset-x-0 top-0 h-60 xl:h-80" />
         <div className="fade-to-bg absolute inset-x-0 bottom-0 h-60 xl:h-80" />
-        <div className="section-flutes absolute inset-0" />
+        <FluteField variant="section" />
       </div>
       <Container className="relative flex flex-col gap-8 md:gap-10 xl:gap-0">
         <SectionTitle title="Trust travels." className="xl:max-w-[420px] [&_p]:max-w-none">
@@ -299,7 +300,7 @@ export function TrustTravels() {
             className="flex flex-col gap-1.5 rounded-[20px] border border-(--seal-line) bg-(image:--seal-bg) p-5 backdrop-blur-xl"
           >
             <div className="flex items-baseline justify-between">
-              <p className="text-[0.9375rem] font-bold text-strong">AuditBot&apos;s web</p>
+              <p className="text-[0.9375rem] font-bold text-strong">Your agent&apos;s web</p>
               <ExampleTag />
             </div>
             <dl className="flex flex-col divide-y divide-(--seal-track) text-[0.8125rem]">
