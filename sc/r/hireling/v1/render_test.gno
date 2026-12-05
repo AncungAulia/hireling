@@ -96,6 +96,16 @@ func (f *fakeSource) job(id uint64) (jobView, bool) {
 
 func (f *fakeSource) pendingRewards(a address) int64 { return f.rewards[a] }
 
+// vouchedAgents counts distinct agents: a voucher with an active position and
+// unbonding entries on one agent vouches for that agent once.
+func (f *fakeSource) vouchedAgents(a address) int {
+	seen := map[address]bool{}
+	for _, r := range f.folio[a] {
+		seen[r.Agent] = true
+	}
+	return len(seen)
+}
+
 func (f *fakeSource) params() paramsView {
 	return paramsView{
 		MinSelfStake: 10 * gnotU, MinVouch: 1 * gnotU, MinJobPrice: 1 * gnotU, DefaultDeadline: 7, DiversityThreshold: 1 * gnotU,
@@ -676,4 +686,20 @@ func TestRenderAgentOpenJobsArePaged(t *testing.T) {
 	uassert.True(t, strings.Contains(both, "[Previous](:agent/"+auditBot.String()+"?page=2&jobs=1)"))
 	uassert.True(t, strings.Contains(both, "[Previous](:agent/"+auditBot.String()+"?jobs=2&page=1)"))
 	uassert.True(t, strings.Contains(both, "[Next 5 jobs](:agent/"+auditBot.String()+"?page=2&jobs=3)"))
+}
+
+// An active position and unbonding entries on one agent are one agent.
+func TestRenderVoucherCountsDistinctAgents(t *testing.T) {
+	s := example()
+	s.folio[bob] = []vouchRow{
+		{Agent: auditBot, Name: "AuditBot", Stake: 5 * gnotU, Status: "active"},
+		{Agent: auditBot, Name: "AuditBot", Stake: 1 * gnotU, Status: "unbonding", At: nowUnix + daySec},
+		{Agent: auditBot, Name: "AuditBot", Stake: 1 * gnotU, Status: "unbonding", At: nowUnix + 2*daySec},
+		{Agent: auditBot, Name: "AuditBot", Stake: 1 * gnotU, Status: "unbonding", At: nowUnix + 3*daySec},
+	}
+	out := renderWith(s, "voucher/"+bob.String())
+	uassert.True(t, strings.Contains(out, "Vouches for 1 agent with 8 GNOT."), out)
+	s.folio[bob] = append(s.folio[bob], vouchRow{Agent: carol, Name: "Carol", Stake: gnotU, Status: "unbonding", At: nowUnix + daySec})
+	out = renderWith(s, "voucher/"+bob.String())
+	uassert.True(t, strings.Contains(out, "Vouches for 2 agents with 9 GNOT."), out)
 }

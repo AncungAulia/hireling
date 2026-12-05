@@ -164,6 +164,9 @@ type viewSource interface {
 	portfolio(addr address, offset, limit int) ([]vouchRow, int)
 	claims(agent address, offset, limit int) ([]claimRow, int)
 	pendingRewards(addr address) int64
+	// vouchedAgents is the number of distinct agents addr vouches for, active
+	// or being unbonded. portfolio counts rows, and one agent can have both.
+	vouchedAgents(addr address) int
 	job(id uint64) (jobView, bool)
 	councilMembers(offset, limit int) ([]councilRow, int)
 	openDisputes(offset, limit int) ([]openDisputeRow, int)
@@ -191,6 +194,7 @@ func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil,
 func (emptySource) portfolio(address, int, int) ([]vouchRow, int)  { return nil, 0 }
 func (emptySource) claims(address, int, int) ([]claimRow, int)     { return nil, 0 }
 func (emptySource) pendingRewards(address) int64                   { return 0 }
+func (emptySource) vouchedAgents(address) int                      { return 0 }
 func (emptySource) job(uint64) (jobView, bool)                     { return jobView{}, false }
 func (emptySource) councilMembers(int, int) ([]councilRow, int)    { return nil, 0 }
 func (emptySource) openDisputes(int, int) ([]openDisputeRow, int)  { return nil, 0 }
@@ -477,7 +481,7 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	if total > len(rows) {
 		stakeText = gnotText(sum) + " on this page"
 	}
-	b.WriteString("`" + short(addr) + "`  Vouches for " + plural(total, "agent") + " with " + stakeText + ". " +
+	b.WriteString("`" + short(addr) + "`  Vouches for " + plural(s.vouchedAgents(addr), "agent") + " with " + stakeText + ". " +
 		gnotText(ready) + " ready to withdraw.\n\n")
 
 	now := s.now()
