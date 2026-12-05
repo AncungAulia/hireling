@@ -116,7 +116,7 @@ func TestRenderDisputeOpenActions(t *testing.T) {
 	ready.Ready = true
 	out = disputePage(ready, votesAt(), "dispute/3")
 	uassert.True(t, strings.Contains(out, `$help&func=Resolve&disputeID=3" label="Resolve dispute 3" variant="info" />`))
-	uassert.True(t, strings.Contains(out, "func=Vote&choice=yes&disputeID=3"))
+	uassert.False(t, strings.Contains(out, "func=Vote")) // a verdict is certain: Vote would panic
 
 	// Voting over: no Vote buttons, Resolve stays.
 	over := disputeAt()
@@ -142,13 +142,13 @@ func TestRenderDisputeOutcomeReplacesActions(t *testing.T) {
 	uassert.True(t, strings.Contains(out, "The owner loses 100 GNOT, taken from the stake locked for this job."))
 	uassert.True(t, strings.Contains(out, "Vouchers lose up to 10% of their stake, at most 2× the job price in total."))
 	uassert.True(t, strings.Contains(out, "The agent gets 1 strike."))
-	uassert.True(t, strings.Contains(out, "The jurors who voted share the deposit equally. The rest of the slash goes to the [Guild Treasury](:treasury)."))
+	uassert.True(t, strings.Contains(out, "The jurors who voted, abstentions included, share an amount equal to the deposit. It is paid out of the owner's slash. The rest of the slash, and what vouchers lose, goes to the [Guild Treasury](:treasury)."))
 
 	d.Result = "not_guilty"
 	out = disputePage(d, votesAt(), "dispute/3")
 	uassert.True(t, strings.Contains(out, "Not guilty."))
 	uassert.True(t, strings.Contains(out, "The job is paid out as if nobody had disputed it. The hirer loses the deposit, 5 GNOT."))
-	uassert.True(t, strings.Contains(out, "The jurors who voted share the deposit equally."))
+	uassert.True(t, strings.Contains(out, "The jurors who voted, abstentions included, share the deposit equally. What is left of it goes to the [Guild Treasury](:treasury)."))
 	uassert.True(t, strings.Contains(out, "No slash and no strike."))
 	uassert.False(t, strings.Contains(out, "loses 100 GNOT"))
 
@@ -194,7 +194,6 @@ func TestRenderDisputeUnknownAndInvalid(t *testing.T) {
 
 func TestRenderDisputeButtonsHoldNoUserText(t *testing.T) {
 	d := disputeAt()
-	d.Ready = true
 	d.HirerName = "Mal\" onclick=\"x"
 	d.AgentName = "Evil\"><script>"
 	votes := votesAt()
@@ -216,5 +215,29 @@ func TestRenderDisputeButtonsHoldNoUserText(t *testing.T) {
 		uassert.False(t, strings.Contains(tag, "Mal"), tag)
 		uassert.False(t, strings.Contains(tag, "evil"), tag)
 	}
-	uassert.True(t, n >= 4)
+	uassert.True(t, n >= 3) // the three Vote buttons
+}
+
+// Vote panics once there is a verdict, after the voting time and with fewer
+// than MinVotes eligible jurors, so the page offers it only before all three.
+func TestRenderDisputeVoteButtonsOnlyWhenVoteWorks(t *testing.T) {
+	open := disputePage(disputeAt(), votesAt(), "dispute/3")
+	uassert.Equal(t, 3, len(funcButtons(open, "Vote")))
+
+	certain := disputeAt()
+	certain.Ready = true // a verdict is certain
+	out := disputePage(certain, votesAt(), "dispute/3")
+	uassert.Equal(t, 0, len(funcButtons(out, "Vote")))
+	uassert.Equal(t, 1, len(funcButtons(out, "Resolve")))
+
+	few := disputeAt()
+	few.Eligible = 1 // fewer than MinVotes
+	few.Ready = true
+	out = disputePage(few, votesAt(), "dispute/3")
+	uassert.Equal(t, 0, len(funcButtons(out, "Vote")))
+
+	// Even if a source forgets Ready, one eligible juror cannot vote.
+	few.Ready = false
+	out = disputePage(few, votesAt(), "dispute/3")
+	uassert.Equal(t, 0, len(funcButtons(out, "Vote")))
 }

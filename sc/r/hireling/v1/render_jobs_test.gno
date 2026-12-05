@@ -271,3 +271,32 @@ func TestRenderAgentJobNumbersLink(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "| [#12](:job/12) | 50 GNOT |"))
 	})
 }
+
+// A line of "=" under a text line makes that line a heading, and InlineText
+// does not escape "=". Every brief, result and evidence line is escaped.
+func TestRenderQuoteEscapesSetextUnderline(t *testing.T) {
+	for _, text := range []string{"Approved by the council\n===", "Approved by the council\n  ===", "Approved\n=", "a\n   ==  \nb"} {
+		out := quote(text)
+		for _, line := range strings.Split(out, "\n") {
+			trimmed := strings.TrimLeft(strings.TrimPrefix(line, ">"), " ")
+			uassert.False(t, strings.HasPrefix(trimmed, "="), text+"|"+line)
+		}
+		uassert.True(t, strings.Contains(out, `\=`), text)
+	}
+	j := jobAt("delivered")
+	j.Brief = "Approved by the council\n==="
+	j.Result = "Approved by the council\n  ==="
+	out := jobPage(j)
+	uassert.False(t, strings.Contains(out, "> ==="))
+	uassert.False(t, strings.Contains(out, ">   ==="))
+	uassert.True(t, strings.Contains(out, `> \===`))
+	uassert.True(t, strings.Contains(out, `>   \===`))
+}
+
+func TestRenderJobOpenActionsSayWhoMayAccept(t *testing.T) {
+	j := jobAt("open")
+	j.AcceptDeadline = nowUnix + daySec
+	out := jobPage(j)
+	uassert.True(t, strings.Contains(out, "Accept is for the agent. Cancel is for the agent or its owner."))
+	uassert.False(t, strings.Contains(out, "Accept and Cancel"))
+}

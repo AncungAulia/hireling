@@ -14,6 +14,8 @@ import (
 
 	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/markdown/sanitize/v0"
+
+	phl "gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
 )
 
 // jobView is one job. The source fills the derived times, so the page never
@@ -106,7 +108,7 @@ func jobActions(j jobView, num string, now int64) string {
 		if now < j.AcceptDeadline {
 			b.WriteString(button(txlink.Call("AcceptJob", "id", num), "Accept job "+num, "info") + "  " +
 				button(txlink.Call("CancelJob", "id", num), "Cancel job "+num, "outline") + "\n\n")
-			b.WriteString("Accept and Cancel are for the agent or its owner.\n\n")
+			b.WriteString("Accept is for the agent. Cancel is for the agent or its owner.\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("CancelJob", "id", num), "Cancel job "+num+", refund the hirer", "outline") + "\n\n")
 			b.WriteString("The accept deadline has passed. Anyone can cancel this job and the hirer gets a full refund.\n\n")
@@ -138,6 +140,16 @@ func jobActions(j jobView, num string, now int64) string {
 	return "## Actions\n\n" + b.String()
 }
 
+// escapeSetext escapes a leading "=" (after spaces) on a line. InlineText does
+// not, and a line of "=" under another line makes that line a heading.
+func escapeSetext(line string) string {
+	rest := strings.TrimLeft(line, " ")
+	if strings.HasPrefix(rest, "=") {
+		return line[:len(line)-len(rest)] + "\\" + rest
+	}
+	return line
+}
+
 // quote turns user text into a block quote in which every line is escaped
 // with InlineText and starts with "> ". A heading, link, image or HTML tag in
 // the text stays literal, because InlineText escapes the characters that
@@ -151,7 +163,7 @@ func quote(text string) string {
 	var b strings.Builder
 	b.WriteString("\n")
 	for _, line := range strings.Split(text, "\n") {
-		b.WriteString("> " + sanitize.InlineText(line) + "\n")
+		b.WriteString("> " + escapeSetext(sanitize.InlineText(line)) + "\n")
 	}
 	b.WriteString("\n")
 	return b.String()
@@ -234,7 +246,9 @@ func renderDispute(s viewSource, raw string, page int) string {
 		b.WriteString("## Outcome\n\n" + outcome(d, p))
 	} else {
 		b.WriteString("## Actions\n\n")
-		if now < d.VotingEnds {
+		// Vote panics once there is a verdict, after the voting time, and with
+		// fewer than MinVotes eligible jurors.
+		if now < d.VotingEnds && !d.Ready && d.Eligible >= phl.MinVotes {
 			b.WriteString(button(txlink.Call("Vote", "disputeID", num, "choice", "yes"), "Vote guilty", "caution") + "  " +
 				button(txlink.Call("Vote", "disputeID", num, "choice", "no"), "Vote not guilty", "success") + "  " +
 				button(txlink.Call("Vote", "disputeID", num, "choice", "abstain"), "Abstain", "outline") + "\n\n")
@@ -271,11 +285,11 @@ func outcome(d disputeView, p paramsView) string {
 		b.WriteString("Vouchers lose up to " + strconv.Itoa(p.VoucherSlashPct) + "% of their stake, at most " +
 			strconv.Itoa(p.SlashJobMultiplier) + "× the job price in total.\n\n")
 		b.WriteString("The agent gets 1 strike.\n\n")
-		b.WriteString("The jurors who voted share the deposit equally. The rest of the slash goes to the [Guild Treasury](:treasury).\n\n")
+		b.WriteString("The jurors who voted, abstentions included, share an amount equal to the deposit. It is paid out of the owner's slash. The rest of the slash, and what vouchers lose, goes to the [Guild Treasury](:treasury).\n\n")
 	case "not_guilty":
 		b.WriteString("Not guilty.\n\n")
 		b.WriteString("The job is paid out as if nobody had disputed it. The hirer loses the deposit, " + gnotText(d.Deposit) + ".\n\n")
-		b.WriteString("The jurors who voted share the deposit equally.\n\n")
+		b.WriteString("The jurors who voted, abstentions included, share the deposit equally. What is left of it goes to the [Guild Treasury](:treasury).\n\n")
 		b.WriteString("No slash and no strike.\n\n")
 	default:
 		b.WriteString("No verdict.\n\n" + back + "\n\n")
@@ -310,8 +324,8 @@ type changeRow struct {
 }
 
 // incomingRow is one payment into the Guild Treasury: a job fee (JobID), a
-// slash after a guilty verdict (DisputeID) or what is left of the deposit
-// after a not guilty verdict paid the jurors (DisputeID).
+// slash after a guilty verdict (DisputeID) or, after a not guilty verdict, the
+// job fee and what is left of the deposit once the jurors were paid (DisputeID).
 type incomingRow struct {
 	At        int64
 	Kind      string // "fee" | "slash" | "deposit"
@@ -427,7 +441,7 @@ func renderTreasury(s viewSource, page int) string {
 			if r.Kind == "slash" {
 				src = "Slash after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
 			} else if r.Kind == "deposit" {
-				src = "Deposit left after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
+				src = "Fee and deposit left after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
 			}
 			b.WriteString("| " + date(r.At) + " | " + src + " | " + gnotText(r.Amount) + " |\n")
 		}
