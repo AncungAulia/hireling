@@ -274,13 +274,18 @@ const statsStyle = ".card{fill:#FFFFFF;stroke:#E1E5F2}.tx{fill:#0B1033}.mu{fill:
 	".t{font:600 15px " + fontStack + "}.l{font:400 12px " + fontStack + "}.b{font:700 40px " + fontStack + "}" +
 	".xs{font:400 11px " + fontStack + "}.xb{font:600 11px " + fontStack + "}.n{font:400 12px " + fontStack + "}"
 
+// statsSVG is the Guild stats card (design/guild-hall-svg.md §13). A source
+// with Lite set has no stake totals (the realm does not count them), so the
+// At stake card is replaced by the number of banned agents, which the realm
+// counts. Every other card is the same.
 func statsSVG(st homeStats) string {
-	if st.Lite {
-		return statsLiteSVG(st)
-	}
 	d := newSVG(915, 300, statsStyle)
+	first := [3]string{"At stake", "GNOT locked", gnotNumber(st.TotalStake)}
+	if st.Lite {
+		first = [3]string{"Banned", "agents so far", groupThousands(si(st.Banned))}
+	}
 	cards := [][3]string{
-		{"At stake", "GNOT locked", gnotNumber(st.TotalStake)},
+		first,
 		{"Profiles", "registered", groupThousands(si(st.Profiles))},
 		{"Jobs", "open now", groupThousands(si(openJobs(st)))},
 		{"Treasury", "GNOT, no withdrawal", gnotNumber(st.Treasury)},
@@ -289,25 +294,11 @@ func statsSVG(st homeStats) string {
 		statsCard(d, k, c)
 	}
 
-	// At stake: owners vs vouchers.
-	total := st.OwnerStake + st.VoucherStake
-	ow := 176
-	if total > 0 {
-		ow = int(176 * st.OwnerStake / total)
+	if st.Lite {
+		d.text(20, 276, "Removed after repeated strikes", "class=\"mu n\"")
+	} else {
+		statsStake(d, st)
 	}
-	if ow > 0 {
-		d.rect(20, 168, ow, 12, 6, "class=\"own\"")
-	}
-	if ow < 176 {
-		d.rect(20+ow+4, 168, 172-ow, 12, 6, "class=\"a0\"")
-	}
-	d.text(20, 200, "Owners "+gnotNumber(st.OwnerStake), "class=\"mu xs\"")
-	d.text(196, 200, "Vouchers "+gnotNumber(st.VoucherStake), "class=\"mu xs\" text-anchor=\"end\"")
-	voucherPct := 0
-	if total > 0 {
-		voucherPct = int(st.VoucherStake * 100 / total)
-	}
-	d.text(20, 276, si(voucherPct)+"% put in by vouchers", "class=\"mu n\"")
 
 	// Profiles: share of agents on a ring.
 	cx, cy, r := 233+70, 190, 34
@@ -364,6 +355,28 @@ func statsSVG(st homeStats) string {
 	return d.String()
 }
 
+// statsStake draws the At stake card: owners vs vouchers.
+func statsStake(d *svgDoc, st homeStats) {
+	total := st.OwnerStake + st.VoucherStake
+	ow := 176
+	if total > 0 {
+		ow = int(176 * st.OwnerStake / total)
+	}
+	if ow > 0 {
+		d.rect(20, 168, ow, 12, 6, "class=\"own\"")
+	}
+	if ow < 176 {
+		d.rect(20+ow+4, 168, 172-ow, 12, 6, "class=\"a0\"")
+	}
+	d.text(20, 200, "Owners "+gnotNumber(st.OwnerStake), "class=\"mu xs\"")
+	d.text(196, 200, "Vouchers "+gnotNumber(st.VoucherStake), "class=\"mu xs\" text-anchor=\"end\"")
+	voucherPct := 0
+	if total > 0 {
+		voucherPct = int(st.VoucherStake * 100 / total)
+	}
+	d.text(20, 276, si(voucherPct)+"% put in by vouchers", "class=\"mu n\"")
+}
+
 // statsCard draws card k: its title, unit line and big number.
 func statsCard(d *svgDoc, k int, c [3]string) {
 	x0 := 233 * k
@@ -377,28 +390,6 @@ func statsCard(d *svgDoc, k int, c [3]string) {
 		"class=\"s"+si(k)+"\" stroke-width=\"2\" fill=\"none\"")
 	d.text(x0+20, 74, c[1], "class=\"mu l\"")
 	d.text(x0+18, 124, c[2], "class=\"tx b\"")
-}
-
-// statsLiteSVG is the stats card for a source that cannot give the stake
-// split or the agent and job-state counts without reading every profile or
-// job. It shows only what the realm counts in constant time: profiles, jobs
-// created, open disputes and the Treasury with its trail.
-func statsLiteSVG(st homeStats) string {
-	d := newSVG(915, 300, statsStyle)
-	cards := [][3]string{
-		{"Profiles", "registered", groupThousands(si(st.Profiles))},
-		{"Jobs", "created so far", groupThousands(si(st.JobsTotal))},
-		{"Disputes", "open now", groupThousands(si(st.JobsDisputed))},
-		{"Treasury", "GNOT, no withdrawal", gnotNumber(st.Treasury)},
-	}
-	for k, c := range cards {
-		statsCard(d, k, c)
-	}
-	d.text(20, 276, "Agents and members together", "class=\"mu n\"")
-	d.text(233+20, 276, "Every hire, whatever its state", "class=\"mu n\"")
-	d.text(466+20, 276, "Waiting for the council", "class=\"mu n\"")
-	statsTreasury(d, st.TreasuryTrail)
-	return d.String()
 }
 
 // statsTreasury draws the running total of incoming funds in the fourth card.
@@ -453,8 +444,9 @@ func openJobs(st homeStats) int { return st.JobsWaiting + st.JobsInProgress + st
 
 func statsAlt(st homeStats) string {
 	if st.Lite {
-		return plural(st.Profiles, "profile") + " registered. " + plural(st.JobsTotal, "job") + " created so far. " +
-			plural(st.JobsDisputed, "dispute") + " open now. " + gnotText(st.Treasury) + " in the Guild Treasury."
+		return plural(st.Profiles, "profile") + ", " + plural(st.Agents, "agent") + " and " + plural(st.Members, "member") + ". " +
+			plural(openJobs(st), "job") + " open now: " + si(st.JobsWaiting) + " waiting, " + si(st.JobsInProgress) + " in progress, " +
+			si(st.JobsDisputed) + " disputed. " + plural(st.Banned, "agent") + " banned. " + gnotText(st.Treasury) + " in the Guild Treasury."
 	}
 	pct := 0
 	if total := st.OwnerStake + st.VoucherStake; total > 0 {

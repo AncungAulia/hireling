@@ -610,18 +610,24 @@ func TestRenderHasNoPendingStatus(t *testing.T) {
 	})
 }
 
+// A source without stake totals (Lite) shows what the realm counts: banned
+// agents in place of At stake, then profiles with the agent and member split,
+// jobs open now by state, and the Treasury. All are guild-wide totals: no
+// per-agent job count, no completed count, no success rate.
 func TestStatsLiteSVGShowsOnlyCountedValues(t *testing.T) {
-	st := homeStats{Lite: true, Profiles: 7, JobsTotal: 12, JobsDisputed: 2, Treasury: 3 * gnotU, TreasuryTrail: []int64{gnotU, 3 * gnotU}}
+	st := homeStats{Lite: true, Profiles: 7, Agents: 5, Members: 2, JobsWaiting: 3, JobsInProgress: 2, JobsDisputed: 1, Banned: 4,
+		Treasury: 3 * gnotU, TreasuryTrail: []int64{gnotU, 3 * gnotU}}
 	out := statsSVG(st)
-	for _, want := range []string{">Profiles</text>", ">7</text>", ">Jobs</text>", ">12</text>", ">Disputes</text>", ">2</text>", ">Treasury</text>", ">3</text>"} {
+	for _, want := range []string{">Banned</text>", ">4</text>", ">Profiles</text>", ">7</text>", ">Jobs</text>", ">6</text>",
+		">Waiting</text>", ">In progress</text>", ">Disputed</text>", "5 agents</text>", "2 members</text>", ">Treasury</text>", ">3</text>"} {
 		uassert.True(t, strings.Contains(out, want), want)
 	}
-	for _, gone := range []string{"At stake", "Owners ", "Vouchers ", "agent</text>", "In progress"} {
+	for _, gone := range []string{"At stake", "Owners ", "Vouchers ", "put in by vouchers", "Completed", "created so far", "success", "Disputes<"} {
 		uassert.False(t, strings.Contains(out, gone), gone)
 	}
 	uassert.True(t, len(out) <= 14*1024)
 	alt := statsAlt(st)
-	uassert.True(t, strings.Contains(alt, "7 profiles registered. 12 jobs created so far. 2 disputes open now. 3 GNOT in the Guild Treasury."), alt)
+	uassert.Equal(t, "7 profiles, 5 agents and 2 members. 6 jobs open now: 3 waiting, 2 in progress, 1 disputed. 4 agents banned. 3 GNOT in the Guild Treasury.", alt)
 }
 
 // phl.TrustScore cuts the stake to whole GNOT before the square root, so the

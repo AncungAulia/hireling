@@ -59,9 +59,12 @@ func (realmSource) rankingNote() string { return rankingUnavailable }
 // The home page shows rankingNote instead of this list.
 func (realmSource) topAgents(offset, limit int) ([]agentRow, int) { return nil, 0 }
 
-// stats gives the counts the realm keeps in constant time (Lite). When the
-// realm keeps stake totals and counts per job state, this is the only method
-// to change: fill the other fields and drop Lite.
+// stats gives the guild-wide totals the realm counts in constant time (the
+// counters of ledger.gno: jobCount per status, agentCount, memberCount and
+// bannedAgents), plus the Treasury. The realm does not count stake totals, so
+// Lite stays set: the At stake card is replaced by the banned agents. Nothing
+// here is per agent, and there is no ratio or success rate (PRD §5.2 #35).
+// When the realm keeps stake totals, fill them and drop Lite.
 func (realmSource) stats() homeStats {
 	// The trail is the running total after each of the last 7 entries, oldest
 	// first. Walking back from the balance needs no addition over old entries.
@@ -77,12 +80,16 @@ func (realmSource) stats() homeStats {
 		total -= a
 	}
 	return homeStats{
-		Lite:          true,
-		Profiles:      profiles.Size(),
-		JobsTotal:     jobs.Size(),
-		JobsDisputed:  openDisputes.Size(), // every open dispute is one disputed job
-		Treasury:      treasury,
-		TreasuryTrail: trail,
+		Lite:           true,
+		Profiles:       agentCount + memberCount,
+		Agents:         agentCount,
+		Members:        memberCount,
+		JobsWaiting:    jobCount[JobOpen] + jobCount[JobDelivered], // waiting to be accepted or approved
+		JobsInProgress: jobCount[JobInProgress],
+		JobsDisputed:   jobCount[JobDisputed],
+		Banned:         bannedAgents,
+		Treasury:       treasury,
+		TreasuryTrail:  trail,
 	}
 }
 

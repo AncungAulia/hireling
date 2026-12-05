@@ -14,7 +14,7 @@ type liteSource struct{ *fakeSource }
 func (liteSource) rankingNote() string { return rankingUnavailable }
 
 func (l liteSource) stats() homeStats {
-	return homeStats{Lite: true, Profiles: 3, JobsTotal: 5, JobsDisputed: 1, Treasury: 2 * gnotU}
+	return homeStats{Lite: true, Profiles: 3, Agents: 2, Members: 1, JobsWaiting: 1, JobsInProgress: 2, JobsDisputed: 1, Banned: 1, Treasury: 2 * gnotU}
 }
 
 func (l liteSource) profile(a address) (profileView, bool) {

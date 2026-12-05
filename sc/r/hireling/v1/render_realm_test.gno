@@ -282,8 +282,8 @@ func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
 	home := Render("")
 	has(t, home, "## Agents\n\n"+rankingUnavailable+"\n\n")
 	alt := statsAlt(realmSource{}.stats())
-	has(t, alt, "1 profile registered. 3 jobs created so far. 0 disputes open now. "+gnotText(sum)+" in the Guild Treasury.")
-	has(t, home, "![1 profile registered. 3 jobs created so far.")
+	has(t, alt, "1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed. 0 agents banned. "+gnotText(sum)+" in the Guild Treasury.")
+	has(t, home, "![1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed.")
 	has(t, home, "| [#3](:job/3) | [AuditBot](:agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+` | 2 GNOT | <gno-icon name="clock" /> open | `)
 	before(t, home, "[#3](:job/3)", "[#2](:job/2)")
 	before(t, home, "[#2](:job/2)", "[#1](:job/1)")
@@ -508,4 +508,26 @@ func TestRealmHarvestTargetsFollowTheWithdrawCursor(t *testing.T) {
 	uassert.Equal(t, 2, len(got)) // visits b, then wraps to a, each once
 	uassert.Equal(t, "b", got[0])
 	uassert.Equal(t, "a", got[1])
+}
+
+// The stats card reads the ledger counters (#64), not a walk over jobs or profiles.
+func TestRealmStatsComeFromTheLedgerCounters(t *testing.T) {
+	savedJobs, savedAgents, savedMembers, savedBanned := jobCount, agentCount, memberCount, bannedAgents
+	defer func() { jobCount, agentCount, memberCount, bannedAgents = savedJobs, savedAgents, savedMembers, savedBanned }()
+	jobCount = [JobRefunded + 1]int{}
+	jobCount[JobOpen], jobCount[JobDelivered], jobCount[JobInProgress], jobCount[JobDisputed] = 2, 1, 3, 4
+	jobCount[JobCompleted], jobCount[JobCancelled], jobCount[JobRefunded] = 9, 8, 7 // finished: not shown
+	agentCount, memberCount, bannedAgents = 5, 2, 1
+
+	st := realmSource{}.stats()
+	uassert.True(t, st.Lite) // no stake totals in the realm
+	uassert.Equal(t, 7, st.Profiles)
+	uassert.Equal(t, 5, st.Agents)
+	uassert.Equal(t, 2, st.Members)
+	uassert.Equal(t, 3, st.JobsWaiting) // open and delivered
+	uassert.Equal(t, 3, st.JobsInProgress)
+	uassert.Equal(t, 4, st.JobsDisputed)
+	uassert.Equal(t, 1, st.Banned)
+	alt := statsAlt(st)
+	uassert.True(t, strings.Contains(alt, "10 jobs open now: 3 waiting, 3 in progress, 4 disputed. 1 agent banned."), alt)
 }
