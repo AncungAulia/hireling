@@ -237,3 +237,54 @@ func TestVoucherWithdrawOnlyWhenSomethingIsReady(t *testing.T) {
 	uassert.Equal(t, 0, len(funcButtons(none, "Withdraw")))
 	uassert.True(t, strings.Contains(none, "Nothing to withdraw yet."))
 }
+
+// gnoweb does not pass .send to Adena, so every paid button needs the line
+// that tells the user the amount to type, with the same amount as its link.
+func TestEveryPaidButtonHasTheAdenaLineWithItsAmount(t *testing.T) {
+	topUp := withProfile(auditBot, func(v *profileView) {
+		v.Status, v.SelfStake, v.RequiredSelfStake = "inactive", 6*gnotU, 10*gnotU
+	})
+	delivered := jobSource(jobAt("delivered"))
+	claimsPage := withClaims(newbie, claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix - daySec})
+	cases := []struct {
+		name string
+		s    viewSource
+		path string
+	}{
+		{"home", example(), ""},
+		{"agent", example(), "agent/" + auditBot.String()},
+		{"member", example(), "agent/" + bob.String()},
+		{"topup", topUp, "agent/" + auditBot.String()},
+		{"noprofile", example(), "agent/" + newbie.String()},
+		{"claims", claimsPage, "agent/" + newbie.String()},
+		{"job", delivered, "job/12"},
+	}
+	totalPaid := 0
+	for _, c := range cases {
+		out := renderWith(c.s, c.path)
+		paid := 0
+		for _, b := range buttons(out) {
+			i := strings.Index(b.href, ".send=")
+			if i < 0 {
+				continue
+			}
+			amount := b.href[i+len(".send="):]
+			if j := strings.Index(amount, "&"); j >= 0 {
+				amount = amount[:j]
+			}
+			paid++
+			want := "In Adena, set send to `" + amount + "` before you approve. The gnokey command below already includes it."
+			uassert.True(t, strings.Contains(out, want), c.name+": "+b.label+" -> "+want)
+			// The line is right under its button.
+			pos := strings.Index(out, b.href)
+			rest := out[pos:]
+			after := rest[strings.Index(rest, "/>")+2:]
+			uassert.True(t, strings.HasPrefix(after, "\n\n"+want+"\n\n"), c.name+": "+b.label)
+		}
+		uassert.Equal(t, paid, strings.Count(out, "In Adena, set send to"), c.name)
+		uassert.False(t, strings.Contains(out, "Nothing is sent until you confirm it there."), c.name)
+		uassert.False(t, strings.Contains(out, "with the amount filled in"), c.name)
+		totalPaid += paid
+	}
+	uassert.True(t, totalPaid >= 14, itoa(int64(totalPaid))) // register x2 (3 pages), vouch x3 (3), hire x3, top up, dispute
+}

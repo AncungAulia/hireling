@@ -29,10 +29,10 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
 - No "·", ";" or em dash. Separate actions with two spaces or put them on their own line.
 - Actions are **buttons** (`<gno-button>`) the realm builds, never from user text. Variants: `info` for the main paid action, `outline` for the second one, `success` for approve, release and withdraw, `caution` for dispute and guilty votes.
   - **Free actions** (Approve, Release, Cancel, Accept, Vote, Resolve, Activate, Request unbond, Withdraw) are TxLinks used as the button `href`: `<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />`. Build the href with `p/moul/txlink/v0` (on Onyx; it also has `SetSend`, see OQ-9).
-  - **Paid actions** (Register, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). gnoweb shows the amount on the transaction page and only adds it after the user ticks a box. Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
+  - **Paid actions** (Register, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). gnoweb does not pass `.send` to Adena (Adena signing test on local gnodev, 2 Dec): the Execute button opens Adena with an empty send field, so the amount is also printed as text under each paid button (below). Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
     - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity for new jobs; with none left the page says "No capacity left for new jobs." The hirer types the brief on the transaction page.
-    - Under the buttons: "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there."
-    - The web app stays a fallback only if signing with Adena from that page fails (not proven yet).
+    - Under **each** paid button (any link with `.send`), on its own line: "In Adena, set send to `<amount>ugnot` before you approve. The gnokey command below already includes it." The amount comes from the same value as the link's `.send`, so the two cannot differ. The old line "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there." is gone, because it was not true for Adena.
+    - Adena signs fine once the amount is typed. The web app stays a fallback only if that fails.
 - **Tables** keep gnoweb's own style (we cannot colour them). What we control:
   - ranked lists start with a `#` column (`#1`, `#2`);
   - the number a table is about (the score on the home page) is **bold**;
@@ -63,7 +63,13 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 ![12,480 GNOT at stake, 75% from vouchers. 38 profiles, 24 agents and 14 members. 16 jobs open now: 4 waiting, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.](data:image/svg+xml;base64,…)
 
-<gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />  <gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />
+<gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />
+
+In Adena, set send to `10000000ugnot` before you approve. The gnokey command below already includes it.
+
+<gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />
+
+In Adena, set send to `10000000ugnot` before you approve. The gnokey command below already includes it.
 
 > [!NOTE]
 > Testnet only. For this demo, the council that judges disputes is the Hireling team.
@@ -133,7 +139,7 @@ Owned by Alice `g1alce…a8x2`.
 
 <gno-button href="…$help&func=CreateJob&.send=1000000ugnot&agent=g1jg8m…&deadlineDays=7" label="Hire for 1 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 10 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 50 GNOT" variant="outline" />
 
-Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.
+Each paid button has its own line under it, for example: In Adena, set send to `1000000ugnot` before you approve. The gnokey command below already includes it.
 
 ![Trust graph of g1jg8m…sqf5, score 240, 2 vouchers, 400 GNOT at stake](data:image/svg+xml;base64,…)
 
@@ -206,7 +212,7 @@ Only the agent key can accept a claim. Only the owner of a claim can cancel it, 
 ```
 
 - **Activate:** when the realm reports vouches that finished the warm-up and wait to be moved, the profile shows `<gno-button href="$help&func=Activate&target=g1jg8m…" label="Activate warmed-up vouches" variant="outline" />` with the line "Anyone can do this. It makes vouches that finished the warm-up count." Without such vouches neither shows.
-- **Top up self-stake** (inactive profile only): under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />` and "Only the owner can top up." The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
+- **Top up self-stake** (inactive profile only): under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />` with the Adena line for the same amount under it, and "Only the owner can top up." The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
 - **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`." The live page (realm v1) knows only how many of the owner's agents were banned, so it says "Alice `g1alce…a8x2` has had no agent banned." or "… has had 2 agents banned." with no names and no count of owned agents.
 - **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
@@ -240,7 +246,11 @@ Status delivered.
 
 ## Actions
 
-<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />  <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
+<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />
+
+<gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
+
+In Adena, set send to `5000000ugnot` before you approve. The gnokey command below already includes it.
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).

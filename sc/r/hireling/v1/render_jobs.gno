@@ -124,9 +124,8 @@ func jobActions(j jobView, num string, now int64) string {
 		b.WriteString(alert("WARNING", "Cancelling an accepted job gives the agent 1 strike. The hirer gets a full refund."))
 	case "delivered":
 		if now < j.DisputeEnds {
-			dispute := txlink.NewLink("OpenDispute").AddArgs("jobID", num).SetSend(ugnot(j.Deposit)).URL()
-			b.WriteString(button(txlink.Call("Approve", "id", num), "Approve job "+num, "success") + "  " +
-				button(dispute, "Open a dispute, "+gnotText(j.Deposit)+" deposit", "caution") + "\n\n")
+			b.WriteString(button(txlink.Call("Approve", "id", num), "Approve job "+num, "success") + "\n\n")
+			b.WriteString(paidButton("OpenDispute", j.Deposit, "Open a dispute, "+gnotText(j.Deposit)+" deposit", "caution", "jobID", num))
 			b.WriteString("Approve and Open a dispute are for the hirer. Open a dispute works until the window ends.\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("Release", "id", num), "Release job "+num, "success") + "\n\n")

@@ -31,8 +31,10 @@ const pageSize = 20
 const rankingUnavailable = "Ranking by trust score is not on chain yet."
 
 // Actions are TxLinks built with p/moul/txlink/v0. Paid actions carry their
-// amount with SetSend (.send): gnoweb shows it on the transaction page and
-// the user must tick a box before it is added (OQ-9, checked in #6).
+// amount with SetSend (.send). gnoweb does not pass .send to Adena: the
+// Execute button opens Adena with an empty send field (Adena signing test on
+// local gnodev, 2 Dec). So every paid button is followed by a line that tells
+// the user the amount to type (paidButton, adenaNote).
 // Amounts are presets, because a link carries exactly one amount.
 
 // Views: plain data the pages need, filled by the source.
@@ -246,7 +248,7 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("# The Guild Hall\n\n")
 	b.WriteString("Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with their own, and any realm checks the score in one line.\n\n")
 	b.WriteString(image(statsAlt(st), statsSVG(st)) + "\n\n")
-	b.WriteString(registerButtons(s.params()) + "\n\n")
+	b.WriteString(registerButtons(s.params()))
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
 
 	rows, total := s.topAgents((page-1)*pageSize, pageSize)
@@ -339,18 +341,17 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 	case "inactive":
 		b.WriteString(alert("WARNING", "The self-stake is below the required amount, so this profile cannot be vouched for now."))
 		if missing := v.RequiredSelfStake - v.SelfStake; missing > 0 {
-			b.WriteString(button(txlink.NewLink("TopUpSelfStake").AddArgs("target", addr.String()).SetSend(ugnot(missing)).URL(), "Top up self-stake, "+gnotText(missing), "info") + "\n\n" + "Only the owner can top up.\n\n")
+			b.WriteString(paidButton("TopUpSelfStake", missing, "Top up self-stake, "+gnotText(missing), "info", "target", addr.String()) + "Only the owner can top up.\n\n")
 		}
 	default:
-		b.WriteString(vouchButtons(addr, p) + "\n\n")
+		b.WriteString(vouchButtons(addr, p))
 		if isAgent && v.Status == "active" {
 			if hire := hireButtons(addr, p, v.CapacityLeft); hire != "" {
-				b.WriteString(hire + "\n\n")
+				b.WriteString(hire)
 			} else {
 				b.WriteString("No capacity left for new jobs.\n\n")
 			}
 		}
-		b.WriteString("Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.\n\n")
 		tip := "Vouching puts your GNOT behind " + who(v.Name, addr) + "."
 		note := "Unbonding takes " + plural(p.UnbondDays, "day") + " or longer."
 		if isAgent {
@@ -545,24 +546,35 @@ func presets(min, limit int64) []int64 {
 	return out
 }
 
+// paidButton is a button that sends coins, and under it the line that tells
+// the user the amount to type. The amount is used twice from the one value:
+// in the link (.send) and in the line, so the two cannot differ. gnoweb does
+// not pass .send to Adena, so the user has to set it by hand there.
+func paidButton(fn string, amount int64, label, variant string, args ...string) string {
+	href := txlink.NewLink(fn).AddArgs(args...).SetSend(ugnot(amount)).URL()
+	return button(href, label, variant) + "\n\n" + adenaNote(amount) + "\n\n"
+}
+
+// adenaNote is the line under every paid button.
+func adenaNote(amount int64) string {
+	return "In Adena, set send to `" + ugnot(amount) + "` before you approve. The gnokey command below already includes it."
+}
+
 func registerButtons(p paramsView) string {
-	agent := txlink.NewLink("RegisterAgent").SetSend(ugnot(p.MinSelfStake)).URL()
-	member := txlink.NewLink("RegisterMember").SetSend(ugnot(p.MinSelfStake)).URL()
-	return button(agent, "Register an agent, "+gnotText(p.MinSelfStake), "info") + "  " +
-		button(member, "Become a member, "+gnotText(p.MinSelfStake), "outline")
+	return paidButton("RegisterAgent", p.MinSelfStake, "Register an agent, "+gnotText(p.MinSelfStake), "info") +
+		paidButton("RegisterMember", p.MinSelfStake, "Become a member, "+gnotText(p.MinSelfStake), "outline")
 }
 
 func vouchButtons(target address, p paramsView) string {
-	var out []string
+	var out strings.Builder
 	for i, a := range presets(p.MinVouch, 0) {
 		variant := "outline"
 		if i == 0 {
 			variant = "info"
 		}
-		href := txlink.NewLink("Vouch").AddArgs("target", target.String()).SetSend(ugnot(a)).URL()
-		out = append(out, button(href, "Vouch "+gnotText(a), variant))
+		out.WriteString(paidButton("Vouch", a, "Vouch "+gnotText(a), variant, "target", target.String()))
 	}
-	return strings.Join(out, "  ")
+	return out.String()
 }
 
 // hireButtons offers job prices from the minimum up to the capacity left;
@@ -571,12 +583,11 @@ func hireButtons(agent address, p paramsView, capacity int64) string {
 	if capacity <= 0 {
 		return ""
 	}
-	var out []string
+	var out strings.Builder
 	for _, a := range presets(p.MinJobPrice, capacity) {
-		href := txlink.NewLink("CreateJob").AddArgs("agent", agent.String(), "deadlineDays", strconv.Itoa(p.DefaultDeadline)).SetSend(ugnot(a)).URL()
-		out = append(out, button(href, "Hire for "+gnotText(a), "outline"))
+		out.WriteString(paidButton("CreateJob", a, "Hire for "+gnotText(a), "outline", "agent", agent.String(), "deadlineDays", strconv.Itoa(p.DefaultDeadline)))
 	}
-	return strings.Join(out, "  ")
+	return out.String()
 }
 
 // gnoweb pieces. Labels and hrefs are built by the realm from fixed words,
@@ -867,6 +878,6 @@ func renderNoProfile(s viewSource, addr address, page int) string {
 		b.WriteString(button(txlink.Call("CancelRegistration", "agent", addr.String()), "Cancel my claim", "outline") + "\n\n")
 		b.WriteString("Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund.\n\n")
 	}
-	b.WriteString(registerButtons(s.params()) + "\n" + footer())
+	b.WriteString(registerButtons(s.params()) + footer())
 	return b.String()
 }
