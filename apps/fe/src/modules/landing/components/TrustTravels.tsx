@@ -2,6 +2,7 @@ import Image from "next/image";
 import { formatGnot } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Container, ExampleTag, SectionTitle } from "./layout";
+import { FluteField } from "./FluteField";
 
 // A small web around AuditBot, as in the Web Of Trust frame. Sample data, labelled "Example".
 // x and y are the node centres in the 754 x 606 graph of the tablet frame (desktop uses the same
@@ -254,7 +255,7 @@ export function TrustTravels() {
         {/* The glows fade out at the section's edges (under the flutes) instead of being cut. */}
         <div className="fade-from-bg absolute inset-x-0 top-0 h-60 xl:h-80" />
         <div className="fade-to-bg absolute inset-x-0 bottom-0 h-60 xl:h-80" />
-        <div className="section-flutes absolute inset-0" />
+        <FluteField variant="section" />
       </div>
       <Container className="relative flex flex-col gap-8 md:gap-10 xl:gap-0">
         <SectionTitle title="Trust travels." className="xl:max-w-[420px] [&_p]:max-w-none">

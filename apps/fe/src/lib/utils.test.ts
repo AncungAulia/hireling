@@ -12,4 +12,13 @@ describe("linkProps", () => {
   it("keeps in-page section links in the same tab", () => {
     expect(linkProps("#lookup")).toEqual({});
   });
+
+  it("keeps links to the site's own paths in the same tab", () => {
+    expect(linkProps("/")).toEqual({});
+    expect(linkProps("/#lookup")).toEqual({});
+  });
+
+  it("treats a protocol-relative link as leaving the site", () => {
+    expect(linkProps("//example.com")).toEqual({ target: "_blank", rel: "noopener noreferrer" });
+  });
 });

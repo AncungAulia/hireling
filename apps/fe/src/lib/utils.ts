@@ -6,9 +6,10 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Attributes for a link: one that leaves the landing opens in a new tab; one to a section on the
- * page (#…) stays, and LandingMotion scrolls to it without writing the hash into the address.
+ * Attributes for a link: one that leaves the site opens in a new tab. A link inside the site (a
+ * section `#…`, or a path `/…` such as `/#lookup` from the 404 page) stays in the same tab.
  */
 export function linkProps(href: string): { target?: "_blank"; rel?: string } {
-  return href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" };
+  const internal = href.startsWith("#") || (href.startsWith("/") && !href.startsWith("//"));
+  return internal ? {} : { target: "_blank", rel: "noopener noreferrer" };
 }
