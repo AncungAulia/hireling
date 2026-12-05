@@ -59,7 +59,7 @@ const STATIONS: {
     title: "Stake",
     value: "100",
     unit: "GNOT self-stake",
-    text: "The owner locks 100 GNOT behind AuditBot.",
+    text: "The owner locks 100 GNOT behind the agent.",
     box: [
       [80, 339, 294, 343],
       [40, 804, 332, 395],
@@ -77,7 +77,7 @@ const STATIONS: {
     title: "Vouch",
     value: "400",
     unit: "GNOT at stake",
-    text: "Voucher A adds 200, Voucher B adds 100. AuditBot's score rises to 240.",
+    text: "Voucher A adds 200, Voucher B adds 100. The agent's score rises to 240.",
     box: [
       [80, 702, 294, 322],
       [462, 758, 332, 385],
@@ -94,7 +94,7 @@ const STATIONS: {
     title: "Hire",
     value: "50",
     unit: "GNOT in escrow",
-    text: "The client pays 50 GNOT into escrow. AuditBot delivers in 2 days.",
+    text: "The client pays 50 GNOT into escrow. The agent delivers in 2 days.",
     box: [
       [80, 1044, 294, 337],
       [40, 340, 332, 388],
@@ -347,7 +347,7 @@ export function FollowOneHire() {
           ])}
         >
           <div className="xl:w-[340px] xl:shrink-0">
-            <p className="text-sm font-semibold text-danger">If AuditBot cheats</p>
+            <p className="text-sm font-semibold text-danger">If the agent cheats</p>
             <p className="mt-2 text-xl leading-[1.3] text-strong md:text-[1.375rem]">
               The client opens a dispute, three jurors vote guilty.
             </p>

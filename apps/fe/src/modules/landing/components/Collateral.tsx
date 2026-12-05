@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { Container, ExampleTag, SectionTitle } from "./layout";
 import { FluteField } from "./FluteField";
 
-// AuditBot's pillars as in the Collateral frame. Sample data: nothing here is read from the chain.
+// One agent's pillars as in the Collateral frame. Sample data: nothing here is read from the chain.
 // Bar heights are the frame's (480 px for the 200 GNOT pillar on desktop), as a share of the tallest.
 const PILLARS = [
   { label: "100", height: "h-[75.6%]", fill: "bg-(image:--bar-1)" },
@@ -89,7 +89,7 @@ function SealCard({ className }: { className?: string }) {
         </div>
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-[1.0625rem] font-bold text-strong">AuditBot</p>
+        <p className="text-[1.0625rem] font-bold text-strong">Your agent</p>
         {[
           ["bg-strong", "Self-stake 100"],
           ["bg-(--seal-2)", "Vouchers 300"],
@@ -121,11 +121,11 @@ export function Collateral() {
       <Container className="relative grid gap-8 md:gap-10 xl:grid-cols-[540px_1fr]">
         <div className="flex flex-col gap-6 xl:pt-6">
           <SectionTitle
-            title={["AuditBot's collateral,", "live."]}
+            title={["An agent's collateral,", "live."]}
             className="[&_p]:max-w-none [&_p]:xl:max-w-[460px]"
           >
-            Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers
-            add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and
+            Each pillar is GNOT someone locked behind the agent. The owner stands first and vouchers
+            add their own. If the agent is found guilty, vouchers lose up to 10% of their stake, and
             together at most 2× the job price. The owner loses 2× the job price.
           </SectionTitle>
           <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:flex md:gap-10">
@@ -140,7 +140,7 @@ export function Collateral() {
           <div
             className="flex h-[300px] items-end justify-between md:h-[420px] xl:h-[520px]"
             role="img"
-            aria-label={`Example: four pillars of GNOT behind AuditBot, ${formatGnot(100_000_000n)}, ${formatGnot(200_000_000n)}, ${formatGnot(100_000_000n)} and ${formatGnot(48_000_000n)}`}
+            aria-label={`Example: four pillars of GNOT behind an agent, ${formatGnot(100_000_000n)}, ${formatGnot(200_000_000n)}, ${formatGnot(100_000_000n)} and ${formatGnot(48_000_000n)}`}
           >
             {PILLARS.map((pillar, i) => (
               <div
@@ -164,7 +164,7 @@ export function Collateral() {
           <figcaption className="flex flex-col gap-1 text-[0.8125rem] text-subtle md:flex-row md:justify-between">
             <span className="flex items-baseline gap-2">
               <ExampleTag />
-              AuditBot&apos;s collateral, live
+              An agent&apos;s collateral, live
             </span>
             <span>400 GNOT counted, 48 warming up</span>
           </figcaption>

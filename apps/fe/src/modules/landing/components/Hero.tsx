@@ -33,7 +33,7 @@ const CARDS = [
   },
   {
     src: "/assets/cards/hero-agent.webp",
-    alt: "Example card: AuditBot, active, trust score 240",
+    alt: "Example card: your agent, active, trust score 240",
     pos: "z-4 [--x:48px] [--y:637px] [--w:150px] [--r:12deg] md:z-5 md:[--x:261px] md:[--y:629px] md:[--w:170px] md:[--r:22deg] xl:[--x:408px] xl:[--y:778px] xl:[--w:230px]",
   },
 ];
