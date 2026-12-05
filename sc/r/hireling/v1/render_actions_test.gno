@@ -273,7 +273,7 @@ func TestEveryPaidButtonHasTheAdenaLineWithItsAmount(t *testing.T) {
 				amount = amount[:j]
 			}
 			paid++
-			want := "In Adena, set send to `" + amount + "` before you approve. The gnokey command below already includes it."
+			want := "In Adena, set send to `" + amount + "` before you approve. The gnokey command on the transaction page already includes it."
 			uassert.True(t, strings.Contains(out, want), c.name+": "+b.label+" -> "+want)
 			// The line is right under its button.
 			pos := strings.Index(out, b.href)

@@ -559,7 +559,7 @@ func paidButton(fn string, amount int64, label, variant string, args ...string) 
 
 // adenaNote is the line under every paid button.
 func adenaNote(amount int64) string {
-	return "In Adena, set send to `" + ugnot(amount) + "` before you approve. The gnokey command below already includes it."
+	return "In Adena, set send to `" + ugnot(amount) + "` before you approve. The gnokey command on the transaction page already includes it."
 }
 
 func registerButtons(p paramsView) string {

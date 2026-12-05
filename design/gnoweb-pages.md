@@ -31,7 +31,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
   - **Free actions** (Approve, Release, Cancel, Accept, Vote, Resolve, Activate, Request unbond, Withdraw) are TxLinks used as the button `href`: `<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />`. Build the href with `p/moul/txlink/v0` (on Onyx; it also has `SetSend`, see OQ-9).
   - **Paid actions** (Register, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). gnoweb does not pass `.send` to Adena (Adena signing test on local gnodev, 2 Dec): the Execute button opens Adena with an empty send field, so the amount is also printed as text under each paid button (below). Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
     - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity for new jobs; with none left the page says "No capacity left for new jobs." The hirer types the brief on the transaction page.
-    - Under **each** paid button (any link with `.send`), on its own line: "In Adena, set send to `<amount>ugnot` before you approve. The gnokey command below already includes it." The amount comes from the same value as the link's `.send`, so the two cannot differ. The old line "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there." is gone, because it was not true for Adena.
+    - Under **each** paid button (any link with `.send`), on its own line: "In Adena, set send to `<amount>ugnot` before you approve. The gnokey command on the transaction page already includes it." The amount comes from the same value as the link's `.send`, so the two cannot differ. The old line "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there." is gone, because it was not true for Adena.
     - Adena signs fine once the amount is typed. The web app stays a fallback only if that fails.
 - **Tables** keep gnoweb's own style (we cannot colour them). What we control:
   - ranked lists start with a `#` column (`#1`, `#2`);
@@ -65,11 +65,11 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 <gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />
 
-In Adena, set send to `10000000ugnot` before you approve. The gnokey command below already includes it.
+In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
 
 <gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />
 
-In Adena, set send to `10000000ugnot` before you approve. The gnokey command below already includes it.
+In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
 
 > [!NOTE]
 > Testnet only. For this demo, the council that judges disputes is the Hireling team.
@@ -139,7 +139,7 @@ Owned by Alice `g1alce…a8x2`.
 
 <gno-button href="…$help&func=CreateJob&.send=1000000ugnot&agent=g1jg8m…&deadlineDays=7" label="Hire for 1 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 10 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 50 GNOT" variant="outline" />
 
-Each paid button has its own line under it, for example: In Adena, set send to `1000000ugnot` before you approve. The gnokey command below already includes it.
+Each paid button has its own line under it, for example: In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
 
 ![Trust graph of g1jg8m…sqf5, score 240, 2 vouchers, 400 GNOT at stake](data:image/svg+xml;base64,…)
 
@@ -250,7 +250,7 @@ Status delivered.
 
 <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
 
-In Adena, set send to `5000000ugnot` before you approve. The gnokey command below already includes it.
+In Adena, set send to `5000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
