@@ -2,6 +2,16 @@
 
 Setup, deploy and seed scripts. Owner: Wikan. Root rules in `/CLAUDE.md` also apply.
 
+- `verify.sh`: run from the repo root in WSL, no arguments, no key.
+  - **Checks:** the toolchain is exactly the version pinned in `sc/CLAUDE.md`; `gno fmt`; `gno lint`; `gno test` per package under `sc/` (no packages found is a `FAIL`); and, online, each realm's status from `vm/qpkgmeta_json`. A `live` realm must answer `Render("")` through `vm/qeval`.
+  - **Output:** `PASS`/`FAIL`/`SKIP` per check, then `ALL PASS (n checks, m skipped)` or `FAILED (…)`, with exit 1 on failure.
+  - **Realm status:** `absent` or `inert` is a `SKIP` that names the status, never a pass. A connection error or any other answer is a `FAIL`.
+  - **Env:**
+    - `HIRELING_LIVE`: realm paths, default the team `v1` realms.
+    - `HIRELING_REMOTE`: default Onyx RPC.
+    - `HIRELING_NO_LIVE=1`: offline.
+    - `HIRELING_REQUIRE_LIVE=1`: every realm must be `live` and answer. A status other than `live`, a missing `gnokey`, an empty list or `HIRELING_NO_LIVE=1` fails. Use this mode in the README and the submission.
+  - **Limit:** a live `Render("")` shows that the realm answers, not that the deployed code matches this repo.
 - `setup-wsl.sh`: run `bash scripts/setup-wsl.sh` in WSL Ubuntu. Installs the pinned Gno toolchain. It needs no arguments and no key.
   - **Pin:** `GNO_TAG` and `GNO_COMMIT` are literals in the script, copied from "Stack" in `sc/CLAUDE.md`. Change both together.
   - **Binaries:** downloads `gno_linux_amd64`, `gnokey_linux_amd64` and `gnodev_linux_amd64` from the GitHub release of `gnolang/gno`, checks each against the release `CHECKSUMS.txt` before installing any, and installs them into `~/.local/bin`.
