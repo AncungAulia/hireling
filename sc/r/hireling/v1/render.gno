@@ -55,6 +55,10 @@ type homeStats struct {
 	// Banned is the number of banned agents, a guild-wide total.
 	Banned int
 
+	// Locked is the GNOT the realm holds (stake, job escrow, rewards and the
+	// Treasury), in ugnot, read from its own balance. Only a Lite source sets it.
+	Locked int64
+
 	// Lite is set by a source that has no stake totals (TotalStake,
 	// OwnerStake, VoucherStake): the realm does not count them. The card then
 	// shows Banned in place of At stake and ignores the three stake fields.
@@ -107,6 +111,14 @@ type claimRow struct {
 	Owner     address
 	Stake     int64 // ugnot, refunded in full by CancelRegistration
 	CreatedAt int64 // unix
+}
+
+// registeredRow is one line of the registered profiles list on the home page.
+type registeredRow struct {
+	Addr   address
+	Name   string
+	Kind   string // "agent" | "member"
+	Status string // "active" | "inactive" | "banned"
 }
 
 type nameAddr struct {
@@ -162,6 +174,9 @@ type paramsView struct {
 type viewSource interface {
 	stats() homeStats
 	topAgents(offset, limit int) ([]agentRow, int)
+	// registered lists profiles (agents and members) in address order, not
+	// ranked. It is a bounded page of the registry, so it needs no score index.
+	registered(offset, limit int) ([]registeredRow, int)
 	profile(addr address) (profileView, bool)
 	vouchers(addr address, offset, limit int) ([]voucherRow, int)
 	jobsOf(addr address, offset, limit int) ([]jobRow, int)
@@ -192,6 +207,7 @@ type emptySource struct{}
 
 func (emptySource) stats() homeStats                               { return homeStats{} }
 func (emptySource) topAgents(int, int) ([]agentRow, int)           { return nil, 0 }
+func (emptySource) registered(int, int) ([]registeredRow, int)     { return nil, 0 }
 func (emptySource) profile(address) (profileView, bool)            { return profileView{}, false }
 func (emptySource) vouchers(address, int, int) ([]voucherRow, int) { return nil, 0 }
 func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil, 0 }
@@ -238,7 +254,7 @@ func Render(path string) string {
 	case strings.HasPrefix(route, "voucher/"):
 		return renderVoucher(source, strings.TrimPrefix(route, "voucher/"), page)
 	}
-	return "# Page not found\n\nThere is no page at this path. Start from [the Guild Hall](:).\n" + footer()
+	return "# Page not found\n\nThere is no page at this path. Start from [the Guild Hall](" + link("") + ").\n" + footer()
 }
 
 // Pages
@@ -250,12 +266,15 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("# The Guild Hall\n\n")
 	b.WriteString("Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with their own, and any realm checks the score in one line.\n\n")
 	b.WriteString(image(statsAlt(st), statsSVG(st)) + "\n\n")
+	// The cards are one image and cannot be clicked, so the links sit under it.
+	b.WriteString("[Council →](" + link("council") + ") | [Treasury →](" + link("treasury") + ")\n\n")
 	b.WriteString(registerButtons(s.params()))
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
 
 	rows, total := s.topAgents((page-1)*pageSize, pageSize)
 	if note := s.rankingNote(); note != "" {
 		b.WriteString("## Agents\n\n" + note + "\n\n")
+		b.WriteString(registeredList(s, page))
 	} else if b.WriteString("## Top agents\n\n"); total == 0 {
 		b.WriteString("No agents yet. Register one and it shows here once it has stake.\n\n")
 	} else {
@@ -273,7 +292,7 @@ func renderHome(s viewSource, page int) string {
 			b.WriteString("| #" + strconv.Itoa(rank) + " | " + linkWho(r.Name, r.Addr) + " | **" + itoa(r.Score) + "** | " +
 				gnotText(r.Stake) + " | " + strconv.Itoa(r.Vouchers) + " | " + strconv.Itoa(r.Strikes) + " of " + strconv.Itoa(limit) + " |\n")
 		}
-		b.WriteString(pagerLinks(":", page, total, "agents"))
+		b.WriteString(pagerLinks(link(""), page, total, "agents"))
 	}
 
 	b.WriteString(latestJobsTable(s))
@@ -302,10 +321,10 @@ func renderHome(s viewSource, page int) string {
 // The vouchers list pages on "page", so paging one keeps the other where it is.
 const paramJobs = "jobs"
 
-// agentBase is ":agent/<addr>", plus the page of the list that is not being
+// agentBase is the absolute link of the profile, plus the page of the list that is not being
 // paged (skip is "page" or "jobs") when it is not page 1.
 func agentBase(addr address, skip string, page, jobsPage int) string {
-	base := ":agent/" + addr.String()
+	base := link("agent/" + addr.String())
 	if skip != "page" && page > 1 {
 		return base + "?page=" + strconv.Itoa(page)
 	}
@@ -423,7 +442,7 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 			b.WriteString("| Job | Price | Status | Updated |\n|---|---:|---|---|\n")
 			for _, j := range jobs {
 				id := strconv.FormatUint(j.ID, 10)
-				b.WriteString("| [#" + id + "](:job/" + id + ") | " + gnotText(j.Price) + " | " +
+				b.WriteString("| [#" + id + "](" + link("job/"+id) + ") | " + gnotText(j.Price) + " | " +
 					withIcon(j.Status, strings.ReplaceAll(j.Status, "_", " ")) + " | " + utc(j.Updated) + " |\n")
 			}
 			b.WriteString(pagerParam(agentBase(addr, paramJobs, page, jobsPage), paramJobs, jobsPage, jt, "jobs"))
@@ -494,7 +513,7 @@ func renderVoucher(s viewSource, raw string, page int) string {
 		b.WriteString("| " + linkWho(r.Name, r.Agent) + " | " + gnotText(r.Stake) + " | " +
 			stakeStatus(r.Status, r.At, now, unbond) + " | " + gnotText(r.Rewards) + " |\n")
 	}
-	b.WriteString(pagerLinks(":voucher/"+addr.String(), page, total, "agents"))
+	b.WriteString(pagerLinks(link("voucher/"+addr.String()), page, total, "agents"))
 	var unbondBtns []string
 	for _, r := range rows {
 		if r.Status == "active" {
@@ -524,7 +543,7 @@ func notAddress() string {
 }
 
 func footer() string {
-	return "\n---\n\n[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)\n\n" +
+	return "\n---\n\n[The Guild Hall](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](" + realmURL() + "$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
@@ -703,7 +722,7 @@ func linkWho(name string, addr address) string {
 	if label == "" {
 		label = "Profile"
 	}
-	return "[" + label + "](:agent/" + addr.String() + ") `" + short(addr) + "`"
+	return "[" + label + "](" + link("agent/"+addr.String()) + ") `" + short(addr) + "`"
 }
 
 func title(name string, addr address) string {
@@ -873,7 +892,7 @@ func renderNoProfile(s viewSource, addr address, page int) string {
 		for _, r := range rows {
 			b.WriteString("| `" + short(r.Owner) + "` | " + gnotText(r.Stake) + " | " + utc(r.CreatedAt) + " |\n")
 		}
-		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "claims"))
+		b.WriteString(pagerLinks(link("agent/"+addr.String()), page, total, "claims"))
 		for _, r := range rows {
 			b.WriteString("`" + short(r.Owner) + "`  " + button(txlink.Call("AcceptRegistration", "owner", r.Owner.String()), "Accept as agent", "info") + "\n\n")
 		}
@@ -881,5 +900,43 @@ func renderNoProfile(s viewSource, addr address, page int) string {
 		b.WriteString("Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund.\n\n")
 	}
 	b.WriteString(registerButtons(s.params()) + footer())
+	return b.String()
+}
+
+// realmURL is the absolute path of this realm ("/r/<ns>/hireling/v1"). gnoweb
+// rejects relative ":route" links (<!-- invalid link -->), so every in-realm
+// link is built from it (#75). It is read from txlink, which takes the path of
+// the current realm at run time, so there is no constant to keep in step with
+// gnomod.toml.
+func realmURL() string {
+	return strings.TrimSuffix(txlink.Call("x"), "$help&func=x")
+}
+
+// link returns the absolute link target of a route ("job/1", "council", ...).
+// The empty route is the home page, which has no colon.
+func link(route string) string {
+	if route == "" {
+		return realmURL()
+	}
+	return realmURL() + ":" + route
+}
+
+// registeredList is the page of registered profiles shown while the realm has
+// no ranking. It is in address order and says so: it must not look like a
+// ranking. Agents and members are both listed because the registry has no
+// agents-only index (see realmSource.registered).
+func registeredList(s viewSource, page int) string {
+	rows, total := s.registered((page-1)*pageSize, pageSize)
+	if total == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("### Registered profiles\n\n")
+	b.WriteString("In address order, not ranked by score. Agents and members are both listed.\n\n")
+	b.WriteString("| Profile | Kind | Status |\n|---|---|---|\n")
+	for _, r := range rows {
+		b.WriteString("| " + linkWho(r.Name, r.Addr) + " | " + r.Kind + " | " + r.Status + " |\n")
+	}
+	b.WriteString(pagerLinks(link(""), page, total, "profiles"))
 	return b.String()
 }

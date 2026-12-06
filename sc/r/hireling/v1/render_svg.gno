@@ -55,6 +55,15 @@ func (d *svgDoc) path(dd, attrs string) {
 	d.b.WriteString("<path d=\"" + dd + "\" " + attrs + "/>")
 }
 
+// logo draws the Hireling mark: the band and its two dots, white, with the
+// same transform (design/logo/hireling-mark.svg, viewBox 0 0 120 120).
+func (d *svgDoc) logo(transform string) {
+	attrs := "fill=\"#FFFFFF\" transform=\"" + transform + "\""
+	d.path(logoPath, attrs)
+	d.circle(15, 15, 15, attrs)
+	d.circle(105, 105, 15, attrs)
+}
+
 // text writes a fixed string. Callers pass only numbers, fixed words and
 // addresses; nothing here escapes.
 func (d *svgDoc) text(x, y int, s, attrs string) {
@@ -114,7 +123,7 @@ func bannerSVG() string {
 		d.circle(n[0], n[1], n[2], "fill=\""+fill+"\"")
 	}
 	d.circle(760, 100, 32, "fill=\"#2233D9\" stroke=\"#8FA2FF\" stroke-width=\"2\"")
-	d.path(logoPath, "fill=\"#FFFFFF\" transform=\"translate(48 56) scale(0.7333)\"")
+	d.logo("translate(48 56) scale(0.7333)")
 	d.text(164, 100, "Hireling", "class=\"w\"")
 	d.text(166, 134, "Deposit-backed trust for Gno", "class=\"t\"")
 	return d.String()
@@ -132,7 +141,7 @@ func scoreSVG(v profileView, p paramsView) string {
 	d.fluted(915, 300, 24, "0.025", "0.05")
 	d.glow(150, 20, []int{220, 160, 110}, []string{"0.07", "0.10", "0.14"})
 	d.rect(40, 36, 36, 36, 10, "fill=\"#2233D9\"")
-	d.path(logoPath, "fill=\"#FFFFFF\" transform=\"translate(48 44) scale(0.1667)\"")
+	d.logo("translate(48 44) scale(0.1667)")
 	d.text(88, 60, "Trust score", "class=\"h\"")
 	d.text(38, 156, itoa(v.Score), "class=\"s\"")
 
@@ -282,7 +291,7 @@ func statsSVG(st homeStats) string {
 	d := newSVG(915, 300, statsStyle)
 	first := [3]string{"At stake", "GNOT locked", gnotNumber(st.TotalStake)}
 	if st.Lite {
-		first = [3]string{"Banned", "agents so far", groupThousands(si(st.Banned))}
+		first = [3]string{"Locked", "GNOT locked in Hireling", gnotNumber(st.Locked)}
 	}
 	cards := [][3]string{
 		first,
@@ -295,7 +304,8 @@ func statsSVG(st homeStats) string {
 	}
 
 	if st.Lite {
-		d.text(20, 276, "Removed after repeated strikes", "class=\"mu n\"")
+		d.text(20, 276, "Stake, escrow, Treasury", "class=\"mu n\"")
+		d.text(20, 168, plural(st.Banned, "agent")+" banned", "class=\"mu n\"")
 	} else {
 		statsStake(d, st)
 	}
@@ -386,8 +396,6 @@ func statsCard(d *svgDoc, k int, c [3]string) {
 	d.circle(x0+186, 20, 90, "class=\""+ak+"\" opacity=\"0.08\"")
 	d.unclip()
 	d.text(x0+20, 38, c[0], "class=\"tx t\"")
-	d.path("M"+si(x0+180)+" 36L"+si(x0+192)+" 24M"+si(x0+183)+" 24L"+si(x0+192)+" 24L"+si(x0+192)+" 33",
-		"class=\"s"+si(k)+"\" stroke-width=\"2\" fill=\"none\"")
 	d.text(x0+20, 74, c[1], "class=\"mu l\"")
 	d.text(x0+18, 124, c[2], "class=\"tx b\"")
 }
@@ -446,7 +454,7 @@ func statsAlt(st homeStats) string {
 	if st.Lite {
 		return plural(st.Profiles, "profile") + ", " + plural(st.Agents, "agent") + " and " + plural(st.Members, "member") + ". " +
 			plural(openJobs(st), "job") + " open now: " + si(st.JobsWaiting) + " waiting, " + si(st.JobsInProgress) + " in progress, " +
-			si(st.JobsDisputed) + " disputed. " + plural(st.Banned, "agent") + " banned. " + gnotText(st.Treasury) + " in the Guild Treasury."
+			si(st.JobsDisputed) + " disputed. " + plural(st.Banned, "agent") + " banned. " + gnotText(st.Locked) + " locked in Hireling. " + gnotText(st.Treasury) + " in the Guild Treasury."
 	}
 	pct := 0
 	if total := st.OwnerStake + st.VoucherStake; total > 0 {

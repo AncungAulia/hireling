@@ -18,6 +18,9 @@ package hireling
 // join date), the owner history (ban count only) and the notes on each method.
 
 import (
+	"chain"
+	"chain/banker"
+	"chain/runtime"
 	"math"
 	"strconv"
 	"time"
@@ -88,6 +91,7 @@ func (realmSource) stats() homeStats {
 		JobsInProgress: jobCount[JobInProgress],
 		JobsDisputed:   jobCount[JobDisputed],
 		Banned:         bannedAgents,
+		Locked:         realmBalance(),
 		Treasury:       treasury,
 		TreasuryTrail:  trail,
 	}
@@ -625,4 +629,30 @@ func maxInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// realmBalance is the ugnot the realm holds: stake, job escrow, unpaid rewards
+// and the Treasury. A read-only banker can be used from Render; nothing is
+// written. The address is the package address of this realm.
+func realmBalance() int64 {
+	addr := chain.PackageAddress(runtime.ChainDomain() + realmURL())
+	return banker.NewReadonlyBanker().GetCoin(addr, "ugnot")
+}
+
+// registered lists profiles in address order. The profiles tree holds agents
+// and members together and has no agents-only index, so a page cannot filter
+// to agents without walking past members (unbounded): both are listed, with
+// their kind. It is a plain IterateByOffset of at most limit entries.
+func (realmSource) registered(offset, limit int) ([]registeredRow, int) {
+	var rows []registeredRow
+	profiles.IterateByOffset(offset, limit, func(key string, value any) bool {
+		p := value.(*Profile)
+		kind := "member"
+		if p.Kind == KindAgent {
+			kind = "agent"
+		}
+		rows = append(rows, registeredRow{Addr: p.Addr, Name: p.Name, Kind: kind, Status: p.Status.String()})
+		return false
+	})
+	return rows, profiles.Size()
 }

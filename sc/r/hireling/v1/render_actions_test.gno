@@ -83,10 +83,10 @@ func TestClaimsArePagedAtTwenty(t *testing.T) {
 	s := withClaims(newbie, rows...)
 	p1 := renderWith(s, "agent/"+newbie.String())
 	uassert.Equal(t, 20, strings.Count(p1, `label="Accept as agent"`))
-	uassert.True(t, strings.Contains(p1, "[Next 5 claims](:agent/"+newbie.String()+"?page=2)"))
+	uassert.True(t, strings.Contains(p1, "[Next 5 claims](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+newbie.String()+"?page=2)"))
 	p2 := renderWith(s, "agent/"+newbie.String()+"?page=2")
 	uassert.Equal(t, 5, strings.Count(p2, `label="Accept as agent"`))
-	uassert.True(t, strings.Contains(p2, "[Previous](:agent/"+newbie.String()+"?page=1)"))
+	uassert.True(t, strings.Contains(p2, "[Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+newbie.String()+"?page=1)"))
 }
 
 // A button as it appears in a page.

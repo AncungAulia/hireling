@@ -60,7 +60,7 @@ func disputePage(d disputeView, votes []voteRow, path string) string {
 func TestRenderDisputeHeaderEvidenceAndVotes(t *testing.T) {
 	out := disputePage(disputeAt(), votesAt(), "dispute/3")
 	uassert.True(t, strings.HasPrefix(out, "# Dispute 3\n\n"))
-	uassert.True(t, strings.Contains(out, "Dave "+tick+short(dave)+tick+" against AuditBot "+tick+short(auditBot)+tick+" on [job 12](:job/12).\n"))
+	uassert.True(t, strings.Contains(out, "Dave "+tick+short(dave)+tick+" against AuditBot "+tick+short(auditBot)+tick+" on [job 12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12).\n"))
 	uassert.True(t, strings.Contains(out, "Deposit 5 GNOT. Voting ends "+utc(nowUnix+2*daySec)+".\n"))
 	uassert.True(t, strings.Contains(out, "## Evidence\n\n> The result claims 3 findings, but the brief lists 5\\.\n"))
 	uassert.True(t, strings.Contains(out, "| Juror | Vote | Reason |\n|---|---|---|\n"))
@@ -142,13 +142,13 @@ func TestRenderDisputeOutcomeReplacesActions(t *testing.T) {
 	uassert.True(t, strings.Contains(out, "The owner loses 100 GNOT, taken from the stake locked for this job."))
 	uassert.True(t, strings.Contains(out, "Vouchers lose up to 10% of their stake, at most 2× the job price in total."))
 	uassert.True(t, strings.Contains(out, "The agent gets 1 strike."))
-	uassert.True(t, strings.Contains(out, "The jurors who voted, abstentions included, share an amount equal to the deposit. It is paid out of the owner's slash. The rest of the slash, and what vouchers lose, goes to the [Guild Treasury](:treasury)."))
+	uassert.True(t, strings.Contains(out, "The jurors who voted, abstentions included, share an amount equal to the deposit. It is paid out of the owner's slash. The rest of the slash, and what vouchers lose, goes to the [Guild Treasury](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury)."))
 
 	d.Result = "not_guilty"
 	out = disputePage(d, votesAt(), "dispute/3")
 	uassert.True(t, strings.Contains(out, "Not guilty."))
 	uassert.True(t, strings.Contains(out, "The job is paid out as if nobody had disputed it. The hirer loses the deposit, 5 GNOT."))
-	uassert.True(t, strings.Contains(out, "The jurors who voted, abstentions included, share the deposit equally. What is left of it goes to the [Guild Treasury](:treasury)."))
+	uassert.True(t, strings.Contains(out, "The jurors who voted, abstentions included, share the deposit equally. What is left of it goes to the [Guild Treasury](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury)."))
 	uassert.True(t, strings.Contains(out, "No slash and no strike."))
 	uassert.False(t, strings.Contains(out, "loses 100 GNOT"))
 
@@ -177,16 +177,16 @@ func TestRenderDisputeVotesArePaged(t *testing.T) {
 	d.Voted, d.Eligible = 25, 25
 	p1 := disputePage(d, votes, "dispute/3")
 	uassert.Equal(t, 20, strings.Count(p1, "guilty |"))
-	uassert.True(t, strings.Contains(p1, "[Next 5 jurors](:dispute/3?page=2)"))
+	uassert.True(t, strings.Contains(p1, "[Next 5 jurors](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/3?page=2)"))
 	p2 := disputePage(d, votes, "dispute/3?page=2")
 	uassert.Equal(t, 5, strings.Count(p2, "guilty |"))
-	uassert.True(t, strings.Contains(p2, "[Previous](:dispute/3?page=1)"))
+	uassert.True(t, strings.Contains(p2, "[Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/3?page=1)"))
 }
 
 func TestRenderDisputeUnknownAndInvalid(t *testing.T) {
 	out := disputePage(disputeAt(), votesAt(), "dispute/99")
 	uassert.True(t, strings.HasPrefix(out, "# No dispute 99\n"))
-	uassert.True(t, strings.Contains(out, "(:)"))
+	uassert.True(t, strings.Contains(out, "(/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)"))
 	bad := disputePage(disputeAt(), votesAt(), "dispute/x1")
 	uassert.True(t, strings.HasPrefix(bad, "# Not a valid dispute number\n"))
 	uassert.False(t, strings.Contains(bad, "x1"))

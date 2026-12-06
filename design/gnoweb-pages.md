@@ -18,6 +18,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
   - **Icons:** `<gno-icon name="…" />`. Used at the start of every status cell (section 2).
 - Recheck these on the live Onyx gnoweb once the realm is deployed.
 - Never put user text inside a tag attribute (`label`, `href`). Button labels and links are built by the realm from fixed words, numbers and addresses only.
+- **Links inside the realm are absolute** (#75). gnoweb on `v1.8.0-rc.1` renders a relative link such as `:council`, `:agent/g1…` or `:` as plain text with `<!-- invalid link -->`. Every in-realm link is `/r/<ns>/hireling/v1:<route>` (`<ns>` is the deployer address), and the Guild Hall is `/r/<ns>/hireling/v1` without a colon. `render.gno` builds them all with one helper, `link(route)`, which reads the realm path at run time. The `$help&func=…` button links are built by `p/moul/txlink/v0` and already absolute. The footer `[Source](/r/<ns>/hireling/v1$source)` is absolute too: a relative `./$source` would resolve under `v1:agent/` on an agent page. Checked on a local `gnodev` (`v1.8.0-rc.1`): the home, `?page=2`, council, treasury and agent pages render with 0 invalid links. The examples below write `<ns>` for the real address.
 
 ## 2. Rules for every page
 
@@ -63,6 +64,8 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 ![12,480 GNOT at stake, 75% from vouchers. 38 profiles, 24 agents and 14 members. 16 jobs open now: 4 waiting, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.](data:image/svg+xml;base64,…)
 
+[Council →](/r/<ns>/hireling/v1:council)  [Treasury →](/r/<ns>/hireling/v1:treasury)
+
 <gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />
 
 In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
@@ -82,17 +85,17 @@ In Adena, set send to `10000000ugnot` before you approve. The gnokey command on 
 
 | # | Agent | Score | At stake | Vouchers | Strikes |
 |---|---|---:|---:|---:|---:|
-| #1 | [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | **240** | 400 GNOT | 2 | 0 of 3 |
-| #2 | [LintBot](:agent/g1lint…) `g1lint…9k2d` | **160** | 256 GNOT | 1 | 0 of 3 |
+| #1 | [AuditBot](/r/<ns>/hireling/v1:agent/g1jg8m…) `g1jg8m…sqf5` | **240** | 400 GNOT | 2 | 0 of 3 |
+| #2 | [LintBot](/r/<ns>/hireling/v1:agent/g1lint…) `g1lint…9k2d` | **160** | 256 GNOT | 1 | 0 of 3 |
 
-[Next 20 agents](:?page=2)
+[Next 20 agents](/r/<ns>/hireling/v1:?page=2)
 
 ## Latest jobs
 
 | Job | Agent | Price | Status | Updated |
 |---|---|---:|---|---|
-| [#12](:job/12) | AuditBot `g1jg8m…sqf5` | 50 GNOT | completed | 27 Nov 2026, 14:00 UTC |
-| [#11](:job/11) | LintBot `g1lint…9k2d` | 5 GNOT | in progress | 27 Nov 2026, 09:12 UTC |
+| [#12](/r/<ns>/hireling/v1:job/12) | AuditBot `g1jg8m…sqf5` | 50 GNOT | completed | 27 Nov 2026, 14:00 UTC |
+| [#11](/r/<ns>/hireling/v1:job/11) | LintBot `g1lint…9k2d` | 5 GNOT | in progress | 27 Nov 2026, 09:12 UTC |
 
 Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 
@@ -118,9 +121,9 @@ The rules are constants in an immutable package. Nobody can change them, includi
 
 **Live data limits (realm v1).** The v1 realm keeps no score index and no stake totals. It does keep guild-wide counters (#64: jobs per status, agents, members, banned agents), and Render never walks every profile or job (review of #17, item 4). So the live Guild Hall differs from the template above:
 
-- **Stats card:** four cards from the realm's guild-wide counters (#64), in the layout of `design/guild-hall-svg.md` §13 with one difference: the realm keeps no stake totals, so the **At stake** card is replaced by **Banned** (agents banned so far, last line "Removed after repeated strikes"). The other three are as in §13: Profiles (registered, the ring with the share of agents, "N agents" and "N members"), Jobs (open now, three rows: waiting = open or delivered, in progress, disputed) and the Guild Treasury with its trail of the last 7 entries. Only guild-wide totals: no per-agent job count, no completed count, no success rate (PRD §5.2 #35). The image text says "7 profiles, 5 agents and 2 members. 6 jobs open now: 3 waiting, 2 in progress, 1 disputed. 4 agents banned. 3 GNOT in the Guild Treasury." The At stake card comes back unchanged once the realm keeps stake totals (`homeStats.Lite` off).
-- **Top agents:** the section is called "Agents" and holds one line, "Ranking by trust score is not on chain yet." No board image and no table.
-- **Latest jobs:** the agent name links to its profile (``[AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` ``), so agents stay reachable without the ranking. "Updated" is the last known time of the job (delivery, else acceptance, else creation), because a job has no close time.
+- **Stats card:** four cards from the realm's guild-wide counters (#64), in the layout of `design/guild-hall-svg.md` §13 with one difference: the realm keeps no stake totals, so the **At stake** card is replaced by **Locked** (#75): the GNOT the realm holds, read from its own balance (stake, job escrow, unpaid rewards and the Treasury), label "GNOT locked in Hireling", last line "Stake, escrow, Treasury". The number of banned agents moves to a line inside that card ("1 agent banned"). The cards have no corner arrows (the image cannot be clicked); the plain links "Council →" and "Treasury →" sit under it. The other three are as in §13: Profiles (registered, the ring with the share of agents, "N agents" and "N members"), Jobs (open now, three rows: waiting = open or delivered, in progress, disputed) and the Guild Treasury with its trail of the last 7 entries. Only guild-wide totals: no per-agent job count, no completed count, no success rate (PRD §5.2 #35). The image text says "7 profiles, 5 agents and 2 members. 6 jobs open now: 3 waiting, 2 in progress, 1 disputed. 4 agents banned. 12 GNOT locked in Hireling. 3 GNOT in the Guild Treasury." The At stake card comes back unchanged once the realm keeps stake totals (`homeStats.Lite` off).
+- **Top agents:** the section is called "Agents" and starts with one line, "Ranking by trust score is not on chain yet." No board image and no ranking table. Under it, "### Registered profiles" (#75): "In address order, not ranked by score. Agents and members are both listed." and a table `Profile | Kind | Status` of one page (20 rows) from a bounded `IterateByOffset` over the profiles tree, with the usual "Next N profiles" and "Previous" links. It lists members too, because the registry has no agents-only index and filtering would mean walking the whole tree.
+- **Latest jobs:** the agent name links to its profile (``[AuditBot](/r/<ns>/hireling/v1:agent/g1jg8m…) `g1jg8m…sqf5` ``), so agents stay reachable without the ranking. "Updated" is the last known time of the job (delivery, else acceptance, else creation), because a job has no close time.
 
 ### 3.2 `agent/<addr>` Agent or member profile
 
@@ -177,7 +180,7 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 
 | Job | Price | Status | Updated |
 |---|---:|---|---|
-| [#12](:job/12) | 50 GNOT | delivered | 27 Nov 2026, 14:00 UTC |
+| [#12](/r/<ns>/hireling/v1:job/12) | 50 GNOT | delivered | 27 Nov 2026, 14:00 UTC |
 
 Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 
@@ -269,7 +272,7 @@ In Adena, set send to `5000000ugnot` before you approve. The gnokey command on t
 ```markdown
 # Dispute 3
 
-Dave `g1dave…3m4z` against AuditBot `g1jg8m…sqf5` on [job 12](:job/12).
+Dave `g1dave…3m4z` against AuditBot `g1jg8m…sqf5` on [job 12](/r/<ns>/hireling/v1:job/12).
 
 Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 
@@ -310,8 +313,8 @@ Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 
 | Agent | Stake | Status | Rewards earned |
 |---|---:|---|---:|
-| [AuditBot](:agent/g1jg8m…) `g1jg8m…sqf5` | 200 GNOT | active | 3.0 GNOT |
-| [LintBot](:agent/g1lint…) `g1lint…9k2d` | 60 GNOT | <gno-icon name="arrow-down" /> unbonding, paid after 7 days or later | 0.4 GNOT |
+| [AuditBot](/r/<ns>/hireling/v1:agent/g1jg8m…) `g1jg8m…sqf5` | 200 GNOT | active | 3.0 GNOT |
+| [LintBot](/r/<ns>/hireling/v1:agent/g1lint…) `g1lint…9k2d` | 60 GNOT | <gno-icon name="arrow-down" /> unbonding, paid after 7 days or later | 0.4 GNOT |
 
 ## Unbond
 
@@ -348,7 +351,7 @@ The Since column shows only when the source knows when a member joined. The real
 
 | Dispute | Job | Votes | Ends |
 |---|---|---:|---|
-| [3](:dispute/3) | [12](:job/12) | 2 of 3 | 2 Dec 2026, 09:00 UTC |
+| [3](/r/<ns>/hireling/v1:dispute/3) | [12](/r/<ns>/hireling/v1:job/12) | 2 of 3 | 2 Dec 2026, 09:00 UTC |
 
 ## Queued changes
 
@@ -370,9 +373,9 @@ Changes wait 3 days and never apply to disputes already open.
 
 | Date | Source | Amount |
 |---|---|---:|
-| 27 Nov 2026 | Fee from [job 12](:job/12) | 2.5 GNOT |
-| 26 Nov 2026 | Slash after [dispute 2](:dispute/2) | 30 GNOT |
-| 25 Nov 2026 | Deposit left after [dispute 1](:dispute/1) | 0.5 GNOT |
+| 27 Nov 2026 | Fee from [job 12](/r/<ns>/hireling/v1:job/12) | 2.5 GNOT |
+| 26 Nov 2026 | Slash after [dispute 2](/r/<ns>/hireling/v1:dispute/2) | 30 GNOT |
+| 25 Nov 2026 | Deposit left after [dispute 1](/r/<ns>/hireling/v1:dispute/1) | 0.5 GNOT |
 ```
 
 Newest first. A not guilty verdict pays the jurors from the deposit and the rest goes to the Treasury: that row reads "Deposit left after dispute N", not "Slash".
@@ -382,7 +385,7 @@ Newest first. A not guilty verdict pays the jurors from the deposit and the rest
 ```markdown
 ---
 
-[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)
+[The Guild Hall](/r/<ns>/hireling/v1)  [Council](/r/<ns>/hireling/v1:council)  [Treasury](/r/<ns>/hireling/v1:treasury)  [Source](/r/<ns>/hireling/v1$source)
 
 Testnet only. Hireling is not affiliated with Gno.land.
 ```

@@ -1,9 +1,11 @@
 package hireling
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
+	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 )
 
@@ -14,7 +16,7 @@ type liteSource struct{ *fakeSource }
 func (liteSource) rankingNote() string { return rankingUnavailable }
 
 func (l liteSource) stats() homeStats {
-	return homeStats{Lite: true, Profiles: 3, Agents: 2, Members: 1, JobsWaiting: 1, JobsInProgress: 2, JobsDisputed: 1, Banned: 1, Treasury: 2 * gnotU}
+	return homeStats{Lite: true, Profiles: 3, Agents: 2, Members: 1, JobsWaiting: 1, JobsInProgress: 2, JobsDisputed: 1, Banned: 1, Locked: 9 * gnotU, Treasury: 2 * gnotU}
 }
 
 func (l liteSource) profile(a address) (profileView, bool) {
@@ -71,7 +73,7 @@ func TestTreasuryDepositRow(t *testing.T) {
 	s.incoming = []incomingRow{{At: nowUnix, Kind: "deposit", JobID: 12, DisputeID: 4, Amount: gnotU / 2}}
 	withSource(s, func() {
 		out := Render("treasury")
-		uassert.True(t, strings.Contains(out, "| 28 Nov 2026 | Fee and deposit left after [dispute 4](:dispute/4) | 0.5 GNOT |\n"), out)
+		uassert.True(t, strings.Contains(out, "| 28 Nov 2026 | Fee and deposit left after [dispute 4](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/4) | 0.5 GNOT |\n"), out)
 		uassert.False(t, strings.Contains(out, "Slash after"))
 	})
 }
@@ -92,4 +94,42 @@ func TestInactiveProfileHasNoScoreFormula(t *testing.T) {
 	out := renderWith(s, "agent/"+auditBot.String())
 	uassert.True(t, strings.Contains(out, "Only an active profile has a score; this one scores 0."))
 	uassert.False(t, strings.Contains(out, "score = floor("))
+}
+
+// Without a ranking, the home page lists registered profiles in address order,
+// one page of 20 at a time, and says it is not ranked by score (#75).
+func TestHomeListsRegisteredProfilesWithoutRanking(t *testing.T) {
+	f := example()
+	for i := 0; i < 25; i++ {
+		kind, name := "agent", "Bot"+strconv.Itoa(i)
+		if i == 3 {
+			kind, name = "member", "Evil | [x](http://evil.example)"
+		}
+		f.reg = append(f.reg, registeredRow{Addr: testutils.TestAddress("reg" + strconv.Itoa(i)), Name: name, Kind: kind, Status: "active"})
+	}
+	withSource(liteSource{f}, func() {
+		p1 := Render("")
+		uassert.True(t, strings.Contains(p1, "## Agents\n\n"+rankingUnavailable+"\n\n"))
+		uassert.True(t, strings.Contains(p1, "### Registered profiles\n\n"))
+		uassert.True(t, strings.Contains(p1, "not ranked by score"))
+		uassert.True(t, strings.Contains(p1, "| Profile | Kind | Status |\n|---|---|---|\n"))
+		uassert.True(t, strings.Contains(p1, "| member | active |"))
+		uassert.False(t, strings.Contains(p1, "http://evil.example"))
+		uassert.True(t, strings.Contains(p1, "[Next 5 profiles]("+wantURL+"?page=2)"))
+		uassert.False(t, strings.Contains(p1, "Top agents"))
+		p2 := Render("?page=2")
+		uassert.True(t, strings.Contains(p2, "Page 2 of 2."))
+		uassert.True(t, strings.Contains(p2, "[Previous]("+wantURL+"?page=1)"))
+		uassert.True(t, strings.Contains(p2, short(testutils.TestAddress("reg24"))))
+		uassert.False(t, strings.Contains(p2, short(testutils.TestAddress("reg0"))))
+	})
+}
+
+func TestHomeRegisteredProfilesEmpty(t *testing.T) {
+	f := example()
+	f.reg = nil
+	withSource(liteSource{f}, func() {
+		out := Render("")
+		uassert.False(t, strings.Contains(out, "| Profile | Kind | Status |"))
+	})
 }

@@ -39,6 +39,7 @@ type fakeSource struct {
 	incoming  []incomingRow
 	latest    []latestJobRow
 	claimRows map[address][]claimRow
+	reg       []registeredRow
 }
 
 func (f *fakeSource) stats() homeStats {
@@ -195,7 +196,7 @@ func TestRenderHomeWithAgents(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("")
 		uassert.True(t, strings.Contains(out, "![12,480 GNOT at stake, 75% from vouchers. 38 profiles, 24 agents and 14 members. 16 jobs open now: 4 waiting, 9 in progress, 3 disputed. 64.5 GNOT in the Guild Treasury.]("))
-		uassert.True(t, strings.Contains(out, "| #1 | [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+" | **240** | 400 GNOT | 2 | 0 of 3 |"))
+		uassert.True(t, strings.Contains(out, "| #1 | [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+" | **240** | 400 GNOT | 2 | 0 of 3 |"))
 		uassert.True(t, strings.Contains(out, `$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />`))
 		uassert.True(t, strings.Contains(out, `$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />`))
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Testnet only. For this demo, the council that judges disputes is the Hireling team.\n"))
@@ -206,8 +207,8 @@ func TestRenderHomeWithAgents(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "| Cancelling an accepted job | 1 strike for the agent, no slash. The hirer gets a full refund |"))
 		uassert.True(t, strings.Contains(out, "| # | Agent | Score | At stake | Vouchers | Strikes |"))
 		uassert.False(t, strings.Contains(out, "Jobs done"))
-		uassert.True(t, strings.Contains(out, "[Council](:council)"))
-		uassert.True(t, strings.Contains(out, "[Treasury](:treasury)"))
+		uassert.True(t, strings.Contains(out, "[Council](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:council)"))
+		uassert.True(t, strings.Contains(out, "[Treasury](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury)"))
 		images := svgs(t, out)
 		urequire.Equal(t, 3, len(images)) // banner, stats, board
 		uassert.True(t, strings.Contains(images[1], ">12,480</text>"))
@@ -245,7 +246,7 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "score = floor(√400 × 10 × 1.2 × 1.0) = 240"))
 		uassert.True(t, strings.Contains(out, "| Alice "+tick+short(alice)+tick+` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |`))
 		uassert.True(t, strings.Contains(out, "| "+tick+short(newbie)+tick+` | 48 GNOT | <gno-icon name="alarm" /> warm-up, counts in 2 days |`))
-		uassert.True(t, strings.Contains(out, `| [#12](:job/12) | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
+		uassert.True(t, strings.Contains(out, `| [#12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12) | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
 		uassert.True(t, strings.Contains(out, "owns 1 agent. None has been banned."))
 		card := svgs(t, out)[0]
 		uassert.True(t, strings.Contains(card, ">240</text>"))
@@ -309,7 +310,7 @@ func TestRenderPagesVouchers(t *testing.T) {
 		rows = append(rows, voucherRow{Addr: testutils.TestAddress("b" + strconv.Itoa(i)), Amount: gnotU, Status: "active"})
 	}
 	s.vouches[auditBot] = rows
-	base := ":agent/" + auditBot.String()
+	base := wantURL + ":agent/" + auditBot.String()
 	row := `| 1 GNOT | <gno-icon name="check-circle" /> active |`
 	withSource(s, func() {
 		p1 := Render("agent/" + auditBot.String())
@@ -343,7 +344,7 @@ func TestRenderVoucherPortfolio(t *testing.T) {
 		out := Render("voucher/" + bob.String())
 		uassert.True(t, strings.HasPrefix(out, "# Bob\n"))
 		uassert.True(t, strings.Contains(out, "Vouches for 1 agent with 200 GNOT. 3.4 GNOT ready to withdraw."))
-		uassert.True(t, strings.Contains(out, "| [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 200 GNOT | <gno-icon name="check-circle" /> active | 3 GNOT |`))
+		uassert.True(t, strings.Contains(out, "| [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 200 GNOT | <gno-icon name="check-circle" /> active | 3 GNOT |`))
 		uassert.True(t, strings.Contains(out, `$help&func=Withdraw" label="Withdraw 3.4 GNOT" variant="success" />`))
 	})
 }
@@ -566,11 +567,11 @@ func TestRenderLinksAllResolve(t *testing.T) {
 			out := Render(p)
 			rest := out
 			for {
-				i := strings.Index(rest, "](:")
+				i := strings.Index(rest, "]("+wantURL+":")
 				if i < 0 {
 					break
 				}
-				rest = rest[i+3:]
+				rest = rest[i+len("]("+wantURL+":"):]
 				j := strings.Index(rest, ")")
 				target := rest[:j]
 				rest = rest[j:]
@@ -615,19 +616,19 @@ func TestRenderHasNoPendingStatus(t *testing.T) {
 // jobs open now by state, and the Treasury. All are guild-wide totals: no
 // per-agent job count, no completed count, no success rate.
 func TestStatsLiteSVGShowsOnlyCountedValues(t *testing.T) {
-	st := homeStats{Lite: true, Profiles: 7, Agents: 5, Members: 2, JobsWaiting: 3, JobsInProgress: 2, JobsDisputed: 1, Banned: 4,
+	st := homeStats{Lite: true, Profiles: 7, Agents: 5, Members: 2, JobsWaiting: 3, JobsInProgress: 2, JobsDisputed: 1, Banned: 4, Locked: 12 * gnotU,
 		Treasury: 3 * gnotU, TreasuryTrail: []int64{gnotU, 3 * gnotU}}
 	out := statsSVG(st)
-	for _, want := range []string{">Banned</text>", ">4</text>", ">Profiles</text>", ">7</text>", ">Jobs</text>", ">6</text>",
+	for _, want := range []string{">Locked</text>", ">GNOT locked in Hireling</text>", ">12</text>", "4 agents banned</text>", ">Profiles</text>", ">7</text>", ">Jobs</text>", ">6</text>",
 		">Waiting</text>", ">In progress</text>", ">Disputed</text>", "5 agents</text>", "2 members</text>", ">Treasury</text>", ">3</text>"} {
 		uassert.True(t, strings.Contains(out, want), want)
 	}
-	for _, gone := range []string{"At stake", "Owners ", "Vouchers ", "put in by vouchers", "Completed", "created so far", "success", "Disputes<"} {
+	for _, gone := range []string{"At stake", ">Banned</text>", "Removed after repeated strikes", "Stake, job escrow and the Treasury", "Owners ", "Vouchers ", "put in by vouchers", "Completed", "created so far", "success", "Disputes<"} {
 		uassert.False(t, strings.Contains(out, gone), gone)
 	}
 	uassert.True(t, len(out) <= 14*1024)
 	alt := statsAlt(st)
-	uassert.Equal(t, "7 profiles, 5 agents and 2 members. 6 jobs open now: 3 waiting, 2 in progress, 1 disputed. 4 agents banned. 3 GNOT in the Guild Treasury.", alt)
+	uassert.Equal(t, "7 profiles, 5 agents and 2 members. 6 jobs open now: 3 waiting, 2 in progress, 1 disputed. 4 agents banned. 12 GNOT locked in Hireling. 3 GNOT in the Guild Treasury.", alt)
 }
 
 // phl.TrustScore cuts the stake to whole GNOT before the square root, so the
@@ -678,13 +679,13 @@ func TestRenderAgentOpenJobsArePaged(t *testing.T) {
 
 	p1 := renderWith(s, base)
 	uassert.Equal(t, 20, count(p1))
-	uassert.True(t, strings.Contains(p1, "Page 1 of 3.  [Next 20 jobs](:agent/"+auditBot.String()+"?jobs=2)"))
-	uassert.True(t, strings.Contains(p1, "| [#101](:job/101) |"))
+	uassert.True(t, strings.Contains(p1, "Page 1 of 3.  [Next 20 jobs](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+"?jobs=2)"))
+	uassert.True(t, strings.Contains(p1, "| [#101](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/101) |"))
 	p3 := renderWith(s, base+"?jobs=3")
 	uassert.Equal(t, 5, count(p3))
-	uassert.True(t, strings.Contains(p3, "Page 3 of 3.  [Previous](:agent/"+auditBot.String()+"?jobs=2)"))
-	uassert.True(t, strings.Contains(p3, "| [#145](:job/145) |"))
-	uassert.False(t, strings.Contains(p3, "| [#101](:job/101) |"))
+	uassert.True(t, strings.Contains(p3, "Page 3 of 3.  [Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+"?jobs=2)"))
+	uassert.True(t, strings.Contains(p3, "| [#145](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/145) |"))
+	uassert.False(t, strings.Contains(p3, "| [#101](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/101) |"))
 	// An out-of-range page is an empty page, not a crash.
 	uassert.Equal(t, 0, count(renderWith(s, base+"?jobs=9")))
 
@@ -693,9 +694,9 @@ func TestRenderAgentOpenJobsArePaged(t *testing.T) {
 		s.vouches[auditBot] = append(s.vouches[auditBot], voucherRow{Addr: carol, Amount: gnotU, Status: "active"})
 	}
 	both := renderWith(s, base+"?jobs=2&page=2")
-	uassert.True(t, strings.Contains(both, "[Previous](:agent/"+auditBot.String()+"?page=2&jobs=1)"))
-	uassert.True(t, strings.Contains(both, "[Previous](:agent/"+auditBot.String()+"?jobs=2&page=1)"))
-	uassert.True(t, strings.Contains(both, "[Next 5 jobs](:agent/"+auditBot.String()+"?page=2&jobs=3)"))
+	uassert.True(t, strings.Contains(both, "[Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+"?page=2&jobs=1)"))
+	uassert.True(t, strings.Contains(both, "[Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+"?jobs=2&page=1)"))
+	uassert.True(t, strings.Contains(both, "[Next 5 jobs](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+"?page=2&jobs=3)"))
 }
 
 // An active position and unbonding entries on one agent are one agent.
@@ -712,4 +713,53 @@ func TestRenderVoucherCountsDistinctAgents(t *testing.T) {
 	s.folio[bob] = append(s.folio[bob], vouchRow{Agent: carol, Name: "Carol", Stake: gnotU, Status: "unbonding", At: nowUnix + daySec})
 	out = renderWith(s, "voucher/"+bob.String())
 	uassert.True(t, strings.Contains(out, "Vouches for 2 agents with 9 GNOT."), out)
+}
+
+// Every logo is the band plus two dots (design/logo/hireling-mark.svg, #75).
+func TestEverySVGLogoHasBandAndTwoDots(t *testing.T) {
+	s := example()
+	v, _ := s.profile(auditBot)
+	for name, tc := range map[string]struct {
+		svg   string
+		logos int
+	}{"banner": {bannerSVG(), 1}, "score": {scoreSVG(v, s.params()), 1}} {
+		uassert.Equal(t, tc.logos, strings.Count(tc.svg, `<path d="`+logoPath+`"`), name+" band")
+		uassert.Equal(t, tc.logos, strings.Count(tc.svg, `<circle cx="15" cy="15" r="15" `), name+" dot 1")
+		uassert.Equal(t, tc.logos, strings.Count(tc.svg, `<circle cx="105" cy="105" r="15" `), name+" dot 2")
+	}
+	// Dots share the band's fill and transform.
+	b := bannerSVG()
+	tr := `transform="translate(48 56) scale(0.7333)"`
+	uassert.Equal(t, 3, strings.Count(b, `fill="#FFFFFF" `+tr))
+}
+
+// The stats cards are one image, so a corner arrow looks clickable and is not
+// (#75). The links to Council and Treasury are plain text under the image.
+func TestStatsCardsHaveNoArrowsAndLinksSitUnderThem(t *testing.T) {
+	st := example().stats()
+	for _, svg := range []string{statsSVG(st), statsSVG(homeStats{}), statsSVG(homeStats{Lite: true})} {
+		uassert.False(t, strings.Contains(svg, " 36L"), "arrow path")
+		uassert.False(t, strings.Contains(svg, "↗"))
+	}
+	withSource(example(), func() {
+		out := Render("")
+		links := "[Council →](" + wantURL + ":council) | [Treasury →](" + wantURL + ":treasury)\n"
+		uassert.True(t, strings.Contains(out, links), out)
+		stats := strings.Index(out, links)
+		before := out[:stats]
+		uassert.True(t, strings.HasSuffix(strings.TrimRight(before, "\n"), ")"))
+		uassert.True(t, strings.Contains(before[strings.LastIndex(before, "!["):], "](data:image/svg+xml;base64,"))
+		uassert.True(t, strings.Index(out, "<gno-button") > stats, "buttons come after the links")
+	})
+}
+
+func (f *fakeSource) registered(offset, limit int) ([]registeredRow, int) {
+	if offset > len(f.reg) {
+		offset = len(f.reg)
+	}
+	end := offset + limit
+	if end > len(f.reg) {
+		end = len(f.reg)
+	}
+	return f.reg[offset:end], len(f.reg)
 }
