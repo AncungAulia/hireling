@@ -286,7 +286,7 @@ func renderHome(s viewSource, page int) string {
 			b.WriteString(image(boardAlt(top), boardSVG(top)) + "\n\n")
 		}
 		limit := s.params().StrikeLimit
-		b.WriteString("| # | Agent | Score | At stake | Vouchers | Strikes |\n|---|---|---:|---:|---:|---:|\n")
+		b.WriteString("| # | Agent | Score | At stake | Vouchers counted | Strikes |\n|---|---|---:|---:|---:|---:|\n")
 		for i, r := range rows {
 			rank := (page-1)*pageSize + i + 1
 			b.WriteString("| #" + strconv.Itoa(rank) + " | " + linkWho(r.Name, r.Addr) + " | **" + itoa(r.Score) + "** | " +
