@@ -113,6 +113,14 @@ type claimRow struct {
 	CreatedAt int64 // unix
 }
 
+// registeredRow is one line of the registered profiles list on the home page.
+type registeredRow struct {
+	Addr   address
+	Name   string
+	Kind   string // "agent" | "member"
+	Status string // "active" | "inactive" | "banned"
+}
+
 type nameAddr struct {
 	Name string
 	Addr address
@@ -166,6 +174,9 @@ type paramsView struct {
 type viewSource interface {
 	stats() homeStats
 	topAgents(offset, limit int) ([]agentRow, int)
+	// registered lists profiles (agents and members) in address order, not
+	// ranked. It is a bounded page of the registry, so it needs no score index.
+	registered(offset, limit int) ([]registeredRow, int)
 	profile(addr address) (profileView, bool)
 	vouchers(addr address, offset, limit int) ([]voucherRow, int)
 	jobsOf(addr address, offset, limit int) ([]jobRow, int)
@@ -196,6 +207,7 @@ type emptySource struct{}
 
 func (emptySource) stats() homeStats                               { return homeStats{} }
 func (emptySource) topAgents(int, int) ([]agentRow, int)           { return nil, 0 }
+func (emptySource) registered(int, int) ([]registeredRow, int)     { return nil, 0 }
 func (emptySource) profile(address) (profileView, bool)            { return profileView{}, false }
 func (emptySource) vouchers(address, int, int) ([]voucherRow, int) { return nil, 0 }
 func (emptySource) jobsOf(address, int, int) ([]jobRow, int)       { return nil, 0 }
@@ -262,6 +274,7 @@ func renderHome(s viewSource, page int) string {
 	rows, total := s.topAgents((page-1)*pageSize, pageSize)
 	if note := s.rankingNote(); note != "" {
 		b.WriteString("## Agents\n\n" + note + "\n\n")
+		b.WriteString(registeredList(s, page))
 	} else if b.WriteString("## Top agents\n\n"); total == 0 {
 		b.WriteString("No agents yet. Register one and it shows here once it has stake.\n\n")
 	} else {
@@ -906,4 +919,24 @@ func link(route string) string {
 		return realmURL()
 	}
 	return realmURL() + ":" + route
+}
+
+// registeredList is the page of registered profiles shown while the realm has
+// no ranking. It is in address order and says so: it must not look like a
+// ranking. Agents and members are both listed because the registry has no
+// agents-only index (see realmSource.registered).
+func registeredList(s viewSource, page int) string {
+	rows, total := s.registered((page-1)*pageSize, pageSize)
+	if total == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("### Registered profiles\n\n")
+	b.WriteString("In address order, not ranked by score. Agents and members are both listed.\n\n")
+	b.WriteString("| Profile | Kind | Status |\n|---|---|---|\n")
+	for _, r := range rows {
+		b.WriteString("| " + linkWho(r.Name, r.Addr) + " | " + r.Kind + " | " + r.Status + " |\n")
+	}
+	b.WriteString(pagerLinks(link(""), page, total, "profiles"))
+	return b.String()
 }

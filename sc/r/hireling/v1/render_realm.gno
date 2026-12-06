@@ -638,3 +638,21 @@ func realmBalance() int64 {
 	addr := chain.PackageAddress(runtime.ChainDomain() + realmURL())
 	return banker.NewReadonlyBanker().GetCoin(addr, "ugnot")
 }
+
+// registered lists profiles in address order. The profiles tree holds agents
+// and members together and has no agents-only index, so a page cannot filter
+// to agents without walking past members (unbounded): both are listed, with
+// their kind. It is a plain IterateByOffset of at most limit entries.
+func (realmSource) registered(offset, limit int) ([]registeredRow, int) {
+	var rows []registeredRow
+	profiles.IterateByOffset(offset, limit, func(key string, value any) bool {
+		p := value.(*Profile)
+		kind := "member"
+		if p.Kind == KindAgent {
+			kind = "agent"
+		}
+		rows = append(rows, registeredRow{Addr: p.Addr, Name: p.Name, Kind: kind, Status: p.Status.String()})
+		return false
+	})
+	return rows, profiles.Size()
+}

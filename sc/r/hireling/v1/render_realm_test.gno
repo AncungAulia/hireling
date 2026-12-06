@@ -548,3 +548,17 @@ func TestRealmStatsLockedIsTheRealmBalance(cur realm, t *testing.T) {
 	// Not the Treasury, not staked: the card says locked, never staked.
 	uassert.False(t, strings.Contains(strings.ToLower(statsSVG(st)), "staked"))
 }
+
+// The home page lists registered profiles from the real registry, a bounded
+// page of the profiles tree in address order (#75).
+func TestRealmRenderHomeListsRegisteredProfiles(cur realm, t *testing.T) {
+	disputeSetup(cur) // alice owns auditbot
+	urequire.True(t, profiles.Size() >= 1)
+	home := Render("")
+	has(t, home, "### Registered profiles\n\n")
+	has(t, home, "| Profile | Kind | Status |\n|---|---|---|\n")
+	has(t, home, "| [AuditBot]("+wantURL+":agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+" | agent | active |")
+	rows, total := realmSource{}.registered(0, pageSize)
+	uassert.Equal(t, profiles.Size(), total)
+	uassert.True(t, len(rows) <= pageSize)
+}

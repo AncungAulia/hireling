@@ -39,6 +39,7 @@ type fakeSource struct {
 	incoming  []incomingRow
 	latest    []latestJobRow
 	claimRows map[address][]claimRow
+	reg       []registeredRow
 }
 
 func (f *fakeSource) stats() homeStats {
@@ -309,7 +310,7 @@ func TestRenderPagesVouchers(t *testing.T) {
 		rows = append(rows, voucherRow{Addr: testutils.TestAddress("b" + strconv.Itoa(i)), Amount: gnotU, Status: "active"})
 	}
 	s.vouches[auditBot] = rows
-	base := wantURL+":agent/" + auditBot.String()
+	base := wantURL + ":agent/" + auditBot.String()
 	row := `| 1 GNOT | <gno-icon name="check-circle" /> active |`
 	withSource(s, func() {
 		p1 := Render("agent/" + auditBot.String())
@@ -750,4 +751,15 @@ func TestStatsCardsHaveNoArrowsAndLinksSitUnderThem(t *testing.T) {
 		uassert.True(t, strings.Contains(before[strings.LastIndex(before, "!["):], "](data:image/svg+xml;base64,"))
 		uassert.True(t, strings.Index(out, "<gno-button") > stats, "buttons come after the links")
 	})
+}
+
+func (f *fakeSource) registered(offset, limit int) ([]registeredRow, int) {
+	if offset > len(f.reg) {
+		offset = len(f.reg)
+	}
+	end := offset + limit
+	if end > len(f.reg) {
+		end = len(f.reg)
+	}
+	return f.reg[offset:end], len(f.reg)
 }
