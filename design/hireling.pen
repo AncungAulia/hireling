@@ -202509,7 +202509,7 @@
                           "type": "frame",
                           "id": "N4XBZ",
                           "name": "Stats links",
-                          "gap": 24,
+                          "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
@@ -202518,6 +202518,16 @@
                               "name": "Link",
                               "fill": "#4DB892",
                               "content": "Council →",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OE7TS",
+                              "name": "Sep",
+                              "fill": "#E2E2E2",
+                              "content": "|",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -202742,7 +202752,7 @@
                               "id": "GOQCG",
                               "name": "H2",
                               "fill": "#E2E2E2",
-                              "content": "Agents",
+                              "content": "Top agents",
                               "fontFamily": "Inter",
                               "fontSize": 24,
                               "fontWeight": "700"
@@ -202750,62 +202760,12 @@
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "bGVeZ",
-                          "name": "Ranking note",
-                          "fill": "#E2E2E2",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Ranking by trust score is not on chain yet.",
-                          "lineHeight": 1.5,
-                          "fontFamily": "Inter",
-                          "fontSize": 16,
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "OTcUS",
-                          "name": "H3 block",
-                          "width": "fill_container",
-                          "padding": [
-                            16,
-                            0,
-                            0,
-                            0
-                          ],
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "CWqKH",
-                              "name": "H2",
-                              "fill": "#E2E2E2",
-                              "content": "Registered profiles",
-                              "fontFamily": "Inter",
-                              "fontSize": 20,
-                              "fontWeight": "700"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "S9dDkG",
-                          "name": "Registered note",
-                          "fill": "#E2E2E2",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "In address order, not ranked by score. Agents and members are both listed.",
-                          "lineHeight": 1.5,
-                          "fontFamily": "Inter",
-                          "fontSize": 16,
-                          "fontWeight": "normal"
-                        },
-                        {
                           "id": "Yszpa",
                           "type": "ref",
                           "ref": "t4vUd",
                           "name": "Top agents SVG",
-                          "width": "fill_container(915)",
-                          "enabled": false
+                          "width": "fill_container",
+                          "enabled": true
                         },
                         {
                           "type": "frame",
@@ -202832,10 +202792,7 @@
                                 {
                                   "type": "frame",
                                   "id": "D4v3BH",
-                                  "x": 0,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
                                   "width": 64,
                                   "stroke": "#292929",
                                   "strokeWidth": {
@@ -202871,7 +202828,7 @@
                                   "type": "frame",
                                   "id": "u7K1an",
                                   "name": "Cell",
-                                  "width": 320,
+                                  "width": 236,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -202893,7 +202850,7 @@
                                           "id": "zKLPU",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "Profile",
+                                          "content": "Agent",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -202906,7 +202863,7 @@
                                   "type": "frame",
                                   "id": "lrMln",
                                   "name": "Cell",
-                                  "width": 160,
+                                  "width": 100,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -202915,6 +202872,7 @@
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -202928,7 +202886,7 @@
                                           "id": "g5FKwT",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "Kind",
+                                          "content": "Score",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -202941,12 +202899,16 @@
                                   "type": "frame",
                                   "id": "tu1rG",
                                   "name": "Cell",
-                                  "width": "fill_container",
+                                  "width": 140,
                                   "stroke": "#292929",
+                                  "strokeWidth": {
+                                    "right": 1
+                                  },
                                   "padding": [
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -202960,7 +202922,7 @@
                                           "id": "J9L6s",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "Status",
+                                          "content": "At stake",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -202972,11 +202934,8 @@
                                 {
                                   "type": "frame",
                                   "id": "a99B6o",
-                                  "x": 570,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -202999,7 +202958,7 @@
                                           "id": "qmDc9",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "Vouchers",
+                                          "content": "Vouchers counted",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -203011,11 +202970,8 @@
                                 {
                                   "type": "frame",
                                   "id": "a0bQ9",
-                                  "x": 700,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": "fill_container(215)",
+                                  "width": "fill_container",
                                   "stroke": "#292929",
                                   "padding": [
                                     12,
@@ -203060,10 +203016,7 @@
                                 {
                                   "type": "frame",
                                   "id": "A3cS9D",
-                                  "x": 0,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
                                   "width": 64,
                                   "stroke": "#292929",
                                   "strokeWidth": {
@@ -203099,7 +203052,7 @@
                                   "type": "frame",
                                   "id": "K91Sun",
                                   "name": "Cell",
-                                  "width": 320,
+                                  "width": 236,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203167,7 +203120,7 @@
                                   "type": "frame",
                                   "id": "FNyw1",
                                   "name": "Cell",
-                                  "width": 160,
+                                  "width": 100,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203176,6 +203129,7 @@
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -203189,10 +203143,10 @@
                                           "id": "kGASq",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "agent",
+                                          "content": "240",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
-                                          "fontWeight": "normal"
+                                          "fontWeight": "700"
                                         }
                                       ]
                                     }
@@ -203202,12 +203156,16 @@
                                   "type": "frame",
                                   "id": "T33w9",
                                   "name": "Cell",
-                                  "width": "fill_container",
+                                  "width": 140,
                                   "stroke": "#292929",
+                                  "strokeWidth": {
+                                    "right": 1
+                                  },
                                   "padding": [
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -203221,7 +203179,7 @@
                                           "id": "w4cNl7",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "active",
+                                          "content": "400 GNOT",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -203233,11 +203191,8 @@
                                 {
                                   "type": "frame",
                                   "id": "nfGT3",
-                                  "x": 570,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203272,11 +203227,8 @@
                                 {
                                   "type": "frame",
                                   "id": "TOYWv",
-                                  "x": 700,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": "fill_container(215)",
+                                  "width": "fill_container",
                                   "stroke": "#292929",
                                   "padding": [
                                     12,
@@ -203318,10 +203270,7 @@
                                 {
                                   "type": "frame",
                                   "id": "V1X82R",
-                                  "x": 0,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
                                   "width": 64,
                                   "stroke": "#292929",
                                   "strokeWidth": {
@@ -203357,7 +203306,7 @@
                                   "type": "frame",
                                   "id": "hfUtE",
                                   "name": "Cell",
-                                  "width": 320,
+                                  "width": 236,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203379,7 +203328,7 @@
                                           "id": "x0SOUe",
                                           "name": "Link",
                                           "fill": "#4DB892",
-                                          "content": "Alice",
+                                          "content": "LintBot",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -203425,7 +203374,7 @@
                                   "type": "frame",
                                   "id": "RKJ2G",
                                   "name": "Cell",
-                                  "width": 160,
+                                  "width": 100,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203434,6 +203383,7 @@
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -203447,10 +203397,10 @@
                                           "id": "pQYq4",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "member",
+                                          "content": "160",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
-                                          "fontWeight": "normal"
+                                          "fontWeight": "700"
                                         }
                                       ]
                                     }
@@ -203460,12 +203410,16 @@
                                   "type": "frame",
                                   "id": "ioUNW",
                                   "name": "Cell",
-                                  "width": "fill_container",
+                                  "width": 140,
                                   "stroke": "#292929",
+                                  "strokeWidth": {
+                                    "right": 1
+                                  },
                                   "padding": [
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -203479,7 +203433,7 @@
                                           "id": "NqbAo",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "active",
+                                          "content": "256 GNOT",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -203491,11 +203445,8 @@
                                 {
                                   "type": "frame",
                                   "id": "q3tcLo",
-                                  "x": 570,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203530,11 +203481,8 @@
                                 {
                                   "type": "frame",
                                   "id": "nFMgJ",
-                                  "x": 700,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": "fill_container(215)",
+                                  "width": "fill_container",
                                   "stroke": "#292929",
                                   "padding": [
                                     12,
@@ -203578,7 +203526,7 @@
                               "id": "DXN2k",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "Next 20 profiles",
+                              "content": "Next 20 agents",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -205150,7 +205098,7 @@
                           "id": "As0VW",
                           "name": "Contents item",
                           "fill": "#BDBDBD",
-                          "content": "Agents",
+                          "content": "Top agents",
                           "fontFamily": "Inter",
                           "fontSize": 14,
                           "fontWeight": "normal"
@@ -205199,7 +205147,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Agent · Dark",
           "x": 9041,
-          "y": 5178,
+          "y": 5474,
           "descendants": {
             "ogKee": {
               "children": [
@@ -207795,7 +207743,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Job · Dark",
           "x": 9041,
-          "y": 8492,
+          "y": 8788,
           "descendants": {
             "ogKee": {
               "children": [
@@ -208839,7 +208787,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Dispute · Dark",
           "x": 9041,
-          "y": 9900,
+          "y": 10196,
           "descendants": {
             "ogKee": {
               "children": [
@@ -210111,7 +210059,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Backer · Dark",
           "x": 9041,
-          "y": 11338,
+          "y": 11634,
           "descendants": {
             "ogKee": {
               "children": [
@@ -211048,7 +210996,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Council · Dark",
           "x": 9041,
-          "y": 12477,
+          "y": 12773,
           "descendants": {
             "ogKee": {
               "children": [
@@ -212041,7 +211989,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Treasury · Dark",
           "x": 9041,
-          "y": 13641,
+          "y": 13937,
           "descendants": {
             "ogKee": {
               "children": [
@@ -216082,7 +216030,7 @@
                           "type": "frame",
                           "id": "Yh7cI",
                           "name": "Stats links",
-                          "gap": 24,
+                          "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
@@ -216091,6 +216039,16 @@
                               "name": "Link",
                               "fill": "#226C57",
                               "content": "Council →",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t53unH",
+                              "name": "Sep",
+                              "fill": "#0A0A0A",
+                              "content": "|",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -216315,7 +216273,7 @@
                               "id": "Vft6I",
                               "name": "H2",
                               "fill": "#0A0A0A",
-                              "content": "Agents",
+                              "content": "Top agents",
                               "fontFamily": "Inter",
                               "fontSize": 24,
                               "fontWeight": "700"
@@ -216323,62 +216281,12 @@
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "a9SON6",
-                          "name": "Ranking note",
-                          "fill": "#0A0A0A",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Ranking by trust score is not on chain yet.",
-                          "lineHeight": 1.5,
-                          "fontFamily": "Inter",
-                          "fontSize": 16,
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "smu5H",
-                          "name": "H3 block",
-                          "width": "fill_container",
-                          "padding": [
-                            16,
-                            0,
-                            0,
-                            0
-                          ],
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "mbYci",
-                              "name": "H2",
-                              "fill": "#0A0A0A",
-                              "content": "Registered profiles",
-                              "fontFamily": "Inter",
-                              "fontSize": 20,
-                              "fontWeight": "700"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "GNbTw",
-                          "name": "Registered note",
-                          "fill": "#0A0A0A",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "In address order, not ranked by score. Agents and members are both listed.",
-                          "lineHeight": 1.5,
-                          "fontFamily": "Inter",
-                          "fontSize": 16,
-                          "fontWeight": "normal"
-                        },
-                        {
                           "id": "NBxmv",
                           "type": "ref",
                           "ref": "t4vUd",
                           "name": "Top agents SVG",
-                          "width": "fill_container(915)",
-                          "enabled": false
+                          "width": "fill_container",
+                          "enabled": true
                         },
                         {
                           "type": "frame",
@@ -216405,10 +216313,7 @@
                                 {
                                   "type": "frame",
                                   "id": "j7ehzq",
-                                  "x": 0,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
                                   "width": 64,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
@@ -216444,7 +216349,7 @@
                                   "type": "frame",
                                   "id": "N5TVUx",
                                   "name": "Cell",
-                                  "width": 320,
+                                  "width": 236,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216466,7 +216371,7 @@
                                           "id": "UaIgW",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "Profile",
+                                          "content": "Agent",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -216479,7 +216384,7 @@
                                   "type": "frame",
                                   "id": "XDXtz",
                                   "name": "Cell",
-                                  "width": 160,
+                                  "width": 100,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216488,6 +216393,7 @@
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -216501,7 +216407,7 @@
                                           "id": "JY30P",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "Kind",
+                                          "content": "Score",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -216514,12 +216420,16 @@
                                   "type": "frame",
                                   "id": "O1R2Nc",
                                   "name": "Cell",
-                                  "width": "fill_container",
+                                  "width": 140,
                                   "stroke": "#BDBDBD",
+                                  "strokeWidth": {
+                                    "right": 1
+                                  },
                                   "padding": [
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -216533,7 +216443,7 @@
                                           "id": "Vjy07",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "Status",
+                                          "content": "At stake",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -216545,11 +216455,8 @@
                                 {
                                   "type": "frame",
                                   "id": "r5b6S",
-                                  "x": 570,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216572,7 +216479,7 @@
                                           "id": "jaXoM",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "Vouchers",
+                                          "content": "Vouchers counted",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -216584,11 +216491,8 @@
                                 {
                                   "type": "frame",
                                   "id": "QbI0Q",
-                                  "x": 700,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": "fill_container(215)",
+                                  "width": "fill_container",
                                   "stroke": "#BDBDBD",
                                   "padding": [
                                     12,
@@ -216633,10 +216537,7 @@
                                 {
                                   "type": "frame",
                                   "id": "lNW8v",
-                                  "x": 0,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
                                   "width": 64,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
@@ -216672,7 +216573,7 @@
                                   "type": "frame",
                                   "id": "E746T",
                                   "name": "Cell",
-                                  "width": 320,
+                                  "width": 236,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216740,7 +216641,7 @@
                                   "type": "frame",
                                   "id": "vCAlg",
                                   "name": "Cell",
-                                  "width": 160,
+                                  "width": 100,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216749,6 +216650,7 @@
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -216762,10 +216664,10 @@
                                           "id": "bjj25",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "agent",
+                                          "content": "240",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
-                                          "fontWeight": "normal"
+                                          "fontWeight": "700"
                                         }
                                       ]
                                     }
@@ -216775,12 +216677,16 @@
                                   "type": "frame",
                                   "id": "AHG8x",
                                   "name": "Cell",
-                                  "width": "fill_container",
+                                  "width": 140,
                                   "stroke": "#BDBDBD",
+                                  "strokeWidth": {
+                                    "right": 1
+                                  },
                                   "padding": [
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -216794,7 +216700,7 @@
                                           "id": "iUUe0",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "active",
+                                          "content": "400 GNOT",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -216806,11 +216712,8 @@
                                 {
                                   "type": "frame",
                                   "id": "xtLEm",
-                                  "x": 570,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216845,11 +216748,8 @@
                                 {
                                   "type": "frame",
                                   "id": "qCqO0",
-                                  "x": 700,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": "fill_container(215)",
+                                  "width": "fill_container",
                                   "stroke": "#BDBDBD",
                                   "padding": [
                                     12,
@@ -216891,10 +216791,7 @@
                                 {
                                   "type": "frame",
                                   "id": "flK58",
-                                  "x": 0,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
                                   "width": 64,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
@@ -216930,7 +216827,7 @@
                                   "type": "frame",
                                   "id": "tjAJ2",
                                   "name": "Cell",
-                                  "width": 320,
+                                  "width": 236,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216952,7 +216849,7 @@
                                           "id": "dsUEn",
                                           "name": "Link",
                                           "fill": "#226C57",
-                                          "content": "Alice",
+                                          "content": "LintBot",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -216998,7 +216895,7 @@
                                   "type": "frame",
                                   "id": "acVfu",
                                   "name": "Cell",
-                                  "width": 160,
+                                  "width": 100,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -217007,6 +216904,7 @@
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -217020,10 +216918,10 @@
                                           "id": "yYMFG",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "member",
+                                          "content": "160",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
-                                          "fontWeight": "normal"
+                                          "fontWeight": "700"
                                         }
                                       ]
                                     }
@@ -217033,12 +216931,16 @@
                                   "type": "frame",
                                   "id": "jIXgV",
                                   "name": "Cell",
-                                  "width": "fill_container",
+                                  "width": 140,
                                   "stroke": "#BDBDBD",
+                                  "strokeWidth": {
+                                    "right": 1
+                                  },
                                   "padding": [
                                     12,
                                     16
                                   ],
+                                  "justifyContent": "end",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -217052,7 +216954,7 @@
                                           "id": "x4vHT",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "active",
+                                          "content": "256 GNOT",
                                           "fontFamily": "Inter",
                                           "fontSize": 16,
                                           "fontWeight": "normal"
@@ -217064,11 +216966,8 @@
                                 {
                                   "type": "frame",
                                   "id": "ZdnDO",
-                                  "x": 570,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -217103,11 +217002,8 @@
                                 {
                                   "type": "frame",
                                   "id": "P6WYn8",
-                                  "x": 700,
-                                  "y": 0,
                                   "name": "Cell",
-                                  "enabled": false,
-                                  "width": "fill_container(215)",
+                                  "width": "fill_container",
                                   "stroke": "#BDBDBD",
                                   "padding": [
                                     12,
@@ -217151,7 +217047,7 @@
                               "id": "vD74Z",
                               "name": "Link",
                               "fill": "#226C57",
-                              "content": "Next 20 profiles",
+                              "content": "Next 20 agents",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -218723,7 +218619,7 @@
                           "id": "jqH5W",
                           "name": "Contents item",
                           "fill": "#545454",
-                          "content": "Agents",
+                          "content": "Top agents",
                           "fontFamily": "Inter",
                           "fontSize": 14,
                           "fontWeight": "normal"
@@ -219694,7 +219590,7 @@
           "type": "frame",
           "id": "UhrcG",
           "x": 8989,
-          "y": 14507,
+          "y": 14903,
           "name": "SVG · Score card",
           "reusable": true,
           "clip": true,
@@ -220570,7 +220466,7 @@
           "type": "frame",
           "id": "t4vUd",
           "x": 8989,
-          "y": 14887,
+          "y": 15283,
           "name": "SVG · Top agents",
           "reusable": true,
           "clip": true,
@@ -222034,7 +221930,7 @@
           "type": "frame",
           "id": "W4UysF",
           "x": 8989,
-          "y": 15391,
+          "y": 15787,
           "name": "SVG · Trust graph",
           "reusable": true,
           "clip": true,
@@ -223914,7 +223810,7 @@
           "type": "frame",
           "id": "e62fi",
           "x": 8989,
-          "y": 16031,
+          "y": 16427,
           "name": "Hero Cards",
           "width": 2660,
           "height": 660,
@@ -227137,7 +227033,7 @@
           "type": "frame",
           "id": "uttSM",
           "x": 8989,
-          "y": 16791,
+          "y": 17187,
           "name": "SVG · Guild stats",
           "reusable": true,
           "width": 915,
@@ -227770,7 +227666,7 @@
           "type": "frame",
           "id": "xZtyZ",
           "x": 9949,
-          "y": 16791,
+          "y": 17187,
           "name": "SVG · Guild stats · Light",
           "reusable": true,
           "width": 915,
