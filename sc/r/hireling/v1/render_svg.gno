@@ -55,6 +55,15 @@ func (d *svgDoc) path(dd, attrs string) {
 	d.b.WriteString("<path d=\"" + dd + "\" " + attrs + "/>")
 }
 
+// logo draws the Hireling mark: the band and its two dots, white, with the
+// same transform (design/logo/hireling-mark.svg, viewBox 0 0 120 120).
+func (d *svgDoc) logo(transform string) {
+	attrs := "fill=\"#FFFFFF\" transform=\"" + transform + "\""
+	d.path(logoPath, attrs)
+	d.circle(15, 15, 15, attrs)
+	d.circle(105, 105, 15, attrs)
+}
+
 // text writes a fixed string. Callers pass only numbers, fixed words and
 // addresses; nothing here escapes.
 func (d *svgDoc) text(x, y int, s, attrs string) {
@@ -114,7 +123,7 @@ func bannerSVG() string {
 		d.circle(n[0], n[1], n[2], "fill=\""+fill+"\"")
 	}
 	d.circle(760, 100, 32, "fill=\"#2233D9\" stroke=\"#8FA2FF\" stroke-width=\"2\"")
-	d.path(logoPath, "fill=\"#FFFFFF\" transform=\"translate(48 56) scale(0.7333)\"")
+	d.logo("translate(48 56) scale(0.7333)")
 	d.text(164, 100, "Hireling", "class=\"w\"")
 	d.text(166, 134, "Deposit-backed trust for Gno", "class=\"t\"")
 	return d.String()
@@ -132,7 +141,7 @@ func scoreSVG(v profileView, p paramsView) string {
 	d.fluted(915, 300, 24, "0.025", "0.05")
 	d.glow(150, 20, []int{220, 160, 110}, []string{"0.07", "0.10", "0.14"})
 	d.rect(40, 36, 36, 36, 10, "fill=\"#2233D9\"")
-	d.path(logoPath, "fill=\"#FFFFFF\" transform=\"translate(48 44) scale(0.1667)\"")
+	d.logo("translate(48 44) scale(0.1667)")
 	d.text(88, 60, "Trust score", "class=\"h\"")
 	d.text(38, 156, itoa(v.Score), "class=\"s\"")
 

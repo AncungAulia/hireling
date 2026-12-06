@@ -713,3 +713,21 @@ func TestRenderVoucherCountsDistinctAgents(t *testing.T) {
 	out = renderWith(s, "voucher/"+bob.String())
 	uassert.True(t, strings.Contains(out, "Vouches for 2 agents with 9 GNOT."), out)
 }
+
+// Every logo is the band plus two dots (design/logo/hireling-mark.svg, #75).
+func TestEverySVGLogoHasBandAndTwoDots(t *testing.T) {
+	s := example()
+	v, _ := s.profile(auditBot)
+	for name, tc := range map[string]struct {
+		svg   string
+		logos int
+	}{"banner": {bannerSVG(), 1}, "score": {scoreSVG(v, s.params()), 1}} {
+		uassert.Equal(t, tc.logos, strings.Count(tc.svg, `<path d="`+logoPath+`"`), name+" band")
+		uassert.Equal(t, tc.logos, strings.Count(tc.svg, `<circle cx="15" cy="15" r="15" `), name+" dot 1")
+		uassert.Equal(t, tc.logos, strings.Count(tc.svg, `<circle cx="105" cy="105" r="15" `), name+" dot 2")
+	}
+	// Dots share the band's fill and transform.
+	b := bannerSVG()
+	tr := `transform="translate(48 56) scale(0.7333)"`
+	uassert.Equal(t, 3, strings.Count(b, `fill="#FFFFFF" `+tr))
+}
