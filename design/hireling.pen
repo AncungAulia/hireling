@@ -202444,6 +202444,26 @@
                               "fontFamily": "Inter",
                               "fontSize": 18,
                               "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "G5em1Y",
+                              "x": 48,
+                              "y": 56,
+                              "name": "Mark dot TL",
+                              "fill": "#FFFFFF",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "JKuS6",
+                              "x": 114,
+                              "y": 122,
+                              "name": "Mark dot BR",
+                              "fill": "#FFFFFF",
+                              "width": 22,
+                              "height": 22
                             }
                           ]
                         },
@@ -202487,8 +202507,48 @@
                         },
                         {
                           "type": "frame",
+                          "id": "N4XBZ",
+                          "name": "Stats links",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DFfFE",
+                              "name": "Link",
+                              "fill": "#4DB892",
+                              "content": "Council →",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OE7TS",
+                              "name": "Sep",
+                              "fill": "#E2E2E2",
+                              "content": "|",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AXVIw",
+                              "name": "Link",
+                              "fill": "#4DB892",
+                              "content": "Treasury →",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "bzEMJ",
                           "name": "Buttons",
+                          "layout": "vertical",
                           "gap": 8,
                           "children": [
                             {
@@ -202531,6 +202591,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "RDUPS",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "SilIU",
                               "name": "gno-button out",
@@ -202568,6 +202639,17 @@
                                   "fill": "#E2E2E2"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "yZqDC",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202682,7 +202764,8 @@
                           "type": "ref",
                           "ref": "t4vUd",
                           "name": "Top agents SVG",
-                          "width": "fill_container"
+                          "width": "fill_container",
+                          "enabled": true
                         },
                         {
                           "type": "frame",
@@ -202816,7 +202899,7 @@
                                   "type": "frame",
                                   "id": "tu1rG",
                                   "name": "Cell",
-                                  "width": 170,
+                                  "width": 140,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -202852,7 +202935,7 @@
                                   "type": "frame",
                                   "id": "a99B6o",
                                   "name": "Cell",
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -202875,7 +202958,7 @@
                                           "id": "qmDc9",
                                           "name": "Text",
                                           "fill": "#E2E2E2",
-                                          "content": "Vouchers",
+                                          "content": "Vouchers counted",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -203073,7 +203156,7 @@
                                   "type": "frame",
                                   "id": "T33w9",
                                   "name": "Cell",
-                                  "width": 170,
+                                  "width": 140,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203109,7 +203192,7 @@
                                   "type": "frame",
                                   "id": "nfGT3",
                                   "name": "Cell",
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203327,7 +203410,7 @@
                                   "type": "frame",
                                   "id": "ioUNW",
                                   "name": "Cell",
-                                  "width": 170,
+                                  "width": 140,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -203363,7 +203446,7 @@
                                   "type": "frame",
                                   "id": "q3tcLo",
                                   "name": "Cell",
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#292929",
                                   "strokeWidth": {
                                     "right": 1
@@ -205064,7 +205147,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Agent · Dark",
           "x": 9041,
-          "y": 4174,
+          "y": 5474,
           "descendants": {
             "ogKee": {
               "children": [
@@ -205236,6 +205319,7 @@
                           "type": "frame",
                           "id": "t7H1XQ",
                           "name": "Buttons",
+                          "layout": "vertical",
                           "gap": 8,
                           "children": [
                             {
@@ -205278,6 +205362,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "y0dn0",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "O1GsK",
                               "name": "gno-button out",
@@ -205317,6 +205412,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "xMz0p",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "GzblG",
                               "name": "gno-button out",
@@ -205354,6 +205460,17 @@
                                   "fill": "#E2E2E2"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "fdFKD",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `50000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -205361,6 +205478,7 @@
                           "type": "frame",
                           "id": "o16ijw",
                           "name": "Buttons",
+                          "layout": "vertical",
                           "gap": 8,
                           "children": [
                             {
@@ -205403,6 +205521,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "Lw3hw",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "n9HqE",
                               "name": "gno-button out",
@@ -205442,6 +205571,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "a22Zv",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "fRKQb",
                               "name": "gno-button out",
@@ -205479,21 +205619,19 @@
                                   "fill": "#E2E2E2"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Mz5VS",
+                              "name": "Adena note",
+                              "fill": "#E2E2E2",
+                              "content": "In Adena, set send to `50000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "V4zrIz",
-                          "name": "Paragraph",
-                          "fill": "#E2E2E2",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.",
-                          "lineHeight": 1.5,
-                          "fontFamily": "Inter",
-                          "fontSize": 16,
-                          "fontWeight": "normal"
                         },
                         {
                           "type": "frame",
@@ -207605,7 +207743,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Job · Dark",
           "x": 9041,
-          "y": 6378,
+          "y": 8788,
           "descendants": {
             "ogKee": {
               "children": [
@@ -208649,7 +208787,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Dispute · Dark",
           "x": 9041,
-          "y": 7767,
+          "y": 10196,
           "descendants": {
             "ogKee": {
               "children": [
@@ -209921,7 +210059,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Backer · Dark",
           "x": 9041,
-          "y": 9151,
+          "y": 11634,
           "descendants": {
             "ogKee": {
               "children": [
@@ -210858,7 +210996,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Council · Dark",
           "x": 9041,
-          "y": 10251,
+          "y": 12773,
           "descendants": {
             "ogKee": {
               "children": [
@@ -211851,7 +211989,7 @@
           "ref": "ZIzqE",
           "name": "gnoweb · Treasury · Dark",
           "x": 9041,
-          "y": 11471,
+          "y": 13937,
           "descendants": {
             "ogKee": {
               "children": [
@@ -212649,6 +212787,7 @@
                           "type": "frame",
                           "id": "JNvjq",
                           "name": "Buttons",
+                          "layout": "vertical",
                           "gap": 8,
                           "children": [
                             {
@@ -212691,6 +212830,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "oM9lD",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "PZ6jC",
                               "name": "gno-button out",
@@ -212730,6 +212880,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "n9KGb",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "Li0qa",
                               "name": "gno-button out",
@@ -212767,6 +212928,17 @@
                                   "fill": "#262626"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "XZRuP",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `50000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -212774,6 +212946,7 @@
                           "type": "frame",
                           "id": "SRcxC",
                           "name": "Buttons",
+                          "layout": "vertical",
                           "gap": 8,
                           "children": [
                             {
@@ -212816,6 +212989,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "StVGY",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "oXIqH",
                               "name": "gno-button out",
@@ -212855,6 +213039,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "q1Wz1",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "lzdTC",
                               "name": "gno-button out",
@@ -212892,21 +213087,19 @@
                                   "fill": "#262626"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "tiol5",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `50000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "pNroA",
-                          "name": "Paragraph",
-                          "fill": "#0A0A0A",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there.",
-                          "lineHeight": 1.5,
-                          "fontFamily": "Inter",
-                          "fontSize": 16,
-                          "fontWeight": "normal"
                         },
                         {
                           "type": "frame",
@@ -215018,7 +215211,7 @@
           "ref": "bUKOr",
           "name": "gnoweb · Guild Hall · Light",
           "x": 10681,
-          "y": 4909,
+          "y": 5690,
           "descendants": {
             "yhbKf": {
               "children": [
@@ -215772,6 +215965,26 @@
                               "fontFamily": "Inter",
                               "fontSize": 18,
                               "fontWeight": "normal"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "A7bTf",
+                              "x": 48,
+                              "y": 56,
+                              "name": "Mark dot TL",
+                              "fill": "#FFFFFF",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "bsah5",
+                              "x": 114,
+                              "y": 122,
+                              "name": "Mark dot BR",
+                              "fill": "#FFFFFF",
+                              "width": 22,
+                              "height": 22
                             }
                           ]
                         },
@@ -215815,8 +216028,48 @@
                         },
                         {
                           "type": "frame",
+                          "id": "Yh7cI",
+                          "name": "Stats links",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nycvP",
+                              "name": "Link",
+                              "fill": "#226C57",
+                              "content": "Council →",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t53unH",
+                              "name": "Sep",
+                              "fill": "#0A0A0A",
+                              "content": "|",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HA9gg",
+                              "name": "Link",
+                              "fill": "#226C57",
+                              "content": "Treasury →",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "x5yAgI",
                           "name": "Buttons",
+                          "layout": "vertical",
                           "gap": 8,
                           "children": [
                             {
@@ -215859,6 +216112,17 @@
                               ]
                             },
                             {
+                              "type": "text",
+                              "id": "vcMYr",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
                               "type": "frame",
                               "id": "Lrfb6",
                               "name": "gno-button out",
@@ -215896,6 +216160,17 @@
                                   "fill": "#262626"
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "d7IzE6",
+                              "name": "Adena note",
+                              "fill": "#0A0A0A",
+                              "content": "In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -216010,7 +216285,8 @@
                           "type": "ref",
                           "ref": "t4vUd",
                           "name": "Top agents SVG",
-                          "width": "fill_container"
+                          "width": "fill_container",
+                          "enabled": true
                         },
                         {
                           "type": "frame",
@@ -216144,7 +216420,7 @@
                                   "type": "frame",
                                   "id": "O1R2Nc",
                                   "name": "Cell",
-                                  "width": 170,
+                                  "width": 140,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216180,7 +216456,7 @@
                                   "type": "frame",
                                   "id": "r5b6S",
                                   "name": "Cell",
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216203,7 +216479,7 @@
                                           "id": "jaXoM",
                                           "name": "Text",
                                           "fill": "#0A0A0A",
-                                          "content": "Vouchers",
+                                          "content": "Vouchers counted",
                                           "fontFamily": "Inter",
                                           "fontSize": 15,
                                           "fontWeight": "700"
@@ -216401,7 +216677,7 @@
                                   "type": "frame",
                                   "id": "AHG8x",
                                   "name": "Cell",
-                                  "width": 170,
+                                  "width": 140,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216437,7 +216713,7 @@
                                   "type": "frame",
                                   "id": "xtLEm",
                                   "name": "Cell",
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216655,7 +216931,7 @@
                                   "type": "frame",
                                   "id": "jIXgV",
                                   "name": "Cell",
-                                  "width": 170,
+                                  "width": 140,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -216691,7 +216967,7 @@
                                   "type": "frame",
                                   "id": "ZdnDO",
                                   "name": "Cell",
-                                  "width": 130,
+                                  "width": 180,
                                   "stroke": "#BDBDBD",
                                   "strokeWidth": {
                                     "right": 1
@@ -219314,7 +219590,7 @@
           "type": "frame",
           "id": "UhrcG",
           "x": 8989,
-          "y": 12951,
+          "y": 14903,
           "name": "SVG · Score card",
           "reusable": true,
           "clip": true,
@@ -220163,6 +220439,26 @@
               "fontFamily": "Inter",
               "fontSize": 14,
               "fontWeight": "normal"
+            },
+            {
+              "type": "ellipse",
+              "id": "xaQhm",
+              "x": 48,
+              "y": 44,
+              "name": "Mark dot TL",
+              "fill": "#FFFFFF",
+              "width": 5,
+              "height": 5
+            },
+            {
+              "type": "ellipse",
+              "id": "XkLjq",
+              "x": 63,
+              "y": 59,
+              "name": "Mark dot BR",
+              "fill": "#FFFFFF",
+              "width": 5,
+              "height": 5
             }
           ]
         },
@@ -220170,7 +220466,7 @@
           "type": "frame",
           "id": "t4vUd",
           "x": 8989,
-          "y": 13331,
+          "y": 15283,
           "name": "SVG · Top agents",
           "reusable": true,
           "clip": true,
@@ -221634,7 +221930,7 @@
           "type": "frame",
           "id": "W4UysF",
           "x": 8989,
-          "y": 13835,
+          "y": 15787,
           "name": "SVG · Trust graph",
           "reusable": true,
           "clip": true,
@@ -223514,7 +223810,7 @@
           "type": "frame",
           "id": "e62fi",
           "x": 8989,
-          "y": 14475,
+          "y": 16427,
           "name": "Hero Cards",
           "width": 2660,
           "height": 660,
@@ -226737,7 +227033,7 @@
           "type": "frame",
           "id": "uttSM",
           "x": 8989,
-          "y": 15235,
+          "y": 17187,
           "name": "SVG · Guild stats",
           "reusable": true,
           "width": 915,
@@ -226750,7 +227046,7 @@
               "id": "flNSs",
               "x": 0,
               "y": 0,
-              "name": "Card At stake",
+              "name": "Card Locked",
               "clip": true,
               "width": 216,
               "height": 300,
@@ -226778,22 +227074,10 @@
                   "y": 20,
                   "name": "Title",
                   "fill": "#FFFFFF",
-                  "content": "At stake",
+                  "content": "Locked",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "IP1MM",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#8FA2FF"
                 },
                 {
                   "type": "text",
@@ -226802,7 +227086,7 @@
                   "y": 62,
                   "name": "Label",
                   "fill": "#9CA5D6",
-                  "content": "GNOT locked",
+                  "content": "GNOT locked in Hireling",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -226814,57 +227098,11 @@
                   "y": 80,
                   "name": "Value",
                   "fill": "#FFFFFF",
-                  "content": "12,480",
+                  "content": "1,240",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 40,
                   "fontWeight": "700",
                   "letterSpacing": -1.5
-                },
-                {
-                  "type": "rectangle",
-                  "cornerRadius": 6,
-                  "id": "VslCb",
-                  "x": 20,
-                  "y": 168,
-                  "name": "Bar owner",
-                  "fill": "#FFFFFF",
-                  "width": 42,
-                  "height": 12
-                },
-                {
-                  "type": "rectangle",
-                  "cornerRadius": 6,
-                  "id": "KmHak",
-                  "x": 66,
-                  "y": 168,
-                  "name": "Bar backers",
-                  "fill": "#8FA2FF",
-                  "width": 130,
-                  "height": 12
-                },
-                {
-                  "type": "text",
-                  "id": "tS42N",
-                  "x": 20,
-                  "y": 190,
-                  "name": "L",
-                  "fill": "#9CA5D6",
-                  "content": "Owners 3,120",
-                  "fontFamily": "Plus Jakarta Sans",
-                  "fontSize": 11,
-                  "fontWeight": "normal"
-                },
-                {
-                  "type": "text",
-                  "id": "ojbHY",
-                  "x": 120,
-                  "y": 190,
-                  "name": "R",
-                  "fill": "#9CA5D6",
-                  "content": "Vouchers 9,360",
-                  "fontFamily": "Plus Jakarta Sans",
-                  "fontSize": 11,
-                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -226873,7 +227111,19 @@
                   "y": 262,
                   "name": "Note",
                   "fill": "#9CA5D6",
-                  "content": "75% put in by vouchers",
+                  "content": "Stake, escrow, Treasury",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Jlsay",
+                  "x": 20,
+                  "y": 168,
+                  "name": "Banned",
+                  "fill": "#9CA5D6",
+                  "content": "4 agents banned",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -226917,18 +227167,6 @@
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "M6jm3",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#3FE0FF"
                 },
                 {
                   "type": "text",
@@ -227097,18 +227335,6 @@
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "vTIgv",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#5CF2A6"
                 },
                 {
                   "type": "text",
@@ -227291,7 +227517,7 @@
                   "y": 262,
                   "name": "Note",
                   "fill": "#9CA5D6",
-                  "content": "3 are with the council",
+                  "content": "3 jobs went to the council",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -227335,18 +227561,6 @@
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "P07cg",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#B18CFF"
                 },
                 {
                   "type": "text",
@@ -227439,7 +227653,7 @@
                   "y": 262,
                   "name": "Note",
                   "fill": "#9CA5D6",
-                  "content": "+30 from a slash on 26 Nov",
+                  "content": "+30 GNOT in the latest entry",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -227452,7 +227666,7 @@
           "type": "frame",
           "id": "xZtyZ",
           "x": 9949,
-          "y": 15235,
+          "y": 17187,
           "name": "SVG · Guild stats · Light",
           "reusable": true,
           "width": 915,
@@ -227465,7 +227679,7 @@
               "id": "O9H4Zb",
               "x": 0,
               "y": 0,
-              "name": "Card At stake",
+              "name": "Card Locked",
               "clip": true,
               "width": 216,
               "height": 300,
@@ -227493,22 +227707,10 @@
                   "y": 20,
                   "name": "Title",
                   "fill": "#0B1033",
-                  "content": "At stake",
+                  "content": "Locked",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "evkwb",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#2233D9"
                 },
                 {
                   "type": "text",
@@ -227517,7 +227719,7 @@
                   "y": 62,
                   "name": "Label",
                   "fill": "#4A5275",
-                  "content": "GNOT locked",
+                  "content": "GNOT locked in Hireling",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -227529,57 +227731,11 @@
                   "y": 80,
                   "name": "Value",
                   "fill": "#0B1033",
-                  "content": "12,480",
+                  "content": "1,240",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 40,
                   "fontWeight": "700",
                   "letterSpacing": -1.5
-                },
-                {
-                  "type": "rectangle",
-                  "cornerRadius": 6,
-                  "id": "y350qI",
-                  "x": 20,
-                  "y": 168,
-                  "name": "Bar owner",
-                  "fill": "#0B1033",
-                  "width": 42,
-                  "height": 12
-                },
-                {
-                  "type": "rectangle",
-                  "cornerRadius": 6,
-                  "id": "YzKGo",
-                  "x": 66,
-                  "y": 168,
-                  "name": "Bar backers",
-                  "fill": "#2233D9",
-                  "width": 130,
-                  "height": 12
-                },
-                {
-                  "type": "text",
-                  "id": "pnWSP",
-                  "x": 20,
-                  "y": 190,
-                  "name": "L",
-                  "fill": "#4A5275",
-                  "content": "Owners 3,120",
-                  "fontFamily": "Plus Jakarta Sans",
-                  "fontSize": 11,
-                  "fontWeight": "normal"
-                },
-                {
-                  "type": "text",
-                  "id": "yspRE",
-                  "x": 120,
-                  "y": 190,
-                  "name": "R",
-                  "fill": "#4A5275",
-                  "content": "Vouchers 9,360",
-                  "fontFamily": "Plus Jakarta Sans",
-                  "fontSize": 11,
-                  "fontWeight": "normal"
                 },
                 {
                   "type": "text",
@@ -227588,7 +227744,19 @@
                   "y": 262,
                   "name": "Note",
                   "fill": "#4A5275",
-                  "content": "75% put in by vouchers",
+                  "content": "Stake, escrow, Treasury",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "JPQ4Q",
+                  "x": 20,
+                  "y": 168,
+                  "name": "Banned",
+                  "fill": "#4A5275",
+                  "content": "4 agents banned",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -227632,18 +227800,6 @@
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "W7D4jP",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#0E7490"
                 },
                 {
                   "type": "text",
@@ -227812,18 +227968,6 @@
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "v4iV2z",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#15803D"
                 },
                 {
                   "type": "text",
@@ -228006,7 +228150,7 @@
                   "y": 262,
                   "name": "Note",
                   "fill": "#4A5275",
-                  "content": "3 are with the council",
+                  "content": "3 jobs went to the council",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
@@ -228050,18 +228194,6 @@
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 15,
                   "fontWeight": "600"
-                },
-                {
-                  "type": "icon",
-                  "id": "GI1dl",
-                  "x": 176,
-                  "y": 20,
-                  "name": "Arrow",
-                  "width": 20,
-                  "height": 20,
-                  "icon": "arrow-up-right",
-                  "library": "lucide",
-                  "fill": "#6D28D9"
                 },
                 {
                   "type": "text",
@@ -228154,7 +228286,7 @@
                   "y": 262,
                   "name": "Note",
                   "fill": "#4A5275",
-                  "content": "+30 from a slash on 26 Nov",
+                  "content": "+30 GNOT in the latest entry",
                   "fontFamily": "Plus Jakarta Sans",
                   "fontSize": 12,
                   "fontWeight": "normal"
