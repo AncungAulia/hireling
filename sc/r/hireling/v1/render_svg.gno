@@ -395,8 +395,6 @@ func statsCard(d *svgDoc, k int, c [3]string) {
 	d.circle(x0+186, 20, 90, "class=\""+ak+"\" opacity=\"0.08\"")
 	d.unclip()
 	d.text(x0+20, 38, c[0], "class=\"tx t\"")
-	d.path("M"+si(x0+180)+" 36L"+si(x0+192)+" 24M"+si(x0+183)+" 24L"+si(x0+192)+" 24L"+si(x0+192)+" 33",
-		"class=\"s"+si(k)+"\" stroke-width=\"2\" fill=\"none\"")
 	d.text(x0+20, 74, c[1], "class=\"mu l\"")
 	d.text(x0+18, 124, c[2], "class=\"tx b\"")
 }

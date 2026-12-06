@@ -731,3 +731,23 @@ func TestEverySVGLogoHasBandAndTwoDots(t *testing.T) {
 	tr := `transform="translate(48 56) scale(0.7333)"`
 	uassert.Equal(t, 3, strings.Count(b, `fill="#FFFFFF" `+tr))
 }
+
+// The stats cards are one image, so a corner arrow looks clickable and is not
+// (#75). The links to Council and Treasury are plain text under the image.
+func TestStatsCardsHaveNoArrowsAndLinksSitUnderThem(t *testing.T) {
+	st := example().stats()
+	for _, svg := range []string{statsSVG(st), statsSVG(homeStats{}), statsSVG(homeStats{Lite: true})} {
+		uassert.False(t, strings.Contains(svg, " 36L"), "arrow path")
+		uassert.False(t, strings.Contains(svg, "↗"))
+	}
+	withSource(example(), func() {
+		out := Render("")
+		links := "[Council →](" + wantURL + ":council)  [Treasury →](" + wantURL + ":treasury)\n"
+		uassert.True(t, strings.Contains(out, links), out)
+		stats := strings.Index(out, links)
+		before := out[:stats]
+		uassert.True(t, strings.HasSuffix(strings.TrimRight(before, "\n"), ")"))
+		uassert.True(t, strings.Contains(before[strings.LastIndex(before, "!["):], "](data:image/svg+xml;base64,"))
+		uassert.True(t, strings.Index(out, "<gno-button") > stats, "buttons come after the links")
+	})
+}
