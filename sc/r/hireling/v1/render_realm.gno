@@ -18,6 +18,9 @@ package hireling
 // join date), the owner history (ban count only) and the notes on each method.
 
 import (
+	"chain"
+	"chain/banker"
+	"chain/runtime"
 	"math"
 	"strconv"
 	"time"
@@ -88,6 +91,7 @@ func (realmSource) stats() homeStats {
 		JobsInProgress: jobCount[JobInProgress],
 		JobsDisputed:   jobCount[JobDisputed],
 		Banned:         bannedAgents,
+		Locked:         realmBalance(),
 		Treasury:       treasury,
 		TreasuryTrail:  trail,
 	}
@@ -625,4 +629,12 @@ func maxInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// realmBalance is the ugnot the realm holds: stake, job escrow, unpaid rewards
+// and the Treasury. A read-only banker can be used from Render; nothing is
+// written. The address is the package address of this realm.
+func realmBalance() int64 {
+	addr := chain.PackageAddress(runtime.ChainDomain() + realmURL())
+	return banker.NewReadonlyBanker().GetCoin(addr, "ugnot")
 }

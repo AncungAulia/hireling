@@ -55,6 +55,10 @@ type homeStats struct {
 	// Banned is the number of banned agents, a guild-wide total.
 	Banned int
 
+	// Locked is the GNOT the realm holds (stake, job escrow, rewards and the
+	// Treasury), in ugnot, read from its own balance. Only a Lite source sets it.
+	Locked int64
+
 	// Lite is set by a source that has no stake totals (TotalStake,
 	// OwnerStake, VoucherStake): the realm does not count them. The card then
 	// shows Banned in place of At stake and ignores the three stake fields.

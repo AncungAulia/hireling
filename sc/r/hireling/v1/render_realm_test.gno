@@ -1,6 +1,7 @@
 package hireling
 
 import (
+	"chain"
 	"strings"
 	"testing"
 
@@ -282,7 +283,7 @@ func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
 	home := Render("")
 	has(t, home, "## Agents\n\n"+rankingUnavailable+"\n\n")
 	alt := statsAlt(realmSource{}.stats())
-	has(t, alt, "1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed. 0 agents banned. "+gnotText(sum)+" in the Guild Treasury.")
+	has(t, alt, "1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed. 0 agents banned. "+gnotText(realmSource{}.stats().Locked)+" locked in Hireling. "+gnotText(sum)+" in the Guild Treasury.")
 	has(t, home, "![1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed.")
 	has(t, home, "| [#3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/3) | [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+` | 2 GNOT | <gno-icon name="clock" /> open | `)
 	before(t, home, "[#3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/3)", "[#2](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/2)")
@@ -531,5 +532,19 @@ func TestRealmStatsComeFromTheLedgerCounters(t *testing.T) {
 	uassert.Equal(t, 4, st.JobsDisputed)
 	uassert.Equal(t, 1, st.Banned)
 	alt := statsAlt(st)
-	uassert.True(t, strings.Contains(alt, "10 jobs open now: 3 waiting, 3 in progress, 4 disputed. 1 agent banned."), alt)
+	uassert.True(t, strings.Contains(alt, "10 jobs open now: 3 waiting, 3 in progress, 4 disputed. 1 agent banned. "+gnotText(st.Locked)+" locked in Hireling."), alt)
+}
+
+// The locked card is the coins the realm holds (stake, job escrow, rewards and
+// the Treasury), read from its own balance (#75). Render never writes.
+func TestRealmStatsLockedIsTheRealmBalance(cur realm, t *testing.T) {
+	reset(cur)
+	before := realmSource{}.stats().Locked
+	payCoins(chain.NewCoins(chain.NewCoin("ugnot", 7*gnotU)))
+	noPay()
+	st := realmSource{}.stats()
+	uassert.Equal(t, before+7*gnotU, st.Locked)
+	uassert.True(t, strings.Contains(statsAlt(st), gnotText(st.Locked)+" locked in Hireling."))
+	// Not the Treasury, not staked: the card says locked, never staked.
+	uassert.False(t, strings.Contains(strings.ToLower(statsSVG(st)), "staked"))
 }

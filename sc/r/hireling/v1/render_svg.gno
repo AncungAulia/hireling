@@ -291,7 +291,7 @@ func statsSVG(st homeStats) string {
 	d := newSVG(915, 300, statsStyle)
 	first := [3]string{"At stake", "GNOT locked", gnotNumber(st.TotalStake)}
 	if st.Lite {
-		first = [3]string{"Banned", "agents so far", groupThousands(si(st.Banned))}
+		first = [3]string{"Locked", "GNOT locked in Hireling", gnotNumber(st.Locked)}
 	}
 	cards := [][3]string{
 		first,
@@ -304,7 +304,8 @@ func statsSVG(st homeStats) string {
 	}
 
 	if st.Lite {
-		d.text(20, 276, "Removed after repeated strikes", "class=\"mu n\"")
+		d.text(20, 276, "Stake, escrow, Treasury", "class=\"mu n\"")
+		d.text(20, 168, plural(st.Banned, "agent")+" banned", "class=\"mu n\"")
 	} else {
 		statsStake(d, st)
 	}
@@ -453,7 +454,7 @@ func statsAlt(st homeStats) string {
 	if st.Lite {
 		return plural(st.Profiles, "profile") + ", " + plural(st.Agents, "agent") + " and " + plural(st.Members, "member") + ". " +
 			plural(openJobs(st), "job") + " open now: " + si(st.JobsWaiting) + " waiting, " + si(st.JobsInProgress) + " in progress, " +
-			si(st.JobsDisputed) + " disputed. " + plural(st.Banned, "agent") + " banned. " + gnotText(st.Treasury) + " in the Guild Treasury."
+			si(st.JobsDisputed) + " disputed. " + plural(st.Banned, "agent") + " banned. " + gnotText(st.Locked) + " locked in Hireling. " + gnotText(st.Treasury) + " in the Guild Treasury."
 	}
 	pct := 0
 	if total := st.OwnerStake + st.VoucherStake; total > 0 {
