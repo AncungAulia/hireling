@@ -281,7 +281,7 @@ func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
 
 	// Home: the stats card counts, and the latest jobs are the newest ids first.
 	home := Render("")
-	has(t, home, "## Agents\n\n"+rankingUnavailable+"\n\n")
+	has(t, home, "## Top agents\n\n") // one agent, so Render ranks it (#78)
 	alt := statsAlt(realmSource{}.stats())
 	has(t, alt, "1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed. 0 agents banned. "+gnotText(realmSource{}.stats().Locked)+" locked in Hireling. "+gnotText(sum)+" in the Guild Treasury.")
 	has(t, home, "![1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed.")
@@ -549,15 +549,16 @@ func TestRealmStatsLockedIsTheRealmBalance(cur realm, t *testing.T) {
 	uassert.False(t, strings.Contains(strings.ToLower(statsSVG(st)), "staked"))
 }
 
-// The home page lists registered profiles from the real registry, a bounded
-// page of the profiles tree in address order (#75).
+// The registered list is a bounded page of the profiles tree in address order
+// (#75). The home page shows it only above maxRankScan profiles (#78, see
+// TestRealmTopAgentsFallBackAboveTheScanCap); below that it ranks the agents.
 func TestRealmRenderHomeListsRegisteredProfiles(cur realm, t *testing.T) {
 	disputeSetup(cur) // alice owns auditbot
 	urequire.True(t, profiles.Size() >= 1)
-	home := Render("")
-	has(t, home, "### Registered profiles\n\n")
-	has(t, home, "| Profile | Kind | Status |\n|---|---|---|\n")
-	has(t, home, "| [AuditBot]("+wantURL+":agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+" | agent | active |")
+	out := registeredList(realmSource{}, 1)
+	has(t, out, "### Registered profiles\n\n")
+	has(t, out, "| Profile | Kind | Status |\n|---|---|---|\n")
+	has(t, out, "| [AuditBot]("+wantURL+":agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+" | agent | active |")
 	rows, total := realmSource{}.registered(0, pageSize)
 	uassert.Equal(t, profiles.Size(), total)
 	uassert.True(t, len(rows) <= pageSize)

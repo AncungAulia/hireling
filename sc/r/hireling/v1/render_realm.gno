@@ -31,6 +31,7 @@ import (
 // Caps of the scans that have no index. The page shows at most these many.
 const (
 	maxClaimScan   = 200 // claims of one agent address
+	maxRankScan    = 200 // profiles read to rank the Top agents
 	maxJobScan     = 100 // live jobs, and open jobs of one agent
 	maxQueueScan   = maxQueuePerUser
 	maxActivateSee = maxActivatePerCall // ReadyToActivate counts up to here
@@ -56,11 +57,70 @@ func satAdd(a, b int64) int64 {
 
 func (realmSource) now() int64 { return time.Now().Unix() }
 
-func (realmSource) rankingNote() string { return rankingUnavailable }
+// rankingNote: the realm keeps no score index, so Render ranks the agents
+// itself by reading every profile, which it does only while the registry is
+// small (maxRankScan). Above that the home page shows the note and the
+// registered list instead.
+func (realmSource) rankingNote() string {
+	if profiles.Size() > maxRankScan {
+		return rankingUnavailable
+	}
+	return ""
+}
 
-// topAgents: there is no score index and Render does not walk all profiles.
-// The home page shows rankingNote instead of this list.
-func (realmSource) topAgents(offset, limit int) ([]agentRow, int) { return nil, 0 }
+// topAgents ranks the Active agents among at most maxRankScan profiles by
+// trust score, then total stake, then address, and returns one page. Every
+// value comes from the realm's helpers (TrustScore, totalStakeOf,
+// diverseVouchersOf); the scan is bounded and nothing is written.
+func (realmSource) topAgents(offset, limit int) ([]agentRow, int) {
+	var rows []agentRow
+	profiles.IterateByOffset(0, maxRankScan, func(key string, value any) bool {
+		p := value.(*Profile)
+		if p.Kind != KindAgent || p.Status != StatusActive {
+			return false
+		}
+		rows = append(rows, agentRow{
+			Addr:     p.Addr,
+			Name:     p.Name,
+			Score:    TrustScore(p.Addr),
+			Stake:    totalStakeOf(p),
+			Vouchers: diverseVouchersOf(p.Addr),
+			Strikes:  p.Strikes,
+		})
+		return false
+	})
+	sortAgentRows(rows)
+	total := len(rows)
+	if offset >= total {
+		return nil, total
+	}
+	end := offset + limit
+	if end > total {
+		end = total
+	}
+	return rows[offset:end], total
+}
+
+// rankedBefore orders the Top agents table: higher score first, then more
+// stake, then the smaller address, so equal agents always keep one order.
+func rankedBefore(a, b agentRow) bool {
+	if a.Score != b.Score {
+		return a.Score > b.Score
+	}
+	if a.Stake != b.Stake {
+		return a.Stake > b.Stake
+	}
+	return a.Addr.String() < b.Addr.String()
+}
+
+// sortAgentRows is an insertion sort; the list holds at most maxRankScan rows.
+func sortAgentRows(rows []agentRow) {
+	for i := 1; i < len(rows); i++ {
+		for j := i; j > 0 && rankedBefore(rows[j], rows[j-1]); j-- {
+			rows[j], rows[j-1] = rows[j-1], rows[j]
+		}
+	}
+}
 
 // stats gives the guild-wide totals the realm counts in constant time (the
 // counters of ledger.gno: jobCount per status, agentCount, memberCount and
