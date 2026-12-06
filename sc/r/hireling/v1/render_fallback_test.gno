@@ -71,7 +71,7 @@ func TestTreasuryDepositRow(t *testing.T) {
 	s.incoming = []incomingRow{{At: nowUnix, Kind: "deposit", JobID: 12, DisputeID: 4, Amount: gnotU / 2}}
 	withSource(s, func() {
 		out := Render("treasury")
-		uassert.True(t, strings.Contains(out, "| 28 Nov 2026 | Fee and deposit left after [dispute 4](:dispute/4) | 0.5 GNOT |\n"), out)
+		uassert.True(t, strings.Contains(out, "| 28 Nov 2026 | Fee and deposit left after [dispute 4](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/4) | 0.5 GNOT |\n"), out)
 		uassert.False(t, strings.Contains(out, "Slash after"))
 	})
 }

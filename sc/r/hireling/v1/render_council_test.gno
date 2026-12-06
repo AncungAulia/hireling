@@ -9,7 +9,7 @@ import (
 	"gno.land/p/nt/urequire/v0"
 )
 
-const spec_footer = "---\n\n[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)\n\nTestnet only. Hireling is not affiliated with Gno.land.\n"
+const spec_footer = "---\n\n[The Guild Hall](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)  [Council](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:council)  [Treasury](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury)  [Source](./$source)\n\nTestnet only. Hireling is not affiliated with Gno.land.\n"
 
 func (f *fakeSource) councilMembers(offset, limit int) ([]councilRow, int) {
 	rows := f.council
@@ -80,7 +80,7 @@ func TestRenderCouncilPage(t *testing.T) {
 		uassert.True(t, strings.HasPrefix(out, "# Council\n\n"))
 		uassert.True(t, strings.Contains(out, "Three jurors judge disputes. In this demo the jurors are the Hireling team. A self-governing council is on the roadmap.\n"))
 		uassert.True(t, strings.Contains(out, "| Juror | Since |\n|---|---|\n| Juror1 "+tick+short(rjuror1)+tick+" | 25 Nov 2026 |\n"))
-		uassert.True(t, strings.Contains(out, "## Open disputes\n\n| Dispute | Job | Votes | Ends |\n|---|---|---:|---|\n| [3](:dispute/3) | [12](:job/12) | 2 of 3 | "+utc(nowUnix+2*daySec)+" |\n"))
+		uassert.True(t, strings.Contains(out, "## Open disputes\n\n| Dispute | Job | Votes | Ends |\n|---|---|---:|---|\n| [3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/3) | [12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12) | 2 of 3 | "+utc(nowUnix+2*daySec)+" |\n"))
 		uassert.True(t, strings.Contains(out, "## Queued changes\n\n| Change | Takes effect |\n|---|---|\n| Add Juror4 "+tick+short(testutils.TestAddress("juror4"))+tick+" | "+utc(nowUnix+2*daySec)+" |\n"))
 		uassert.True(t, strings.Contains(out, "\nChanges wait 3 days and never apply to disputes already open.\n"))
 		uassert.True(t, strings.HasSuffix(out, spec_footer))
@@ -137,10 +137,10 @@ func TestRenderCouncilListsArePaged(t *testing.T) {
 	withSource(s, func() {
 		p1 := Render("council")
 		uassert.Equal(t, 20, strings.Count(p1, "| 1 of 3 |"))
-		uassert.True(t, strings.Contains(p1, "[Next 5 disputes](:council?disputes=2)"))
+		uassert.True(t, strings.Contains(p1, "[Next 5 disputes](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:council?disputes=2)"))
 		p2 := Render("council?disputes=2")
 		uassert.Equal(t, 5, strings.Count(p2, "| 1 of 3 |"))
-		uassert.True(t, strings.Contains(p2, "[Previous](:council?disputes=1)"))
+		uassert.True(t, strings.Contains(p2, "[Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:council?disputes=1)"))
 		uassert.True(t, strings.Contains(p2, "| Juror1 ")) // the other lists stay on their first page
 	})
 }
@@ -150,8 +150,8 @@ func TestRenderTreasuryPage(t *testing.T) {
 		out := Render("treasury")
 		uassert.True(t, strings.HasPrefix(out, "# Guild Treasury\n\n70 GNOT. The treasury has no withdrawal function, so nobody can take it out, including the team.\n"))
 		uassert.True(t, strings.Contains(out, "## Incoming funds\n\n| Date | Source | Amount |\n|---|---|---:|\n"))
-		uassert.True(t, strings.Contains(out, "| 27 Nov 2026 | Fee from [job 12](:job/12) | 2.5 GNOT |\n"))
-		uassert.True(t, strings.Contains(out, "| 26 Nov 2026 | Slash after [dispute 2](:dispute/2) | 30 GNOT |\n"))
+		uassert.True(t, strings.Contains(out, "| 27 Nov 2026 | Fee from [job 12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12) | 2.5 GNOT |\n"))
+		uassert.True(t, strings.Contains(out, "| 26 Nov 2026 | Slash after [dispute 2](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/2) | 30 GNOT |\n"))
 		uassert.False(t, strings.Contains(out, "<gno-button"))
 		uassert.False(t, strings.Contains(out, "64.5 GNOT"))
 		uassert.True(t, strings.HasSuffix(out, spec_footer))
@@ -182,10 +182,10 @@ func TestRenderTreasuryIncomingIsPaged(t *testing.T) {
 	withSource(s, func() {
 		p1 := Render("treasury")
 		uassert.Equal(t, 20, strings.Count(p1, "| Fee from [job "))
-		uassert.True(t, strings.Contains(p1, "[Next 20 entries](:treasury?page=2)"))
+		uassert.True(t, strings.Contains(p1, "[Next 20 entries](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury?page=2)"))
 		p3 := Render("treasury?page=3")
 		uassert.Equal(t, 5, strings.Count(p3, "| Fee from [job "))
-		uassert.True(t, strings.Contains(p3, "[Previous](:treasury?page=2)"))
+		uassert.True(t, strings.Contains(p3, "[Previous](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury?page=2)"))
 	})
 }
 
@@ -218,11 +218,11 @@ func TestRenderLinksAllResolveEveryPage(t *testing.T) {
 			out := Render(p)
 			rest := out
 			for {
-				i := strings.Index(rest, "](:")
+				i := strings.Index(rest, "]("+wantURL+":")
 				if i < 0 {
 					break
 				}
-				rest = rest[i+3:]
+				rest = rest[i+len("]("+wantURL+":"):]
 				j := strings.Index(rest, ")")
 				target := rest[:j]
 				rest = rest[j:]

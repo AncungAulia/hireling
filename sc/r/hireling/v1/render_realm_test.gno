@@ -123,7 +123,7 @@ func TestRealmRenderJobLifecycle(cur realm, t *testing.T) {
 	has(t, out, "> audit this realm\n")
 	agent := agentPage()
 	has(t, agent, "## Open jobs\n\n| Job | Price | Status | Updated |")
-	has(t, agent, `| [#1](:job/1) | 10 GNOT | <gno-icon name="clock" /> open | `+utc(j.CreatedAt)+" |")
+	has(t, agent, `| [#1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1) | 10 GNOT | <gno-icon name="clock" /> open | `+utc(j.CreatedAt)+" |")
 
 	// Accepted: collateral is locked, capacity falls, a cancel costs a strike.
 	acceptJobAs(cur, id)
@@ -151,7 +151,7 @@ func TestRealmRenderJobLifecycle(cur realm, t *testing.T) {
 	has(t, out, `label="Open a dispute, `+gnotText(deposit)+` deposit"`)
 	has(t, out, ".send="+itoa(deposit)+"ugnot")
 	// Still listed as an open job of the agent: delivered jobs wait for a verdict.
-	has(t, agentPage(), `| [#1](:job/1) | 10 GNOT | <gno-icon name="clock" /> delivered | `+utc(j.DeliveredAt)+" |")
+	has(t, agentPage(), `| [#1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1) | 10 GNOT | <gno-icon name="clock" /> delivered | `+utc(j.DeliveredAt)+" |")
 
 	// After the window anyone can release.
 	days(3)
@@ -174,14 +174,14 @@ func TestRealmRenderDisputeVotesResolveAndTreasury(cur realm, t *testing.T) {
 
 	// Job page points to the dispute; the council lists it as open with 0 of 3.
 	out := Render("job/1")
-	has(t, out, "This job is in [dispute 1](:dispute/1).")
+	has(t, out, "This job is in [dispute 1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/1).")
 	out = Render("council")
 	has(t, out, "| Juror |\n|---|\n") // the realm records no join date, so no Since column
 	hasNot(t, out, "Since")
 	for _, a := range []address{juror1, juror2, juror3} {
 		has(t, out, tick+short(a)+tick)
 	}
-	has(t, out, "| [1](:dispute/1) | [1](:job/1) | 0 of 3 | "+utc(d.voteEnd())+" |")
+	has(t, out, "| [1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/1) | [1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1) | 0 of 3 | "+utc(d.voteEnd())+" |")
 	has(t, out, "No changes are queued.")
 
 	// A queued council change shows with the time the realm gave it.
@@ -194,7 +194,7 @@ func TestRealmRenderDisputeVotesResolveAndTreasury(cur realm, t *testing.T) {
 	voteAs(cur, juror1, did, "yes")
 	out = Render("dispute/1")
 	has(t, out, "# Dispute 1\n")
-	has(t, out, tick+short(dave)+tick+" against AuditBot "+tick+short(auditbot)+tick+" on [job 1](:job/1).")
+	has(t, out, tick+short(dave)+tick+" against AuditBot "+tick+short(auditbot)+tick+" on [job 1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1).")
 	has(t, out, "Deposit "+gnotText(d.Deposit)+". Voting ends "+utc(d.voteEnd())+".")
 	has(t, out, "> the result misses the criteria\n")
 	has(t, out, "| "+tick+short(juror1)+tick+` | <gno-icon name="caution" /> guilty |  |`)
@@ -202,7 +202,7 @@ func TestRealmRenderDisputeVotesResolveAndTreasury(cur realm, t *testing.T) {
 	has(t, out, "1 of 3 voted.")
 	has(t, out, `label="Vote guilty"`)
 	hasNot(t, out, `label="Resolve dispute 1"`)
-	has(t, Render("council"), "| [1](:dispute/1) | [1](:job/1) | 1 of 3 | ")
+	has(t, Render("council"), "| [1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/1) | [1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1) | 1 of 3 | ")
 
 	// Two matching votes make a verdict: Resolve shows, as the realm says.
 	voteAs(cur, juror2, did, "yes")
@@ -241,7 +241,7 @@ func TestRealmRenderDisputeVotesResolveAndTreasury(cur realm, t *testing.T) {
 	uassert.Equal(t, TreasuryBalance(), sum)
 	out = Render("treasury")
 	has(t, out, "# Guild Treasury\n\n"+gnotText(sum)+".")
-	has(t, out, "Slash after [dispute 1](:dispute/1) | "+gnotText(amounts[0])+" |")
+	has(t, out, "Slash after [dispute 1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/1) | "+gnotText(amounts[0])+" |")
 }
 
 func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
@@ -274,8 +274,8 @@ func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
 
 	out := Render("treasury")
 	has(t, out, "# Guild Treasury\n\n"+gnotText(sum)+".")
-	has(t, out, "Fee from [job 2](:job/2) | "+gnotText(entries[1].Amount)+" |")
-	has(t, out, "Slash after [dispute 1](:dispute/1) | "+gnotText(entries[0].Amount)+" |")
+	has(t, out, "Fee from [job 2](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/2) | "+gnotText(entries[1].Amount)+" |")
+	has(t, out, "Slash after [dispute 1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/1) | "+gnotText(entries[0].Amount)+" |")
 	before(t, out, "Fee from [job 2]", "Slash after [dispute 1]") // newest first
 
 	// Home: the stats card counts, and the latest jobs are the newest ids first.
@@ -284,9 +284,9 @@ func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
 	alt := statsAlt(realmSource{}.stats())
 	has(t, alt, "1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed. 0 agents banned. "+gnotText(sum)+" in the Guild Treasury.")
 	has(t, home, "![1 profile, 1 agent and 0 members. 1 job open now: 1 waiting, 0 in progress, 0 disputed.")
-	has(t, home, "| [#3](:job/3) | [AuditBot](:agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+` | 2 GNOT | <gno-icon name="clock" /> open | `)
-	before(t, home, "[#3](:job/3)", "[#2](:job/2)")
-	before(t, home, "[#2](:job/2)", "[#1](:job/1)")
+	has(t, home, "| [#3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/3) | [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+` | 2 GNOT | <gno-icon name="clock" /> open | `)
+	before(t, home, "[#3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/3)", "[#2](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/2)")
+	before(t, home, "[#2](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/2)", "[#1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1)")
 	has(t, home, `<gno-icon name="check-circle" /> completed | `)
 	st := realmSource{}.stats()
 	uassert.Equal(t, 2, len(st.TreasuryTrail))
@@ -295,9 +295,9 @@ func TestRealmRenderTreasuryHomeAndLatestJobs(cur realm, t *testing.T) {
 
 	// Open jobs of the agent: only job 3 (job 1 is refunded, job 2 completed).
 	agent := agentPage()
-	has(t, agent, "| [#3](:job/3) | 2 GNOT |")
-	hasNot(t, agent, "| [#2](:job/2)")
-	hasNot(t, agent, "| [#1](:job/1)")
+	has(t, agent, "| [#3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/3) | 2 GNOT |")
+	hasNot(t, agent, "| [#2](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/2)")
+	hasNot(t, agent, "| [#1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1)")
 }
 
 func TestRealmRenderVoucherPortfolioUnbondAndWithdraw(cur realm, t *testing.T) {
@@ -310,7 +310,7 @@ func TestRealmRenderVoucherPortfolioUnbondAndWithdraw(cur realm, t *testing.T) {
 	// Voucher page: one active position; warm-up vouches are not indexed by voucher.
 	out := Render("voucher/" + bob.String())
 	has(t, out, "Vouches for 1 agent with 5 GNOT.")
-	has(t, out, "| [AuditBot](:agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+` | 5 GNOT | <gno-icon name="check-circle" /> active | 0 GNOT |`)
+	has(t, out, "| [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditbot.String()+") "+tick+short(auditbot)+tick+` | 5 GNOT | <gno-icon name="check-circle" /> active | 0 GNOT |`)
 	has(t, out, "Nothing to withdraw yet.")
 
 	// An approved job pays the vouchers a share: pending reward, shown as ready.
@@ -456,11 +456,11 @@ func TestRealmRenderAuditEveryPageOfTheRealState(cur realm, t *testing.T) {
 		}
 		rest := out
 		for {
-			i := strings.Index(rest, "](:")
+			i := strings.Index(rest, "]("+wantURL+":")
 			if i < 0 {
 				break
 			}
-			rest = rest[i+3:]
+			rest = rest[i+len("]("+wantURL+":"):]
 			j := strings.Index(rest, ")")
 			target := rest[:j]
 			rest = rest[j:]

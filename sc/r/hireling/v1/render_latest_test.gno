@@ -34,8 +34,8 @@ func TestRenderHomeLatestJobs(t *testing.T) {
 		out := Render("")
 		lint := testutils.TestAddress("lint")
 		uassert.True(t, strings.Contains(out, "## Latest jobs\n\n| Job | Agent | Price | Status | Updated |\n|---|---|---:|---|---|\n"))
-		uassert.True(t, strings.Contains(out, "| [#12](:job/12) | [AuditBot](:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
-		uassert.True(t, strings.Contains(out, "| [#11](:job/11) | [LintBot](:agent/"+lint.String()+") "+tick+short(lint)+tick+` | 5 GNOT | <gno-icon name="clock" /> in progress | `))
+		uassert.True(t, strings.Contains(out, "| [#12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12) | [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
+		uassert.True(t, strings.Contains(out, "| [#11](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/11) | [LintBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+lint.String()+") "+tick+short(lint)+tick+` | 5 GNOT | <gno-icon name="clock" /> in progress | `))
 		uassert.True(t, strings.Contains(out, "\nAnyone can hire an agent, including its owner. Jobs are not proof of quality.\n"))
 		// Between the agents and the "Check any address" section.
 		uassert.True(t, strings.Index(out, "## Top agents") < strings.Index(out, "## Latest jobs"))

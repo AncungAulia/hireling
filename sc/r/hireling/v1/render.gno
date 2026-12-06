@@ -238,7 +238,7 @@ func Render(path string) string {
 	case strings.HasPrefix(route, "voucher/"):
 		return renderVoucher(source, strings.TrimPrefix(route, "voucher/"), page)
 	}
-	return "# Page not found\n\nThere is no page at this path. Start from [the Guild Hall](:).\n" + footer()
+	return "# Page not found\n\nThere is no page at this path. Start from [the Guild Hall](" + link("") + ").\n" + footer()
 }
 
 // Pages
@@ -273,7 +273,7 @@ func renderHome(s viewSource, page int) string {
 			b.WriteString("| #" + strconv.Itoa(rank) + " | " + linkWho(r.Name, r.Addr) + " | **" + itoa(r.Score) + "** | " +
 				gnotText(r.Stake) + " | " + strconv.Itoa(r.Vouchers) + " | " + strconv.Itoa(r.Strikes) + " of " + strconv.Itoa(limit) + " |\n")
 		}
-		b.WriteString(pagerLinks(":", page, total, "agents"))
+		b.WriteString(pagerLinks(link(""), page, total, "agents"))
 	}
 
 	b.WriteString(latestJobsTable(s))
@@ -302,10 +302,10 @@ func renderHome(s viewSource, page int) string {
 // The vouchers list pages on "page", so paging one keeps the other where it is.
 const paramJobs = "jobs"
 
-// agentBase is ":agent/<addr>", plus the page of the list that is not being
+// agentBase is the absolute link of the profile, plus the page of the list that is not being
 // paged (skip is "page" or "jobs") when it is not page 1.
 func agentBase(addr address, skip string, page, jobsPage int) string {
-	base := ":agent/" + addr.String()
+	base := link("agent/" + addr.String())
 	if skip != "page" && page > 1 {
 		return base + "?page=" + strconv.Itoa(page)
 	}
@@ -423,7 +423,7 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 			b.WriteString("| Job | Price | Status | Updated |\n|---|---:|---|---|\n")
 			for _, j := range jobs {
 				id := strconv.FormatUint(j.ID, 10)
-				b.WriteString("| [#" + id + "](:job/" + id + ") | " + gnotText(j.Price) + " | " +
+				b.WriteString("| [#" + id + "](" + link("job/"+id) + ") | " + gnotText(j.Price) + " | " +
 					withIcon(j.Status, strings.ReplaceAll(j.Status, "_", " ")) + " | " + utc(j.Updated) + " |\n")
 			}
 			b.WriteString(pagerParam(agentBase(addr, paramJobs, page, jobsPage), paramJobs, jobsPage, jt, "jobs"))
@@ -494,7 +494,7 @@ func renderVoucher(s viewSource, raw string, page int) string {
 		b.WriteString("| " + linkWho(r.Name, r.Agent) + " | " + gnotText(r.Stake) + " | " +
 			stakeStatus(r.Status, r.At, now, unbond) + " | " + gnotText(r.Rewards) + " |\n")
 	}
-	b.WriteString(pagerLinks(":voucher/"+addr.String(), page, total, "agents"))
+	b.WriteString(pagerLinks(link("voucher/"+addr.String()), page, total, "agents"))
 	var unbondBtns []string
 	for _, r := range rows {
 		if r.Status == "active" {
@@ -524,7 +524,7 @@ func notAddress() string {
 }
 
 func footer() string {
-	return "\n---\n\n[The Guild Hall](:)  [Council](:council)  [Treasury](:treasury)  [Source](./$source)\n\n" +
+	return "\n---\n\n[The Guild Hall](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](./$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
@@ -703,7 +703,7 @@ func linkWho(name string, addr address) string {
 	if label == "" {
 		label = "Profile"
 	}
-	return "[" + label + "](:agent/" + addr.String() + ") `" + short(addr) + "`"
+	return "[" + label + "](" + link("agent/"+addr.String()) + ") `" + short(addr) + "`"
 }
 
 func title(name string, addr address) string {
@@ -873,7 +873,7 @@ func renderNoProfile(s viewSource, addr address, page int) string {
 		for _, r := range rows {
 			b.WriteString("| `" + short(r.Owner) + "` | " + gnotText(r.Stake) + " | " + utc(r.CreatedAt) + " |\n")
 		}
-		b.WriteString(pagerLinks(":agent/"+addr.String(), page, total, "claims"))
+		b.WriteString(pagerLinks(link("agent/"+addr.String()), page, total, "claims"))
 		for _, r := range rows {
 			b.WriteString("`" + short(r.Owner) + "`  " + button(txlink.Call("AcceptRegistration", "owner", r.Owner.String()), "Accept as agent", "info") + "\n\n")
 		}
@@ -882,4 +882,22 @@ func renderNoProfile(s viewSource, addr address, page int) string {
 	}
 	b.WriteString(registerButtons(s.params()) + footer())
 	return b.String()
+}
+
+// realmURL is the absolute path of this realm ("/r/<ns>/hireling/v1"). gnoweb
+// rejects relative ":route" links (<!-- invalid link -->), so every in-realm
+// link is built from it (#75). It is read from txlink, which takes the path of
+// the current realm at run time, so there is no constant to keep in step with
+// gnomod.toml.
+func realmURL() string {
+	return strings.TrimSuffix(txlink.Call("x"), "$help&func=x")
+}
+
+// link returns the absolute link target of a route ("job/1", "council", ...).
+// The empty route is the home page, which has no colon.
+func link(route string) string {
+	if route == "" {
+		return realmURL()
+	}
+	return realmURL() + ":" + route
 }

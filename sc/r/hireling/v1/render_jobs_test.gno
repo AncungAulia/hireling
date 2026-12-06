@@ -212,7 +212,7 @@ func TestRenderJobDepositComesFromTheSource(t *testing.T) {
 func TestRenderJobDisputedAndClosedHaveNoActions(t *testing.T) {
 	disp := jobPage(jobAt("disputed"))
 	uassert.False(t, strings.Contains(disp, "<gno-button"))
-	uassert.True(t, strings.Contains(disp, "[dispute 3](:dispute/3)"))
+	uassert.True(t, strings.Contains(disp, "[dispute 3](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:dispute/3)"))
 	for _, st := range []string{"completed", "cancelled", "refunded"} {
 		out := jobPage(jobAt(st))
 		uassert.False(t, strings.Contains(out, "<gno-button"), st)
@@ -224,7 +224,7 @@ func TestRenderJobUnknownAndInvalid(t *testing.T) {
 	withSource(jobSource(jobAt("open")), func() {
 		out := Render("job/99")
 		uassert.True(t, strings.HasPrefix(out, "# No job 99\n"))
-		uassert.True(t, strings.Contains(out, "(:)"))
+		uassert.True(t, strings.Contains(out, "(/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)"))
 		bad := Render("job/abc")
 		uassert.True(t, strings.HasPrefix(bad, "# Not a valid job number\n"))
 		uassert.False(t, strings.Contains(bad, "abc"))
@@ -268,7 +268,7 @@ func TestRenderJobNoStatsOrRates(t *testing.T) {
 func TestRenderAgentJobNumbersLink(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + auditBot.String())
-		uassert.True(t, strings.Contains(out, "| [#12](:job/12) | 50 GNOT |"))
+		uassert.True(t, strings.Contains(out, "| [#12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12) | 50 GNOT |"))
 	})
 }
 

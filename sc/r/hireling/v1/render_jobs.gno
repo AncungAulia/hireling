@@ -43,7 +43,7 @@ type jobView struct {
 }
 
 func notValidJob() string {
-	return "# Not a valid job number\n\nA job number is a whole number such as 12. Start from [the Guild Hall](:).\n" + footer()
+	return "# Not a valid job number\n\nA job number is a whole number such as 12. Start from [the Guild Hall](" + link("") + ").\n" + footer()
 }
 
 func renderJob(s viewSource, raw string) string {
@@ -54,7 +54,7 @@ func renderJob(s viewSource, raw string) string {
 	num := strconv.FormatUint(id, 10)
 	j, ok := s.job(id)
 	if !ok {
-		return "# No job " + num + "\n\nThere is no job with this number. Start from [the Guild Hall](:).\n" + footer()
+		return "# No job " + num + "\n\nThere is no job with this number. Start from [the Guild Hall](" + link("") + ").\n" + footer()
 	}
 	now := s.now()
 	var b strings.Builder
@@ -132,7 +132,7 @@ func jobActions(j jobView, num string, now int64) string {
 			b.WriteString("The dispute window has ended. Anyone can release the payment.\n\n")
 		}
 	case "disputed":
-		return "## Dispute\n\nThis job is in [dispute " + strconv.FormatUint(j.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(j.DisputeID, 10) + ").\n\n"
+		return "## Dispute\n\nThis job is in [dispute " + strconv.FormatUint(j.DisputeID, 10) + "](" + link("dispute/"+strconv.FormatUint(j.DisputeID, 10)) + ").\n\n"
 	default:
 		return ""
 	}
@@ -202,7 +202,7 @@ type voteRow struct {
 }
 
 func notValidDispute() string {
-	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Guild Hall](:).\n" + footer()
+	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Guild Hall](" + link("") + ").\n" + footer()
 }
 
 func renderDispute(s viewSource, raw string, page int) string {
@@ -213,14 +213,14 @@ func renderDispute(s viewSource, raw string, page int) string {
 	num := strconv.FormatUint(id, 10)
 	d, ok := s.dispute(id)
 	if !ok {
-		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Guild Hall](:).\n" + footer()
+		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Guild Hall](" + link("") + ").\n" + footer()
 	}
 	now := s.now()
 	p := s.params()
 	job := strconv.FormatUint(d.JobID, 10)
 	var b strings.Builder
 	b.WriteString("# Dispute " + num + "\n\n")
-	b.WriteString(who(d.HirerName, d.Hirer) + " against " + who(d.AgentName, d.Agent) + " on [job " + job + "](:job/" + job + ").\n\n")
+	b.WriteString(who(d.HirerName, d.Hirer) + " against " + who(d.AgentName, d.Agent) + " on [job " + job + "](" + link("job/"+job) + ").\n\n")
 	ends := "Voting ends "
 	if d.Resolved || d.VotingEnds <= now {
 		ends = "Voting ended "
@@ -237,7 +237,7 @@ func renderDispute(s viewSource, raw string, page int) string {
 		for _, r := range rows {
 			b.WriteString("| " + cellWho(r.Name, r.Juror) + " | " + voteWords(r.Choice) + " | " + sanitize.TableCell(r.Reason) + " |\n")
 		}
-		b.WriteString(pagerLinks(":dispute/"+num, page, total, "jurors"))
+		b.WriteString(pagerLinks(link("dispute/"+num), page, total, "jurors"))
 	}
 	b.WriteString(strconv.Itoa(d.Voted) + " of " + strconv.Itoa(d.Eligible) + " voted. A verdict needs a majority of eligible jurors who did not abstain, and at least 2 matching votes. Jurors who have not voted still count.\n\n")
 
@@ -284,11 +284,11 @@ func outcome(d disputeView, p paramsView) string {
 		b.WriteString("Vouchers lose up to " + strconv.Itoa(p.VoucherSlashPct) + "% of their stake, at most " +
 			strconv.Itoa(p.SlashJobMultiplier) + "× the job price in total.\n\n")
 		b.WriteString("The agent gets 1 strike.\n\n")
-		b.WriteString("The jurors who voted, abstentions included, share an amount equal to the deposit. It is paid out of the owner's slash. The rest of the slash, and what vouchers lose, goes to the [Guild Treasury](:treasury).\n\n")
+		b.WriteString("The jurors who voted, abstentions included, share an amount equal to the deposit. It is paid out of the owner's slash. The rest of the slash, and what vouchers lose, goes to the [Guild Treasury](" + link("treasury") + ").\n\n")
 	case "not_guilty":
 		b.WriteString("Not guilty.\n\n")
 		b.WriteString("The job is paid out as if nobody had disputed it. The hirer loses the deposit, " + gnotText(d.Deposit) + ".\n\n")
-		b.WriteString("The jurors who voted, abstentions included, share the deposit equally. What is left of it goes to the [Guild Treasury](:treasury).\n\n")
+		b.WriteString("The jurors who voted, abstentions included, share the deposit equally. What is left of it goes to the [Guild Treasury](" + link("treasury") + ").\n\n")
 		b.WriteString("No slash and no strike.\n\n")
 	default:
 		b.WriteString("No verdict.\n\n" + back + "\n\n")
@@ -380,7 +380,7 @@ func renderCouncil(s viewSource, query string) string {
 		b.WriteString("| Dispute | Job | Votes | Ends |\n|---|---|---:|---|\n")
 		for _, d := range disputes {
 			id, job := strconv.FormatUint(d.ID, 10), strconv.FormatUint(d.JobID, 10)
-			b.WriteString("| [" + id + "](:dispute/" + id + ") | [" + job + "](:job/" + job + ") | " +
+			b.WriteString("| [" + id + "](" + link("dispute/"+id) + ") | [" + job + "](" + link("job/"+job) + ") | " +
 				strconv.Itoa(d.Voted) + " of " + strconv.Itoa(d.Eligible) + " | " + utc(d.Ends) + " |\n")
 		}
 		b.WriteString(pagerParam(councilBase(paramDisputes, jp, dp, cp), paramDisputes, dp, dt, "disputes"))
@@ -406,7 +406,7 @@ func renderCouncil(s viewSource, query string) string {
 	return b.String()
 }
 
-// councilBase is ":council" plus the pages of the two lists that are not
+// councilBase is "/r/<ns>/hireling/v1:council" plus the pages of the two lists that are not
 // being paged, when they are not on page 1.
 func councilBase(skip string, jp, dp, cp int) string {
 	var q []string
@@ -420,9 +420,9 @@ func councilBase(skip string, jp, dp, cp int) string {
 		q = append(q, paramChanges+"="+strconv.Itoa(cp))
 	}
 	if len(q) == 0 {
-		return ":council"
+		return link("council")
 	}
-	return ":council?" + strings.Join(q, "&")
+	return link("council") + "?" + strings.Join(q, "&")
 }
 
 func renderTreasury(s viewSource, page int) string {
@@ -436,15 +436,15 @@ func renderTreasury(s viewSource, page int) string {
 	} else {
 		b.WriteString("| Date | Source | Amount |\n|---|---|---:|\n")
 		for _, r := range rows {
-			src := "Fee from [job " + strconv.FormatUint(r.JobID, 10) + "](:job/" + strconv.FormatUint(r.JobID, 10) + ")"
+			src := "Fee from [job " + strconv.FormatUint(r.JobID, 10) + "](" + link("job/"+strconv.FormatUint(r.JobID, 10)) + ")"
 			if r.Kind == "slash" {
-				src = "Slash after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
+				src = "Slash after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](" + link("dispute/"+strconv.FormatUint(r.DisputeID, 10)) + ")"
 			} else if r.Kind == "deposit" {
-				src = "Fee and deposit left after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](:dispute/" + strconv.FormatUint(r.DisputeID, 10) + ")"
+				src = "Fee and deposit left after [dispute " + strconv.FormatUint(r.DisputeID, 10) + "](" + link("dispute/"+strconv.FormatUint(r.DisputeID, 10)) + ")"
 			}
 			b.WriteString("| " + date(r.At) + " | " + src + " | " + gnotText(r.Amount) + " |\n")
 		}
-		b.WriteString(pagerLinks(":treasury", page, total, "entries"))
+		b.WriteString(pagerLinks(link("treasury"), page, total, "entries"))
 	}
 	b.WriteString(footer())
 	return b.String()
@@ -472,7 +472,7 @@ func latestJobsTable(s viewSource) string {
 		b.WriteString("| Job | Agent | Price | Status | Updated |\n|---|---|---:|---|---|\n")
 		for _, r := range rows {
 			id := strconv.FormatUint(r.ID, 10)
-			b.WriteString("| [#" + id + "](:job/" + id + ") | " + linkWho(r.AgentName, r.Agent) + " | " + gnotText(r.Price) + " | " +
+			b.WriteString("| [#" + id + "](" + link("job/"+id) + ") | " + linkWho(r.AgentName, r.Agent) + " | " + gnotText(r.Price) + " | " +
 				withIcon(r.Status, strings.ReplaceAll(r.Status, "_", " ")) + " | " + utc(r.Updated) + " |\n")
 		}
 		b.WriteString("\n")
