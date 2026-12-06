@@ -49,7 +49,10 @@ func TestRenderNoRelativeColonLinks(t *testing.T) {
 			for _, target := range markdownTargets(Render(p)) {
 				seen++
 				uassert.False(t, strings.HasPrefix(target, ":"), p+" -> "+target)
-				if target == "./$source" || strings.HasPrefix(target, "data:") {
+				// "./" resolves against the last "/" of the page path, so
+				// "./$source" on agent/g1… would point under "v1:agent/".
+				uassert.False(t, strings.HasPrefix(target, "./"), p+" -> "+target)
+				if strings.HasPrefix(target, "data:") {
 					continue
 				}
 				uassert.True(t, strings.HasPrefix(target, wantURL), p+" -> "+target)

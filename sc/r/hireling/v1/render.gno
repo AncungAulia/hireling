@@ -543,7 +543,7 @@ func notAddress() string {
 }
 
 func footer() string {
-	return "\n---\n\n[The Guild Hall](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](./$source)\n\n" +
+	return "\n---\n\n[The Guild Hall](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](" + realmURL() + "$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 

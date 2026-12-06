@@ -9,7 +9,7 @@ import (
 	"gno.land/p/nt/urequire/v0"
 )
 
-const spec_footer = "---\n\n[The Guild Hall](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)  [Council](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:council)  [Treasury](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury)  [Source](./$source)\n\nTestnet only. Hireling is not affiliated with Gno.land.\n"
+const spec_footer = "---\n\n[The Guild Hall](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)  [Council](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:council)  [Treasury](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:treasury)  [Source](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1$source)\n\nTestnet only. Hireling is not affiliated with Gno.land.\n"
 
 func (f *fakeSource) councilMembers(offset, limit int) ([]councilRow, int) {
 	rows := f.council

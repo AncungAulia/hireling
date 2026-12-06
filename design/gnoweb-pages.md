@@ -18,7 +18,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
   - **Icons:** `<gno-icon name="…" />`. Used at the start of every status cell (section 2).
 - Recheck these on the live Onyx gnoweb once the realm is deployed.
 - Never put user text inside a tag attribute (`label`, `href`). Button labels and links are built by the realm from fixed words, numbers and addresses only.
-- **Links inside the realm are absolute** (#75). gnoweb on `v1.8.0-rc.1` renders a relative link such as `:council`, `:agent/g1…` or `:` as plain text with `<!-- invalid link -->`. Every in-realm link is `/r/<ns>/hireling/v1:<route>` (`<ns>` is the deployer address), and the Guild Hall is `/r/<ns>/hireling/v1` without a colon. `render.gno` builds them all with one helper, `link(route)`, which reads the realm path at run time. The `$help&func=…` button links are built by `p/moul/txlink/v0` and already absolute. `[Source](./$source)` is the one relative link left. The examples below write `<ns>` for the real address.
+- **Links inside the realm are absolute** (#75). gnoweb on `v1.8.0-rc.1` renders a relative link such as `:council`, `:agent/g1…` or `:` as plain text with `<!-- invalid link -->`. Every in-realm link is `/r/<ns>/hireling/v1:<route>` (`<ns>` is the deployer address), and the Guild Hall is `/r/<ns>/hireling/v1` without a colon. `render.gno` builds them all with one helper, `link(route)`, which reads the realm path at run time. The `$help&func=…` button links are built by `p/moul/txlink/v0` and already absolute. The footer `[Source](/r/<ns>/hireling/v1$source)` is absolute too: a relative `./$source` would resolve under `v1:agent/` on an agent page. Checked on a local `gnodev` (`v1.8.0-rc.1`): the home, `?page=2`, council, treasury and agent pages render with 0 invalid links. The examples below write `<ns>` for the real address.
 
 ## 2. Rules for every page
 
@@ -385,7 +385,7 @@ Newest first. A not guilty verdict pays the jurors from the deposit and the rest
 ```markdown
 ---
 
-[The Guild Hall](/r/<ns>/hireling/v1)  [Council](/r/<ns>/hireling/v1:council)  [Treasury](/r/<ns>/hireling/v1:treasury)  [Source](./$source)
+[The Guild Hall](/r/<ns>/hireling/v1)  [Council](/r/<ns>/hireling/v1:council)  [Treasury](/r/<ns>/hireling/v1:treasury)  [Source](/r/<ns>/hireling/v1$source)
 
 Testnet only. Hireling is not affiliated with Gno.land.
 ```
