@@ -743,7 +743,7 @@ func TestStatsCardsHaveNoArrowsAndLinksSitUnderThem(t *testing.T) {
 	}
 	withSource(example(), func() {
 		out := Render("")
-		links := "[Council →](" + wantURL + ":council)  [Treasury →](" + wantURL + ":treasury)\n"
+		links := "[Council →](" + wantURL + ":council) | [Treasury →](" + wantURL + ":treasury)\n"
 		uassert.True(t, strings.Contains(out, links), out)
 		stats := strings.Index(out, links)
 		before := out[:stats]

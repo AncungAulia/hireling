@@ -267,7 +267,7 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with their own, and any realm checks the score in one line.\n\n")
 	b.WriteString(image(statsAlt(st), statsSVG(st)) + "\n\n")
 	// The cards are one image and cannot be clicked, so the links sit under it.
-	b.WriteString("[Council →](" + link("council") + ")  [Treasury →](" + link("treasury") + ")\n\n")
+	b.WriteString("[Council →](" + link("council") + ") | [Treasury →](" + link("treasury") + ")\n\n")
 	b.WriteString(registerButtons(s.params()))
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
 
