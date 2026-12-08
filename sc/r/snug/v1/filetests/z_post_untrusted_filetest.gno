@@ -59,7 +59,7 @@ func main(cur realm) {
 	mallory := testutils.TestAddress("mallory")
 	as(cur, mallory)
 	println("score:", hireling.TrustScore(mallory))
-	mustAbort(cur, "untrusted post", "snug: trust score too low", func() {
+	mustAbort(cur, "untrusted post", "snug: trust score too low: 0 of 50; add stake or get vouches on Hireling", func() {
 		snug.Post(cross(cur), "hello")
 	})
 }

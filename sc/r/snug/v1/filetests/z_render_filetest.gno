@@ -64,7 +64,11 @@ func main(cur realm) {
 
 	out := snug.Render("")
 	println("header states MinScore:", strings.Contains(out, "at least 50"))
-	println("no link:", !strings.Contains(out, "]("))
+	// The page's own link to Hireling is fixed text; posts must add none.
+	println("one fixed link:", strings.Count(out, "](") == 1 &&
+		strings.Contains(out, "[Hireling](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)"))
+	println("post button:", strings.Contains(out, `$help&func=Post" label="Post" variant="info" />`))
+	println("text hint:", strings.Contains(out, "In Adena, click ✏️ next to **text**"))
 	println("no html:", !strings.Contains(out, "<b>"))
 	println("no image:", !strings.Contains(out, "![") || strings.Contains(out, `\!`))
 	println("no raw pipe:", !strings.Contains(out, "a|b"))
@@ -88,7 +92,9 @@ func main(cur realm) {
 
 // Output:
 // header states MinScore: true
-// no link: true
+// one fixed link: true
+// post button: true
+// text hint: true
 // no html: true
 // no image: true
 // no raw pipe: true
