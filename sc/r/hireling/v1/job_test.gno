@@ -63,8 +63,8 @@ func TestCreateJobChecks(cur realm, t *testing.T) {
 	abortsWith(t, cur, "hireling: price above capacity", func(cur realm) { CreateJob(cur, auditbot, "x", 0) })
 	pay(phl.MinVouch)
 	abortsWith(t, cur, "hireling: unknown profile", func(cur realm) { CreateJob(cur, carol, "x", 0) })
-	abortsWith(t, cur, "hireling: text must not be empty", func(cur realm) { CreateJob(cur, auditbot, " \n\t", 0) })
-	abortsWith(t, cur, "hireling: text too long", func(cur realm) {
+	abortsWith(t, cur, "hireling: brief must not be empty", func(cur realm) { CreateJob(cur, auditbot, " \n\t", 0) })
+	abortsWith(t, cur, "hireling: brief too long", func(cur realm) {
 		CreateJob(cur, auditbot, strings.Repeat("a", phl.MaxBrief+1), 0)
 	})
 	abortsWith(t, cur, "hireling: invalid deadline", func(cur realm) { CreateJob(cur, auditbot, "x", -1) })
@@ -203,8 +203,8 @@ func TestDeliverChecks(cur realm, t *testing.T) {
 	asUser(cur, alice)
 	abortsWith(t, cur, "hireling: only the agent can do this", func(cur realm) { Deliver(cur, id, "x") })
 	asUser(cur, auditbot)
-	abortsWith(t, cur, "hireling: text must not be empty", func(cur realm) { Deliver(cur, id, "  ") })
-	abortsWith(t, cur, "hireling: text too long", func(cur realm) {
+	abortsWith(t, cur, "hireling: result must not be empty", func(cur realm) { Deliver(cur, id, "  ") })
+	abortsWith(t, cur, "hireling: result too long", func(cur realm) {
 		Deliver(cur, id, strings.Repeat("a", phl.MaxResult+1))
 	})
 	testing.SkipHeights(day - 1)

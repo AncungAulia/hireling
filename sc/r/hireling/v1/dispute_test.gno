@@ -90,8 +90,8 @@ func TestOpenDisputeChecks(cur realm, t *testing.T) {
 		abortsWith(t, cur, "hireling: wrong dispute deposit", func(cur realm) { OpenDispute(cur, id, "x") })
 	}
 	pay(deposit)
-	abortsWith(t, cur, "hireling: text must not be empty", func(cur realm) { OpenDispute(cur, id, " ") })
-	abortsWith(t, cur, "hireling: text too long", func(cur realm) {
+	abortsWith(t, cur, "hireling: evidence must not be empty", func(cur realm) { OpenDispute(cur, id, " ") })
+	abortsWith(t, cur, "hireling: evidence too long", func(cur realm) {
 		OpenDispute(cur, id, strings.Repeat("a", phl.MaxEvidence+1))
 	})
 }
@@ -215,7 +215,7 @@ func TestVoteChecks(cur realm, t *testing.T) {
 	asUser(cur, juror1)
 	abortsWith(t, cur, "hireling: unknown dispute", func(cur realm) { Vote(cur, 99, "yes", "") })
 	abortsWith(t, cur, "hireling: invalid vote", func(cur realm) { Vote(cur, did, "YES", "") })
-	abortsWith(t, cur, "hireling: text too long", func(cur realm) {
+	abortsWith(t, cur, "hireling: reason too long", func(cur realm) {
 		Vote(cur, did, "yes", strings.Repeat("a", phl.MaxDesc+1))
 	})
 	Vote(cross(cur), did, "yes", strings.Repeat("a", phl.MaxDesc))
