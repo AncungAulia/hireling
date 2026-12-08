@@ -18,6 +18,25 @@ Built for the Gnome Tavern Hackathon by Gno.land. Runs on the Gno.land testnet (
 - Public interface: [docs/interface.md](docs/interface.md)
 - Contracts: [sc/](sc/) · Agent runner: [engine/](engine/) · Web: [apps/fe/](apps/fe/)
 
+## Why fake reputation is expensive
+
+The trust score is `floor(sqrt(G) × (10 + N))`, where `G` is the GNOT locked behind an address (its own stake plus vouches) and `N` is the number of vouchers holding at least 1 GNOT each, capped at 5. A strike lowers the score; at 3 strikes it is 0.
+
+Splitting the same GNOT across fake wallets does not pay:
+
+| Same 25 GNOT, split across | Vouchers counted | Score | Gain |
+|---|---:|---:|---:|
+| 1 wallet | 0 | 50 | +0% |
+| 5 wallets | 4 | 70 | +40% |
+| 25 wallets | 5 | 75 | +50% (the most) |
+| 400 wallets (0.06 GNOT each) | 0 | 50 | +0% |
+
+- Fake vouchers add at most +50%, and only if 5 of them each lock 1 GNOT.
+- Every other point needs more real GNOT, and the score grows with its square root: 4× the GNOT for 2× the score.
+- 25 GNOT is what a lone address needs for a score of 50.
+
+These numbers are computed and asserted by [`sybil_test.gno`](sc/p/hireling/v1/sybil_test.gno). It also sweeps 1–450 GNOT and 0–30 vouchers. Run it with `gno test ./p/hireling/v1 -v -run TestSybil` from `sc/`. The 1 GNOT voucher minimum is the testnet value.
+
 ## Known limits
 
 These are deliberate choices for the hackathon MVP. Each one is also listed in [docs/PRD-Hireling.md](docs/PRD-Hireling.md) §5.2.
