@@ -43,7 +43,7 @@ type jobView struct {
 }
 
 func notValidJob() string {
-	return "# Not a valid job number\n\nA job number is a whole number such as 12. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+	return "# Not a valid job number\n\nA job number is a whole number such as 12. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 }
 
 func renderJob(s viewSource, raw string) string {
@@ -54,7 +54,7 @@ func renderJob(s viewSource, raw string) string {
 	num := strconv.FormatUint(id, 10)
 	j, ok := s.job(id)
 	if !ok {
-		return "# No job " + num + "\n\nThere is no job with this number. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+		return "# No job " + num + "\n\nThere is no job with this number. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 	}
 	now := s.now()
 	var b strings.Builder
@@ -202,7 +202,7 @@ type voteRow struct {
 }
 
 func notValidDispute() string {
-	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 }
 
 func renderDispute(s viewSource, raw string, page int) string {
@@ -213,7 +213,7 @@ func renderDispute(s viewSource, raw string, page int) string {
 	num := strconv.FormatUint(id, 10)
 	d, ok := s.dispute(id)
 	if !ok {
-		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 	}
 	now := s.now()
 	p := s.params()
