@@ -20,28 +20,28 @@
 
 ## Dependencies and order
 
-Status on 2 Dec 2026. `v0` is live on Onyx as a deploy rehearsal (`p/hireling/v0`, `r/hireling/v0`, and the `r/tavernboard/v0` stub; recorded in PR #43). There is **one `v1` deploy, on 10 Dec, run by Ancung** (proposed in PR #14). It ships `p/hireling/v1`, `r/hireling/v1` and `r/tavernboard/v1` together.
+Status on 9 Dec 2026. `v0` is live on Onyx as a deploy rehearsal (`p/hireling/v0`, `r/hireling/v0`, and the `r/tavernboard/v0` stub; recorded in PR #43). There is **one `v1` deploy, on 10 Dec, run by Ancung** (proposed in PR #14). It ships `p/hireling/v1`, `r/hireling/v1` and `r/tavernboard/v1` (renamed `r/snug/v1` in PR #87) together.
 
 **Target: everything that changes `sc/` code, and every filetest, is merged before 10 Dec.** A filetest that finds a bug after 10 Dec cannot change the deployed packages, so the fix ships as a new `v2` path, and the realm and tavernboard are redeployed against it (#19 U1). Filetests run locally (`gno test`), so they do not need anything deployed.
 
-| Task | Status (2 Dec) | Target | Blocked by |
+| Task | Status (9 Dec) | Target | Blocked by |
 |---|---|---|---|
 | 0 Decisions (#19, #26, #40, #45, #57) | done | — | — |
-| 1 #3 Wikan part: stubs, toolchain, OQ-9, JS client | stubs done (PR #21/#22); toolchain done; JS client check replaced by the merged engine; OQ-9 open | OQ-9 answer before 10 Dec | — |
-| 2 Test-environment harness | done: facts in `sc/CLAUDE.md`; `adv_00_harness` is in PR #54 (open) | merge before 10 Dec | — |
+| 1 #3 Wikan part: stubs, toolchain, OQ-9, JS client | stubs done (PR #21/#22); toolchain done; JS client check replaced by the merged engine. OQ-9 answered in practice: Render's paid buttons attach their amount with `txlink` `SetSend` (PR #17), and they were signed in Adena in the 8 Dec local run (#106) | — | — |
+| 2 Test-environment harness | done: facts in `sc/CLAUDE.md`; `adv_00_harness` merged with PR #54 | — | — |
 | 3–9 `p/hireling` and registry/stake/trust | done for `v0` (PR #23, #24); replaced in `v1` by PR #33 (`p/hireling/v1`) and PR #34 (`r/hireling/v1`), both merged | — | — |
 | 10 Stake B: `RequestUnbond`, `Withdraw` | replaced in `v1` by PR #34 (merged) | — | — |
-| 11 `r/tavernboard/v1` | done, PR #38 merged. `v0` stays the deployed stub (#32 closed, option a) | ships in the 10 Dec deploy | — |
-| 12 Filetests A: registry and stake | PR #54 open | merge before 10 Dec | review |
-| 13 Filetests B: payment guards, escrow | done, PR #61 merged; `adv_11` (render) still to write | `adv_11` in batch E | Dilly's `render.gno` (PR #17) for `adv_11` |
+| 11 Demo consumer realm | done, PR #38 merged as `r/tavernboard/v1`; renamed to `r/snug/v1` in PR #87 (approved, open), with a Post button and a clearer abort in PR #111 and #113. `v0` stays the deployed stub (#32, option a) | ships in the 10 Dec deploy | PR #87 merge |
+| 12 Filetests A: registry and stake | done, PR #54 merged | — | — |
+| 13 Filetests B: payment guards, escrow | done, PR #61 merged. `adv_11` (render) is replaced by the Render unit tests of PR #17 (listed in `docs/THREATS.md` rows 21 and 35) | — | — |
 | 14 Filetests C: disputes and council | done, PR #60 merged | — | — |
 | 15 Filetests D: treasury and gas | done, PR #68 merged | — | — |
-| E Filetests E: the PRD §10 bullets without a filetest, plus the gaps below | being written | merge before 10 Dec | — |
-| Review fixes: PR #56 (small fixes, approved) | open | merge before 10 Dec | — |
+| E Filetests E: the PRD §10 bullets without a filetest | done, PR #71 merged (`adv_41`–`adv_52`, `adv_21b`). `adv_53_solvency` comes with `SolvencyJSON` in PR #102 (approved, open) | — | — |
+| Review fixes: PR #56 (small fixes) | done, merged | — | — |
 | 16 `scripts/setup-wsl.sh` + `lib.sh` | done, PR #65 merged | — | — |
-| 17 `scripts/seed.sh` | PR #69 open, re-run fix in progress | dry-run merged before 10 Dec; live run on `v1` after the 10 Dec deploy | the 10 Dec deploy |
-| Other open Wikan PRs: #31 (Sybil table), #36 (`verify.sh`), #39 (`gas-table.sh`), #62 (`docs/THREATS.md`) | open | before 10 Dec where possible; none of them changes realm code | review |
-| 18 Docs (`sc/CLAUDE.md`, `scripts/CLAUDE.md`, README Tavernboard section) | open | 12 Dec, after the deploy (records the `v1` paths and tx hashes) | the 10 Dec deploy |
+| 17 `scripts/seed.sh` | done, PR #69 merged (state file for re-runs); the brief names the snug realm in PR #97 (approved, open). Live run on a local `gnodev` chain before the deploy; live run on `v1` after it | live seed on 10 Dec, `SEED_ACTIVATE=1` 3 days later | the 10 Dec deploy |
+| Other Wikan PRs | #36 (`verify.sh`) and #39 (`gas-table.sh`) merged. #31 (Sybil table) and #62 (`docs/THREATS.md`) taken over by Ancung's session on 8 Dec, open | before 10 Dec where possible; neither changes realm code | review fixes on #31 |
+| 18 Docs (`sc/CLAUDE.md`, `scripts/CLAUDE.md`, README) | open | 12 Dec, after the deploy (records the `v1` paths and tx hashes) | the 10 Dec deploy |
 
 **Anything found after 10 Dec ships as `v2`.** That covers a red filetest from batch E or a later review, a bug the live seed exposes, and any change to `p/hireling/v1`, `r/hireling/v1` or `r/tavernboard/v1`. Only the testnet constant set exists for the hackathon. The feature freeze is 16 Dec.
 
