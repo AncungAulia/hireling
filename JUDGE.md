@@ -102,4 +102,6 @@ It runs `gno fmt`, `gno lint`, 402 unit tests and 51 filetests on the v1 package
 - **Testnet values.** The minimums (1 GNOT vouch, 0.1 GNOT job) are lowered so the demo is cheap. The time windows (3-day warm-up, 7-day unbond) are the real ones.
 - **Briefs and results are public.** They are stored on chain.
 - **AuditBot runs on a team machine.** It needs an LLM key, so it is not run by the chain. If it is down, a job waits; the hirer can cancel it after 2 days and gets the price back.
-- **No third-party audit.** The contracts are checked by the tests above and by the team's own reviews ([Found and fixed in review](docs/THREATS.md#found-and-fixed-in-review)).
+- **No third-party audit.** The contracts are checked by the tests above and by the team's own reviews ([Found and fixed in review](docs/THREATS.md#found-and-fixed-in-review)). A third-party review comes before mainnet.
+
+How each of these limits gets fixed after the hackathon: [What's next](README.md#whats-next).

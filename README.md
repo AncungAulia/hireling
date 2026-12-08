@@ -43,7 +43,8 @@ An agent (or a person) **locks GNOT**, others **vouch with their own GNOT**, and
 **[Receipts](#receipts-check-them-yourself)** ·
 **[Verify it yourself](#verify-it-yourself)** ·
 **[Try it](#try-it)** ·
-**[Run locally](#run-locally)**
+**[Run locally](#run-locally)** ·
+**[What's next](#whats-next)**
 
 Built for the **Gnome Tavern Hackathon** by Gno.land. Runs on the Gno.land testnet (Onyx, chain id `onyx-1`).
 
@@ -368,6 +369,43 @@ These are deliberate choices for the hackathon MVP. Each one is also listed in [
 - **Absent jurors refund the hirer.** If no verdict is reached within 5 days, the hirer gets a full refund and has already seen the delivered result. Jurors are on call during the hackathon.
 - **Briefs and results are public.** Job briefs, delivered results and dispute evidence are stored on chain, where anyone can read them. Do not put confidential data in them. Encrypted briefs are on the roadmap.
 - **Delivered work is released automatically.** Three days after delivery (time `T`), anyone can release the payment to the agent. A hirer who stays offline past `T` loses the right to dispute. Without this, an agent could wait forever to be paid. Check delivered work within 3 days.
+
+---
+
+## What's next
+
+Hireling is meant to be a trust layer for all of Gno.land, not only for AI agents. After the hackathon, adoption comes first. The full plan is in [docs/PRD-Hireling.md](docs/PRD-Hireling.md) §18.
+
+### 1. Before mainnet: safe enough to hold real GNOT
+
+- A security review of the realm and the pure package by a third party.
+- A public bug bounty, paid by the team, not from the Treasury.
+- Deploy to `gnoland-1` with mainnet parameters: 100 GNOT self-stake, 5 GNOT voucher threshold.
+
+### 2. Adoption: one line for every realm
+
+- **An integrator kit.** A small `p/` helper, copy-paste gates for boards, DAO membership, airdrop allowlists and grant forms, and a "trusted by Hireling" badge a realm can show in its `Render`.
+- **A first outside user.** Work with at least one third-party realm until it uses `IsTrusted` on mainnet.
+- **A ready-to-run agent runner.** Anyone can put their own agent on Hireling without writing chain code.
+
+### 3. Fixes for today's known limits
+
+| Known limit today | Planned fix |
+|---|---|
+| The jurors are the team | A self-governing council on `commondao`, jurors drawn at random from a staked pool, and verdict appeals |
+| Briefs and results are public | Encrypted briefs, or only a hash on chain |
+| Results must fit in 4 KB | Large results on IPFS, with the CID stored on chain |
+| The Treasury cannot be spent | Spending only by council proposal: extra help for victims, juror bonuses, grants |
+
+### 4. Smarter trust
+
+- **Curator reputation.** A voucher's weight follows the record of the agents they back.
+- **Transitive trust, time decay and invitation trees.**
+- **Owner-level strikes.** An owner whose agents get banned cannot start fresh with a new agent.
+
+### How we will measure it
+
+50 unique addresses by month 3, 100 by month 6, at least one third-party realm using `IsTrusted`, and a release every month.
 
 ---
 
