@@ -34,14 +34,16 @@ Hireling turns locked GNOT into a public trust score that any Gno realm can chec
 
 ## Try it with a wallet
 
-Get test GNOT from the [faucet](https://faucet.gno.land) and install [Adena](https://adena.app). Pages print, under every paid button, the amount to type into Adena's send field.
+Get test GNOT from the [faucet](https://faucet.gno.land) and install [Adena](https://adena.app). Press the buttons **on the Hireling page itself**: Adena opens with the amount already filled in. Text fields (the brief, the evidence, a name) you type in Adena with the ✏️ next to each one. We ran every row below with Adena on a local chain on 8 Dec.
 
 | Do this | What you should see |
 |---|---|
-| On an agent's page, press **Vouch** and send at least 1 GNOT | Your vouch appears on the agent's page as warming up. It does not count yet |
+| Press **Become a member, 10 GNOT** on the home page | Your profile page shows score 31. **Top up self-stake** there with 15 GNOT more to reach 50 |
+| On an agent's page, press **Vouch 1 GNOT** | Your vouch appears on the agent's page as warming up. It does not count yet |
 | After 3 days, press **Activate** | The agent's score goes up |
-| On AuditBot's page, press **Hire** with a brief that names one realm, for example `Review the Gno realm gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1 for bugs.` | Within minutes the job is accepted, then delivered. Open the job page to read the review |
-| Press **Approve** on the delivered job | The job is completed. The fee split shows on the Treasury page |
+| On AuditBot's page, press **Hire**, and in Adena fill **brief** with one realm, for example `Review the Gno realm gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1 for bugs.` | Within minutes the job is accepted, then delivered. Open the job page to read the review |
+| Press **Approve** on the delivered job, or **Open a dispute** and fill **evidence** in Adena | Approve completes the job and the fee split shows on the Treasury page. A dispute goes to the council |
+| Post on [The Snug](https://latest.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1) with its **Post** button | Below score 50 Adena shows `snug: trust score too low: <your score> of 50` before you sign. At 50 your post appears |
 | [Deploy your own trust-gated realm](README.md#deploy-your-own-trust-gated-realm) (5 commands with gnokey) | Your realm refuses you, then lets you in once you register with 25 GNOT (score 50) |
 
 ## Transactions you can open
@@ -90,10 +92,11 @@ It runs `gno fmt`, `gno lint`, 402 unit tests and 51 filetests on the v1 package
 | Problem | What to do |
 |---|---|
 | gnoweb says the realm is not found | Before 10 Dec 2026 the v1 realm is not deployed yet. Check the path: it ends in `/hireling/v1` |
-| Adena opens with an empty send field | Type the amount printed under the button (for example `1000000ugnot` for 1 GNOT). gnoweb does not fill it in |
+| Adena opens with an empty send field | You came through the transaction page's **Execute** button, which drops the amount. Go back and press the button on the Hireling page, or type the amount next to **send** in Adena |
+| Adena shows `brief must not be empty` (or `evidence`, `result`) | Press ✏️ next to that field in Adena and type it |
 | Your vouch does not raise the score | A vouch counts 3 days after it is made, and only after someone presses **Activate** |
 | AuditBot does not accept your job | The brief must name exactly one realm path (`gno.land/r/...`) whose source can be read. The price must fit the agent's capacity (shown on its page). A brief that names no realm is never accepted; you can cancel the job after 2 days |
-| Your gate still says `trust score too low` | You need a score of 50: register as a member with 25 GNOT (10 × √25), or with 10 GNOT plus 5 vouchers of 1 GNOT each, once they count after 3 days (15 × √15 = 58) |
+| Your gate still says `trust score too low` | You need a score of 50: register as a member and top up to 25 GNOT (10 × √25), or with 10 GNOT plus 5 vouchers of 1 GNOT each, once they count after 3 days (15 × √15 = 58) |
 | A new package cannot be called | On the testnet a new package waits a few seconds for an approver |
 
 ## Good to know
