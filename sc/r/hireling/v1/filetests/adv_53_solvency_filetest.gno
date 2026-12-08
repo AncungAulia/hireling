@@ -1,5 +1,5 @@
-// PKGPATH: gno.land/r/test/adv_46_solvency
-package adv_46_solvency
+// PKGPATH: gno.land/r/test/adv_53_solvency
+package adv_53_solvency
 
 // SolvencyJSON (#101) after every step of a full flow: held must equal the
 // realm's bank balance, and owed must never be above held. Each line prints

@@ -9,7 +9,7 @@ import (
 )
 
 // The full flow (held equals the bank balance, owed never above it) is the
-// filetest adv_46_solvency. These tests cover the bound.
+// filetest adv_53_solvency. These tests cover the bound.
 
 func TestSolvencySumsBalancesAndTreasury(cur realm, t *testing.T) {
 	reset(cur)
