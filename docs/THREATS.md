@@ -61,7 +61,7 @@ Each loophole in PRD §5.2 is listed here with the rule that answers it and the 
 
 ## Found and fixed in review
 
-These came up in our own reviews, before any deployment. Each fix has a test.
+These came up in our own reviews, before the v1 deployment. Each fix has a test.
 
 | Found in | Problem | Fix | Test |
 |---|---|---|---|

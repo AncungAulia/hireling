@@ -89,6 +89,7 @@ done < <(find . -name gnomod.toml -not -path '*/filetests/*' | sort)
 threats="$ROOT/docs/THREATS.md"
 if [ -f "$threats" ]; then
 	: >"$LOGDIR/threats"
+	# shellcheck disable=SC2016 # the backticks are literal markdown in docs/THREATS.md
 	for name in $(grep -o '`\(Test[A-Za-z0-9_]*\|adv_[0-9a-z_]*\)`' "$threats" | tr -d '`' | sort -u); do
 		[ "$name" = "TestX" ] && continue
 		case "$name" in
