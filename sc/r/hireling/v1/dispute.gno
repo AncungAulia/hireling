@@ -98,7 +98,7 @@ func OpenDispute(cur realm, jobID uint64, evidence string) uint64 {
 	if deposit != phl.DisputeDeposit(j.Price) {
 		panic("hireling: wrong dispute deposit")
 	}
-	checkBody(evidence, phl.MaxEvidence)
+	checkBody("evidence", evidence, phl.MaxEvidence)
 
 	lastDisputeID++
 	d := &Dispute{
@@ -154,7 +154,7 @@ func Vote(cur realm, disputeID uint64, choice, reason string) {
 		panic("hireling: invalid vote")
 	}
 	if len(reason) > phl.MaxDesc {
-		panic("hireling: text too long")
+		panic("hireling: reason too long")
 	}
 
 	d.jurors[seat].choice = choice

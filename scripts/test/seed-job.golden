@@ -26,7 +26,7 @@ step 5 RegisterMember: dave registers as a member
 + [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func RegisterMember -args Dave -args Hirer -send 10000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin dave
 tx hash: dry-run
 step 6 CreateJob: dave hires auditbot
-+ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func CreateJob -args g1auditbotaddr -args 'Review this Gno realm for bugs. Acceptance criteria: list each finding with a severity and a suggested fix.' -args 7 -send 1000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin dave
++ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func CreateJob -args g1auditbotaddr -args 'Review the Gno realm gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1 for bugs. Acceptance criteria: list each finding with a severity and a suggested fix.' -args 7 -send 1000000ugnot -gas-fee 1000000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin dave
 tx hash: dry-run
 reminder: a vouch counts only after the 3 day warmup. After 3 days call Activate(g1auditbotaddr):
 reminder:   SEED_ACTIVATE=1 bash scripts/seed.sh

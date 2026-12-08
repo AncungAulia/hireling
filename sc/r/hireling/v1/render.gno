@@ -254,7 +254,7 @@ func Render(path string) string {
 	case strings.HasPrefix(route, "voucher/"):
 		return renderVoucher(source, strings.TrimPrefix(route, "voucher/"), page)
 	}
-	return "# Page not found\n\nThere is no page at this path. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+	return "# Page not found\n\nThere is no page at this path. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 }
 
 // Pages
@@ -263,11 +263,11 @@ func renderHome(s viewSource, page int) string {
 	var b strings.Builder
 	st := s.stats()
 	b.WriteString(image("Hireling, deposit-backed trust for Gno", bannerSVG()) + "\n\n")
-	b.WriteString("# The Guild Hall\n\n")
+	b.WriteString("# Hireling\n\n")
 	b.WriteString("Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with their own, and any realm checks the score in one line.\n\n")
 	b.WriteString(image(statsAlt(st), statsSVG(st)) + "\n\n")
 	// The cards are one image and cannot be clicked, so the links sit under it.
-	b.WriteString("[Council →](" + link("council") + ") | [Treasury →](" + link("treasury") + ")\n\n")
+	b.WriteString("[Council →](" + link("council") + ")  [Treasury →](" + link("treasury") + ")\n\n")
 	b.WriteString(registerButtons(s.params()))
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
 
@@ -543,7 +543,7 @@ func notAddress() string {
 }
 
 func footer() string {
-	return "\n---\n\n[The Guild Hall](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](" + realmURL() + "$source)\n\n" +
+	return "\n---\n\n[Hireling](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](" + realmURL() + "$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
