@@ -2,11 +2,11 @@
 
 Who: Ancung only, with the team deployer key (`g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`). Nobody else deploys to the team namespace. Run everything in WSL with the toolchain of `sc/CLAUDE.md`.
 
-Packages, in this order (each one imports the one before):
+Packages, in this order (each one imports the one before). `r/snug/v1` exists once #87 is merged; it was `r/tavernboard/v1`:
 
 1. `gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1`
 2. `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1`
-3. `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/tavernboard/v1`
+3. `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1`
 
 Packages are immutable. A mistake after step 2 means a new version path (`v2`) and a new deploy.
 
@@ -18,7 +18,7 @@ Measured on a throwaway `gnodev staging` chain with the public dev key, by real 
 |---|---|---:|---:|---:|
 | `p/hireling/v1` | 9, 15,419 | 26.7M | 19,973 bytes | 2.00 GNOT |
 | `r/hireling/v1` | 12, 167,468 | 248.3M | 213,527 bytes | 21.35 GNOT |
-| `r/tavernboard/v1` | 1, 2,863 | 23.2M | 7,207 bytes | 0.72 GNOT |
+| `r/snug/v1` (measured as `r/tavernboard/v1` before the rename; only names differ) | 1, 2,863 | 23.2M | 7,207 bytes | 0.72 GNOT |
 
 - Total storage deposit: about **24.1 GNOT**. Gas fees: about **0.37 GNOT** with the gas wanted below. Deployer balance on 8 Dec: 292.7 GNOT.
 - Onyx limits on 8 Dec (`/consensus_params`): `MaxTxBytes` 1,000,000 (the signed `r/hireling/v1` tx is about 185 KB), `MaxGas` per block 3,000,000,000. Gas price `auth/gasprice`: 1 ugnot per 1000 gas.
@@ -44,12 +44,12 @@ In WSL, from the repo root. `<key>` is the name of the deployer key in your loca
 R=https://rpc.onyx.testnets.gno.land:443
 NS=g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj
 D=$(mktemp -d)
-for pkg in p/hireling/v1 r/hireling/v1 r/tavernboard/v1; do
+for pkg in p/hireling/v1 r/hireling/v1 r/snug/v1; do
   mkdir -p "$D/$pkg"
   cp "sc/$pkg/gnomod.toml" "$D/$pkg/"
   find "sc/$pkg" -maxdepth 1 -name '*.gno' ! -name '*_test.gno' -exec cp {} "$D/$pkg/" \;
 done
-for pkg in p/hireling/v1 r/hireling/v1 r/tavernboard/v1; do echo "$pkg: $(ls "$D/$pkg" | grep -c ".gno$") .gno"; done   # p 9, r/hireling 12, r/tavernboard 1
+for pkg in p/hireling/v1 r/hireling/v1 r/snug/v1; do echo "$pkg: $(ls "$D/$pkg" | grep -c ".gno$") .gno"; done   # p 9, r/hireling 12, r/snug 1
 cd "$D"
 
 gnokey maketx addpkg -pkgdir p/hireling/v1 -pkgpath gno.land/p/$NS/hireling/v1 \
@@ -69,7 +69,7 @@ gnokey maketx addpkg -pkgdir r/hireling/v1 -pkgpath gno.land/r/$NS/hireling/v1 \
 - [ ] `OK!`, copy the `TX HASH`, wait for `"status":"live"`.
 
 ```sh
-gnokey maketx addpkg -pkgdir r/tavernboard/v1 -pkgpath gno.land/r/$NS/tavernboard/v1 \
+gnokey maketx addpkg -pkgdir r/snug/v1 -pkgpath gno.land/r/$NS/snug/v1 \
   -gas-wanted 28000000 -gas-fee 28000ugnot -max-deposit 1000000ugnot \
   -broadcast -chainid onyx-1 -remote $R <key>
 ```
@@ -99,7 +99,7 @@ Demo keys only (`KEY_ALICE`, `KEY_AUDITBOT`, `KEY_BOB`, `KEY_CAROL`, `KEY_DAVE` 
 
 ## 5. Record
 
-- [ ] `sc/CLAUDE.md`, "Deployed": each path, `v1`, the date, the tx hash, the commit hash. Mark `r/hireling/v1` and `r/tavernboard/v1` as deployed in "Package paths".
+- [ ] `sc/CLAUDE.md`, "Deployed": each path, `v1`, the date, the tx hash, the commit hash. Mark `r/hireling/v1` and `r/snug/v1` as deployed in "Package paths".
 - [ ] `README.md`: the live links and the "do X, see Y" steps.
 - [ ] `apps/fe` env on Vercel already points at `gno.land/r/<ns>/hireling/v1`; check the landing reads live data.
 - [ ] The engine (`engine/.env`, Dilly) points at the deployed realm.
