@@ -146,6 +146,6 @@ Status strings: profiles `active|inactive|banned`; jobs `open|in_progress|delive
 ## `r/<ns>/snug` (demo consumer)
 
 ```go
-func Post(cur realm, text string) // panics "snug: trust score too low" unless hireling.IsTrusted(caller, MinScore)
+func Post(cur realm, text string) // unless hireling.IsTrusted(caller, MinScore), panics with a message that starts with "snug: trust score too low" (then ": <score> of <MinScore>; add stake or get vouches on Hireling", #112)
 func Render(path string) string
 ```
