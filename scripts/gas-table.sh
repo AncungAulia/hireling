@@ -27,7 +27,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SC="$ROOT/sc"
 NS="g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj"
 HIR="gno.land/r/$NS/hireling/v1"
-TAV="gno.land/r/$NS/tavernboard/v1"
+TAV="gno.land/r/$NS/snug/v1"
 PORT="${GNODEV_RPC_PORT:-26657}"
 RPC="127.0.0.1:$PORT"
 ONYX_RPC="${ONYX_RPC:-https://rpc.onyx.testnets.gno.land:443}"
@@ -162,7 +162,7 @@ gtx 8 0 "$HIR" RequestUnbond "" "${ADDR[1]}" "$GNOT"
 gtx 6 0 "$HIR" RegisterAgent "$((10 * GNOT))ugnot" "${ADDR[6]}" agent-six "waiting claim" "demo"
 gtx 6 0 "$HIR" RegisterAgent "$((10 * GNOT))ugnot" "${ADDR[7]}" agent-seven "cancelled claim" "demo"
 gtx 3 0 "$HIR" CancelRegistration "" "${ADDR[7]}"
-# A member with a score of 50 (25 GNOT: sqrt(25) * 10), enough for tavernboard.
+# A member with a score of 50 (25 GNOT: sqrt(25) * 10), enough for the snug.
 gtx 6 4 "$HIR" RegisterMember "$((25 * GNOT))ugnot" member-four "board poster"
 # Vouches: acct2 at 5 days (activated at 2 days), acct3 at 4 days (matured at
 # 1 day, left for the Activate measurement).
@@ -398,7 +398,7 @@ row "Activate (1 matured vouch)" "$(sim 5 "$HIR" Activate "" "${A[1]}")"
 row "RequestUnbond (voucher, full position)" "$(sim 2 "$HIR" RequestUnbond "" "${A[1]}" "$GNOT")"
 row "RequestUnbond (owner, 1 GNOT of self-stake)" "$(sim 0 "$HIR" RequestUnbond "" "${A[1]}" "$GNOT")"
 row "Withdraw (balance + 1 ready unbond entry)" "$(sim 0 "$HIR" Withdraw "")"
-row "tavernboard Post" "$(sim 4 "$TAV" Post "" "hello from the tavern")"
+row "snug Post" "$(sim 4 "$TAV" Post "" "hello from the tavern")"
 
 # Job rows: agent one (acct1) with hirer acct4, 0.1 GNOT jobs, built in the history.
 row "CreateJob (0.1 GNOT, deadlineDays 0)" "$(sim 4 "$HIR" CreateJob "${PRICE}ugnot" "${A[1]}" "write a haiku about the tavern" 0)"

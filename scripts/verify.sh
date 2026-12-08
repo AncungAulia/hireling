@@ -24,7 +24,7 @@ NS="g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj"
 export GNOROOT="${GNOROOT:-$HOME/gno}"
 export PATH="$HOME/.local/bin:$PATH"
 REMOTE="${HIRELING_REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
-LIVE="${HIRELING_LIVE-gno.land/r/$NS/hireling/v1 gno.land/r/$NS/tavernboard/v1}"
+LIVE="${HIRELING_LIVE-gno.land/r/$NS/hireling/v1 gno.land/r/$NS/snug/v1}"
 REQUIRE_LIVE="${HIRELING_REQUIRE_LIVE:-0}"
 LOGDIR="$(mktemp -d)"
 trap 'rm -rf "$LOGDIR"' EXIT
