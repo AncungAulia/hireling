@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "response": {
+      "ResponseBase": {
+        "Error": {
+          "@type": "/vm.InvalidPkgPathError"
+        },
+        "Data": null,
+        "Events": null,
+        "Log": "--= Error =--\nData: vm.InvalidPkgPathError{abciError:vm.abciError{}}\nMsg Traces:\n    0  /gnoroot/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:93\n    1  /gnoroot/gno.land/pkg/sdk/vm/errors.go:89\n    2  /gnoroot/gno.land/pkg/sdk/vm/keeper.go:2005\n    3  /gnoroot/gno.land/pkg/sdk/vm/keeper.go:1950\n    4  /gnoroot/gno.land/pkg/sdk/vm/handler.go:309\n    5  /gnoroot/gno.land/pkg/sdk/vm/handler.go:154\n    6  /gnoroot/tm2/pkg/sdk/baseapp.go:641\n    7  /gnoroot/tm2/pkg/sdk/baseapp.go:473\n    8  /gnoroot/tm2/pkg/bft/abci/client/local_client.go:193\n    9  /gnoroot/tm2/pkg/bft/appconn/app_conn.go:144\n   10  /gnoroot/tm2/pkg/bft/rpc/core/abci.go:29\n... 17 more lines elided",
+        "Info": ""
+      },
+      "Key": null,
+      "Value": null,
+      "Proof": null,
+      "Height": "0"
+    }
+  }
+}

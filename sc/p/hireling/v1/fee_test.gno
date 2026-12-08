@@ -81,3 +81,14 @@ func TestDisputeDepositNonPositivePanics(t *testing.T) {
 		}
 	}
 }
+
+// Juror pay comes out of the owner slash on a guilty verdict (r/hireling
+// settleGuilty), so the deposit must never exceed the collateral locked for the
+// job. The tightest case is MinJobPrice, where MinDisputeDeposit applies.
+func TestDisputeDepositWithinCollateral(t *testing.T) {
+	for _, price := range []int64{MinJobPrice, MinJobPrice + 1, 2 * MinJobPrice, MinDisputeDeposit, 10 * MinDisputeDeposit, 1_000_000_007} {
+		if d, c := DisputeDeposit(price), JobCollateral(price); d > c {
+			t.Errorf("price %d: deposit %d above collateral %d", price, d, c)
+		}
+	}
+}

@@ -82,7 +82,7 @@ A fixed SVG at the top of the Guild Hall home page (`gnoweb-pages.md` 3.1). It n
 - Flutes: 46 `rect`s, 20 wide, 200 high, at x = 20·i, fill `#FFFFFF`, opacity `0.03` (even) and `0.06` (odd).
 - Glow: 4 `circle`s at (760, 100), r = 260, 200, 150, 105, fill `#1660FF`, opacity `0.06`, `0.08`, `0.10`, `0.14`.
 - A small trust graph: edges from (760, 100) to (700, 52), (812, 70), (846, 140) and (690, 150), stroke `#8FA2FF`, width 2, opacity `0.6`. Nodes at those points, r 10 (fill `#FFFFFF`, the owner), 14, 9 and 12 (fill `#8FA2FF`). The agent: `circle` at (760, 100), r 32, fill `#2233D9`, stroke `#8FA2FF` width 2.
-- The logo: the `path` from `logo/hireling-mark.svg`, fill `#FFFFFF`, `transform="translate(48 56) scale(0.7333)"` (88 px wide).
+- The logo: the whole mark of `logo/hireling-mark.svg`, the band `path` and the two dots (`circle` at (15, 15) and (105, 105), r 15), all fill `#FFFFFF` with the same `transform="translate(48 56) scale(0.7333)"` (88 px wide). `render_svg.gno` draws it with one helper, `logo(transform)`, so the dots cannot be forgotten.
 - `text` "Hireling" at (164, 100), `font:700 40px system-ui,-apple-system,Segoe UI,sans-serif`, fill `#FFFFFF`, `text-anchor:start`. `text` "Deposit-backed trust for Gno" at (166, 134), `font:400 18px` in the same stack, fill `#C7CEF5`.
 - Alt text: "Hireling, deposit-backed trust for Gno".
 - Size: within the limit of §7.
@@ -92,7 +92,7 @@ A fixed SVG at the top of the Guild Hall home page (`gnoweb-pages.md` 3.1). It n
 A `915 × 300` SVG under the "Owned by" line (`gnoweb-pages.md` 3.2), in the same look as the graph. Frame `SVG · Score card` in `hireling.pen`.
 
 - Background `rect` with `rx` 24, fill `#03050F`. Flutes as in §9, 300 high, opacity `0.025` and `0.05`. Glow: 3 `circle`s at (150, 20), r = 220, 160, 110, fill `#1660FF`, opacity `0.07`, `0.10`, `0.14`.
-- Top left: `rect` 36 × 36 at (40, 36), `rx` 10, fill `#2233D9`, with the logo `path` in white, 20 px, and the `text` "Trust score" (600 16px, `#FFFFFF`).
+- Top left: `rect` 36 × 36 at (40, 36), `rx` 10, fill `#2233D9`, with the logo (band and two dots) in white, 20 px, and the `text` "Trust score" (600 16px, `#FFFFFF`).
 - The score: `text` at (38, 156) baseline, `700 72px`, `#FFFFFF`.
 - Chips next to it at y 124, height 28, `rx` 14: the diversity bonus ("+20% diversity", `rect` fill `#5CF2A6` opacity `0.15`, text `#5CF2A6`) and strikes ("0 of 3 strikes", fill `#FFFFFF` opacity `0.08`, text `#C9D4F2`).
 - Top right, from x 500 to 875: who put the stake in. "Owner" and "Vouchers" labels (13px `#C9D4F2`), their amounts (700 20px `#FFFFFF`), then one bar 12 high split by stake: owner `#FFFFFF`, vouchers `#8FA2FF`, 6 px gap, `rx` 6, and the two percentages under it. Bar widths are integers: `owner = 369 · ownerStake / total`. A member with no vouchers shows one full white bar.
@@ -130,9 +130,10 @@ Dilly's reference: stat cards with a big number and a small chart each. Frames `
 
 - One SVG, `915 × 300`, with no page background: four cards 216 × 300 at x = 0, 233, 466 and 699, `rx` 20, 1 px border.
 - **Both themes in one file.** Colours are CSS classes in the SVG's `<style>`; a `@media (prefers-color-scheme: dark)` block swaps them. The image follows the visitor's system setting, which is what gnoweb's default "System" theme uses. Light is the base (`card #FFFFFF`, border `#E1E5F2`, text `#0B1033`, muted `#4A5275`, accents `#2233D9`, `#0E7490`, `#15803D`, `#6D28D9`); dark overrides it (`card #0B0F24`, border white at 12%, text `#FFFFFF`, muted `#9CA5D6`, accents `#8FA2FF`, `#3FE0FF`, `#5CF2A6`, `#B18CFF`). Check on Onyx that the `<style>` survives in the `data:` image; if it does not, ship the dark version only.
-- Each card: a glow `circle` r 90 at (186, 20) in the accent (opacity 0.10 dark, 0.06 light), the title (600 15px), an up-right arrow in the accent, a label (12px muted), and the number (700 40px).
+- Each card: a glow `circle` r 90 at (186, 20) in the accent (opacity 0.10 dark, 0.06 light), the title (600 15px), no arrow (the image cannot be clicked; the links "Council →" and "Treasury →" are plain text under it, #75), a label (12px muted), and the number (700 40px).
 - Charts use only data the realm keeps, never an invented trend:
   - **At stake:** one bar 12 high, owners' self-stake (text colour) and vouchers' stake (accent), widths in proportion, with the two amounts under it.
+  - **Locked (the realm's live card, #75):** the At stake card while the realm keeps no stake totals. Title "Locked", label "GNOT locked in Hireling", the number is the realm's own `ugnot` balance (read-only banker at the realm's package address, through `realmSource.stats()` as `homeStats.Locked`), last line "Stake, escrow, Treasury", and a line "N agents banned" under the label. It says locked, never staked: the balance also holds job escrow, unpaid rewards and the Treasury.
   - **Profiles:** a ring r 34, stroke 12: a full ring at 8% for all profiles, and an arc `path` (`A` command) in the accent for the share of agents, the percentage in the middle; legend "N agents" and "N members".
   - **Jobs:** jobs open now, three rows (waiting, in progress, disputed) with a 72 px track. No completed count (issue #40), and a fill in proportion to the largest, at opacity 1, 0.6 and 0.35.
   - **Treasury:** the running total of the treasury's incoming funds (the same list the `treasury` page shows), up to 7 points spaced 29 px apart from x 20, scaled to 72 px high above y 236; a 3 px line, the area under it at low opacity, and a dot on the last point.
