@@ -589,8 +589,11 @@ func paidButton(fn string, amount int64, label, variant string, args ...string) 
 	return button(href, label, variant) + "\n\n"
 }
 
+// faucetURL is the official testnet faucet, the only link that leaves the realm.
+const faucetURL = "https://faucet.gno.land"
+
 // walletNote is printed once after each group of paid buttons.
-const walletNote = "Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command."
+const walletNote = "Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](" + faucetURL + ")."
 
 // fillHint names the fields the user types in Adena, where each has a ✏️.
 // fields are fixed words, never user text.

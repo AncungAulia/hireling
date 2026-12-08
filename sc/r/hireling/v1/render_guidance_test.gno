@@ -66,3 +66,9 @@ func TestGuidanceVoucherPageSaysWhereWarmupVouchesAre(t *testing.T) {
 	out := renderWith(example(), "voucher/"+bob.String())
 	uassert.True(t, strings.Contains(out, "A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated."))
 }
+
+// Judges need free test GNOT before any paid button (#106).
+func TestGuidanceWalletNoteLinksTheFaucet(t *testing.T) {
+	uassert.True(t, strings.Contains(walletNote, "[faucet](https://faucet.gno.land)"))
+	uassert.True(t, strings.Contains(renderWith(example(), ""), "Need test GNOT? Get it free from the [faucet](https://faucet.gno.land)."))
+}

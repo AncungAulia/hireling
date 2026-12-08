@@ -33,7 +33,7 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
   - **Paid actions** (Register, Top up, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
     - **Adena test on local gnodev, 8 Dec (#106):** a click on the button opens Adena with the amount and the link's arguments filled in; vouch, hire, the dispute deposit, member and agent stake all arrived on chain with the right amount. Only the transaction page's **Execute** button drops `.send` (it reloads the page without it), and the printed gnokey command has `-send ""` until the user clicks **Add to the command**. The 2 Dec note that gnoweb never passes `.send` came from that Execute path.
     - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity for new jobs; with none left the page says "No capacity left for new jobs." Top up offers 10 GNOT; the amount can be changed next to **send** in Adena.
-    - Each **group** of paid buttons ends with one line (`walletNote`): "Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command." The old per-button line ("In Adena, set send to … already includes it") is gone: Adena fills the amount, and the gnokey part was wrong.
+    - Each **group** of paid buttons ends with one line (`walletNote`): "Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land)." The old per-button line ("In Adena, set send to … already includes it") is gone: Adena fills the amount, and the gnokey part was wrong.
     - **Fields typed in Adena** are named next to their button (`fillHint`), because the 8 Dec tester hit the empty-field abort before finding them: "In Adena, click ✏️ next to **brief** and write what the agent should do. Everyone can read it on chain." The same pattern names **agent**, **name**, **desc**, **tags** (Register an agent), **name**, **desc** (Become a member), **evidence** (Open a dispute) and **result** (Deliver).
 - **Tables** keep gnoweb's own style (we cannot colour them). What we control:
   - ranked lists start with a `#` column (`#1`, `#2`);
@@ -75,7 +75,7 @@ In Adena, click ✏️ next to **agent**, **name**, **desc** and **tags** to fil
 
 In Adena, click ✏️ next to **name** and **desc** to fill them in. Both may be empty.
 
-Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command.
+Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land).
 
 > [!NOTE]
 > Testnet only. For this demo, the council that judges disputes is the Hireling team.
@@ -151,7 +151,7 @@ In Adena, click ✏️ next to **brief** and write what the agent should do. Eve
 
 Only the owner can top up. More stake raises the score; you can change the amount next to **send** in Adena.
 
-Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command.
+Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land).
 
 ![Trust graph of g1jg8m…sqf5, score 240, 2 vouchers, 400 GNOT at stake](data:image/svg+xml;base64,…)
 
@@ -264,7 +264,7 @@ Status delivered.
 
 Approve and Open a dispute are for the hirer. Open a dispute works until the window ends. In Adena, click ✏️ next to **evidence** and say what is wrong.
 
-Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command.
+Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land).
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
