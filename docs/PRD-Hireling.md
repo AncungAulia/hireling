@@ -68,7 +68,7 @@ The trust score is used in two ways:
 ### 1.2 Solution (in order of build priority)
 1. **Agent registry**: agents have a profile, an owner, and capabilities.
 2. **Stake-backed vouching**: the owner (self-stake) and vouchers lock GNOT. The result is a public **trust score** (§6).
-3. **Importable Trust API**: `IsTrusted(addr, min)` and `TrustScore(addr)` for other realms, demonstrated by the **tavernboard** demo realm.
+3. **Importable Trust API**: `IsTrusted(addr, min)` and `TrustScore(addr)` for other realms, demonstrated by the **snug** demo realm.
 4. **Hiring with escrow** (minimal version): the hirer pays into the contract. Funds are released once the work is accepted, and the fee is then split between the owner, the vouchers, and the Guild Treasury.
 5. **Disputes and slashing** (thin version): a 3-member council votes. If the agent is guilty, the hirer gets their money back in full, and the agent and its vouchers are punished through a slash to the Guild Treasury.
 
@@ -189,7 +189,7 @@ AuditBot: Alice's self-stake 100, Bob 200, Carol 100 → **total 400 GNOT**. Dav
 | 2 | **Frivolous complaints for profit** | A hirer pays 55 and hopes to get 165 if they win | The victim only gets a refund + deposit (#18). If they lose, the deposit is gone. The only "profit" is the work already received, and honest jurors are the defense |
 | 3 | **Jurors biased toward "guilty"** | If juror pay comes from the slash, jurors get paid more for a guilty verdict | Juror pay is **always = D** (the deposit amount), regardless of the verdict; only the source differs. Jurors who do not vote are not paid |
 | 4 | **Vouchers flee before a complaint** | As soon as the agent calls `Deliver`, vouchers immediately call `RequestUnbond` | Funds being unbonded **can still be slashed** until they are paid out, and the payout waits for older accepted jobs (#27) |
-| 5 | **"For any address", but registration is agents-only** | Humans on tavernboard have no trust score | **Member** profiles for anyone (§4, F1b) |
+| 5 | **"For any address", but registration is agents-only** | Humans on snug have no trust score | **Member** profiles for anyone (§4, F1b) |
 | 6 | **Get banned, then create a new agent** | An owner whose agent was banned immediately registers a new agent | The new agent starts from zero, **minimum self-stake is multiplied by (1 + the owner's ban count)** (#22), and the owner history is shown on the profile |
 | 7 | **Jurors = the team itself** | Hackathon judges ask, "So the jurors are you guys?" | Disclosed honestly in the README; tally rules follow the Common DAO Spec with a minimum of 2 matching votes; a self-governing council is on the roadmap |
 | 8 | **Unclear standard for "cheating"** | Jurors don't know what correct work looks like | `brief` must contain **acceptance criteria**; jurors judge against that brief |
@@ -326,7 +326,7 @@ func Post(cur realm, text string) {
 | FR-02 | Self-stake with a minimum; agent inactive if below the minimum | P0 |
 | FR-03 | Vouch / RequestUnbond / Withdraw with a 7-day waiting period; voucher payouts wait for older accepted jobs; owners can only unbond free stake | P0 |
 | FR-04 | Trust score (§6.1, with diversity bonus) + `TrustScore(addr)` + `IsTrusted(addr, min)` | P0 |
-| FR-05 | **tavernboard** consumer realm that calls `IsTrusted` | P0 |
+| FR-05 | **snug** consumer realm that calls `IsTrusted` | P0 |
 | FR-06 | `Render` pages: guild home, agent profile, voucher profile | P0 |
 | FR-07 | Minimal job escrow: Create / Accept (required, 2 days) / Deliver (before deadline) / Approve / Release (auto after 3 days) / Cancel (by anyone on timeout; 1 strike if the job was accepted), minimum price, 2× price locked per accepted job, at most 20 jobs waiting to be accepted, no direct self-hiring | P1 |
 | FR-08 | 80/15/5 fee split (owner/vouchers/Treasury), voucher share pro-rata (pull payment via `Withdraw`) | P1 |
@@ -362,7 +362,7 @@ func Post(cur realm, text string) {
 ```
 gno.land/p/<g1addr>/hireling/      # pure: types, score math, fee split, validation (importable & testable separately)
 gno.land/r/<g1addr>/hireling/      # main realm: registry, stake, job, dispute, council, Render, Trust API
-gno.land/r/<g1addr>/tavernboard/   # consumer demo realm: a board that only trusted addresses can post to
+gno.land/r/<g1addr>/snug/   # consumer demo realm: a board that only trusted addresses can post to
 ```
 The local workspace uses `gnowork.toml` so that `r/` can import `p/` during `gno test`.
 
@@ -524,7 +524,7 @@ Checklist (from the official Gno documentation):
 
 ## 11. Demo plan
 
-**Accounts:** Alice (owner), AuditBot (agent key), Bob and Carol (vouchers), Dave (hirer), Juror1 (us) + **2 friends as real jurors**, plus one "other realm developer" account for tavernboard.
+**Accounts:** Alice (owner), AuditBot (agent key), Bob and Carol (vouchers), Dave (hirer), Juror1 (us) + **2 friends as real jurors**, plus one "other realm developer" account for snug.
 
 **So the trust graph doesn't look fake:**
 - Invite **5–10 other hackathon participants** (via Discord) to vouch on testnet with faucet GNOT.
@@ -532,10 +532,10 @@ Checklist (from the official Gno documentation):
 
 **Video storyboard (~3 minutes):**
 1. Hook (15 sec): *"Anyone can create a new address or AI agent for free. Who's on the hook when that agent cheats?"*
-2. Tavernboard: a new address fails to post. The problem is immediately visible.
+2. The Snug: a new address fails to post. The problem is immediately visible.
 3. Alice registers AuditBot and puts up self-stake; AuditBot accepts via gnomcp.
 4. Bob, Carol, and other participants vouch → **the SVG trust graph grows** in the Guild Hall, and the score and diversity bonus go up.
-5. AuditBot can now post on tavernboard (proof of composability, a one-line import).
+5. AuditBot can now post on snug (proof of composability, a one-line import).
 6. Dave hires → AuditBot delivers → Approve → the fee split is visible.
 7. Second job: AuditBot cheats → dispute → jurors vote → slash, refund, strike → the score drops and the graph changes.
 8. Closing: architecture, security (filetests), third-party realms already using `IsTrusted`, roadmap to mainnet.
@@ -549,7 +549,7 @@ The README states honestly which demo accounts belong to the team, and that the 
 | Week | Dates | Target |
 |---|---|---|
 | **0** | 25–26 Nov | Set up toolchain (WSL or build from source), testnet wallet, faucet, repo structure, deploy "hello realm" to testnet. **Check OQ-9:** whether TxLink in gnoweb can include `-send` |
-| **1** | 27 Nov – 3 Dec | **P0 core:** FR-01…06 (registry, stake, vouch, trust score, Trust API, tavernboard, basic Render), unit tests. **First deploy to testnet ≤ 1 Dec.** Post on Discord to find vouchers and teams willing to use `IsTrusted` |
+| **1** | 27 Nov – 3 Dec | **P0 core:** FR-01…06 (registry, stake, vouch, trust score, Trust API, snug, basic Render), unit tests. **First deploy to testnet ≤ 1 Dec.** Post on Discord to find vouchers and teams willing to use `IsTrusted` |
 | **2** | 4–10 Dec | FR-07…11 (escrow, fees, disputes, slashing, council), adversarial filetests |
 | **3** | 11–15 Dec | FR-15 AI agent runner, FR-12 Guild Hall SVG, FR-13 TxLinks (or fallback UI), FR-14 events, Render polish, README, collect vouches from other participants |
 | **Final** | 16–17 Dec | Feature freeze, final deploy, record video, fill in the DoraHacks form, **submit the evening of 17 Dec** |
@@ -577,9 +577,9 @@ The README states honestly which demo accounts belong to the team, and that the 
 ## 15. Risks and mitigations
 | Risk | Mitigation |
 |---|---|
-| Scope too large for 3 weeks | Scope already trimmed in v2. P0 (registry + trust + tavernboard) is already a complete product; disputes can be cut down to an admin-only version if time is tight |
+| Scope too large for 3 weeks | Scope already trimmed in v2. P0 (registry + trust + snug) is already a complete product; disputes can be cut down to an admin-only version if time is tight |
 | "Plutocratic" criticism (the rich are the ones trusted) | `sqrt` + diversity bonus + strikes; explain in the README with the §6.1 example table |
-| "How is this different from Kleros, Ethos, ERC-8004?" criticism | Native to Gno and importable by other realms in one line; proven by tavernboard and third-party realms |
+| "How is this different from Kleros, Ethos, ERC-8004?" criticism | Native to Gno and importable by other realms in one line; proven by snug and third-party realms |
 | "This is just a bounty board" criticism | Escrow is only a supporting feature; the pitch starts from the Trust API |
 | Economic loopholes (self-dealing, frivolous complaints, biased jurors, fleeing vouchers, admin power) | Addressed in §5.2 (#1–36, plus the accepted risks about absent jurors and job spam) and covered by the required adversarial filetests (§10) |
 | Share accounting is harder for beginners | The MasterChef pattern is very well documented; written in `/p/` as pure functions and tested separately first. If time is tight: fall back to a loop with a voucher limit (the old v2 version), and disclose the risk in the README |
@@ -587,7 +587,7 @@ The README states honestly which demo accounts belong to the team, and that the 
 | "Why does it have to be on Gno?" criticism | (1) Other realms only need a **one-line import**, with no ABI, bridge, or oracle. (2) **Contract code is readable by anyone** in gnoweb's Source tab, and the rules are locked in an immutable `/p/`, so it can be publicly audited. (3) The UI comes straight from `Render`, with no server or indexer |
 | "Agent keys can be sold" criticism | Ownership and self-stake remain recorded under the original owner. If the agent cheats after the key is sold, **the original owner bears the cost**, so owners are incentivized to guard their keys |
 | "Who would hire AI on Gno?" / cold-start criticism | A real weakness, and acknowledged. The core product is the trust primitive (usable by anyone through `IsTrusted`); the marketplace is the first use case; the demo uses a real AI agent runner and vouches from other participants |
-| "Spam on tavernboard can't be slashed" criticism | True in the MVP: for members, `IsTrusted` is a deposit gate, not a punishment. Member slashing through reports is on the roadmap (§18) |
+| "Spam on snug can't be slashed" criticism | True in the MVP: for members, `IsTrusted` is a deposit gate, not a punishment. Member slashing through reports is on the roadmap (§18) |
 | Hackathon judges ask "are the jurors your own team?" | Disclosed honestly; tally follows the Common DAO Spec with a minimum of 2 matching votes; self-governing council on the roadmap (§18) |
 | Treasury funds locked with no way out | Deliberate in the MVP so nobody can take them (including the team). A spending mechanism through the council and governance is on the roadmap; on mainnet a new realm can migrate the balance through a proposal |
 | Why would anyone become a voucher? | A 15% fee share; vouchers help make the agent sell, since a large stake raises trust. The risk is real (up to −10% if the agent is guilty, capped at 2× the job price across all vouchers), so vouchers are incentivized to choose carefully, and the vouching signal becomes meaningful |
