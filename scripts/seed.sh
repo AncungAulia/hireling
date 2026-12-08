@@ -29,7 +29,7 @@
 #   SEED_VOUCH_BOB         default 20000000
 #   SEED_VOUCH_CAROL       default 10000000
 #   SEED_JOB_PRICE         default 1000000
-#   SEED_JOB_BRIEF         default: a short code-review request
+#   SEED_JOB_BRIEF         default: a code-review request naming r/<ns>/snug/<version> (the engine needs one realm path)
 #   SEED_GAS_FEE           default 1000000ugnot
 #   SEED_GAS_WANTED        default 50000000
 #   HIRELING_COUNCIL_EXTRA extra addresses (comma or space separated) no demo key may have
@@ -62,7 +62,10 @@ SELF_STAKE="${SEED_SELF_STAKE:-10000000}"
 VOUCH_BOB="${SEED_VOUCH_BOB:-20000000}"
 VOUCH_CAROL="${SEED_VOUCH_CAROL:-10000000}"
 JOB_PRICE="${SEED_JOB_PRICE:-1000000}"
-JOB_BRIEF="${SEED_JOB_BRIEF:-Review this Gno realm for bugs. Acceptance criteria: list each finding with a severity and a suggested fix.}"
+# The engine accepts only a brief that names exactly one realm (engine/src/source.ts),
+# so the default names the demo realm next to HIRELING_REALM: r/<ns>/snug/<same version>.
+SNUG_REALM="$(printf '%s' "$REALM" | sed -E 's#/hireling(/v[0-9]+)?$#/snug\1#')"
+JOB_BRIEF="${SEED_JOB_BRIEF:-Review the Gno realm $SNUG_REALM for bugs. Acceptance criteria: list each finding with a severity and a suggested fix.}"
 GAS_FEE="${SEED_GAS_FEE:-1000000ugnot}"
 GAS_WANTED="${SEED_GAS_WANTED:-50000000}"
 DRY="${DRY_RUN:-0}"
