@@ -176,3 +176,39 @@ func TestSybilGainSweep(t *testing.T) {
 		t.Fatalf("min voucher stake = %d, want 5 GNOT with the testnet constants", maxVoucherStake)
 	}
 }
+
+// TestSybilReadmeNumbers pins the numbers the README quotes, so the README
+// cannot drift from the constants.
+func TestSybilReadmeNumbers(t *testing.T) {
+	cases := []struct {
+		label  string
+		total  int64
+		n      int
+		expect int64
+	}{
+		{"lone owner, 25 GNOT", 25, 0, 50},
+		{"owner 10 + 4 vouchers of 1 GNOT", 14, 4, 52},
+		{"worst case alone, 15 GNOT", 15, 0, 38},
+		{"worst case with 5 vouchers, 15 GNOT", 15, 5, 58},
+	}
+	for _, c := range cases {
+		if got := TrustScore(c.total*gnot, c.n, 0); got != c.expect {
+			t.Fatalf("%s: score %d, want %d", c.label, got, c.expect)
+		}
+	}
+	// The worst gain over 1..450 GNOT is +52.63% at 15 GNOT (38 -> 58).
+	var worst, at int64
+	for total := int64(1); total <= 450; total++ {
+		single := TrustScore(total*gnot, 0, 0)
+		bp := (TrustScore(total*gnot, DiversityCap, 0) - single) * 10000 / single
+		if bp > worst {
+			worst, at = bp, total
+		}
+	}
+	if worst != 5263 || at != 15 {
+		t.Fatalf("worst gain %d bp at %d GNOT, want 5263 bp at 15 GNOT", worst, at)
+	}
+	if MinSelfStake != 10*gnot {
+		t.Fatalf("MinSelfStake = %d, the README says 10 GNOT", MinSelfStake)
+	}
+}
