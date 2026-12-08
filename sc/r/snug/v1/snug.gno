@@ -1,6 +1,7 @@
-// Package tavernboard is a demo consumer of Hireling: a public board where
-// only addresses with a trust score of at least MinScore can post.
-package tavernboard
+// Package snug is a demo consumer of Hireling: a public board, like the snug
+// of a pub (the small room for regulars), where only addresses with a trust
+// score of at least MinScore can post.
+package snug
 
 import (
 	"chain"
@@ -46,17 +47,17 @@ func Post(cur realm, text string) {
 
 	// Validate first, mutate after.
 	if !unsafe.OriginSend().IsZero() {
-		panic("tavernboard: unexpected send")
+		panic("snug: unexpected send")
 	}
 	if len(text) == 0 {
-		panic("tavernboard: empty post")
+		panic("snug: empty post")
 	}
 	if len(text) > MaxPost {
-		panic("tavernboard: post too long")
+		panic("snug: post too long")
 	}
 	// The one-line gate this demo exists to show.
 	if !hireling.IsTrusted(author, MinScore) {
-		panic("tavernboard: trust score too low")
+		panic("snug: trust score too low")
 	}
 	score := hireling.TrustScore(author) // stored for display only
 
@@ -74,7 +75,7 @@ func Post(cur realm, text string) {
 // Render lists the newest posts first, at most 20, with user text escaped.
 func Render(path string) string {
 	var b strings.Builder
-	b.WriteString("# Tavern Board\n\n")
+	b.WriteString("# The Snug\n\n")
 	b.WriteString("Only addresses with a Hireling trust score of at least " +
 		strconv.FormatInt(MinScore, 10) + " can post.\n\n")
 	if posts.Size() == 0 {

@@ -363,6 +363,26 @@ bun install && bun run dev
 
 ---
 
+## Why fake reputation is expensive
+
+The trust score is `floor(sqrt(G) × (10 + N))`, where `G` is the GNOT locked behind an address (its own stake plus vouches) and `N` is the number of vouchers holding at least 1 GNOT each, capped at 5. A strike lowers the score; at 3 strikes it is 0.
+
+Splitting the same GNOT across fake wallets gains at most about 50%. For a score of 50, one wallet needs 25 GNOT; an owner with 4 fake vouchers needs 14 GNOT and a 3-day wait. Either way, the score is real GNOT locked on chain.
+
+| Same 25 GNOT | Vouchers counted | Score | Gain |
+|---|---:|---:|---:|
+| Owner alone | 0 | 50 | +0% |
+| Owner 21 + 4 vouchers of 1 GNOT | 4 | 70 | +40% |
+| Owner 20 + 5 vouchers of 1 GNOT | 5 | 75 | +50% |
+| Owner 10 + 15 GNOT over 399 wallets (under 1 GNOT each) | 0 | 50 | +0% |
+
+- Fake vouchers add at most +52.6%, and only if 5 of them each lock 1 GNOT. The gain is +50% before the score is rounded down; the worst case after rounding is 15 GNOT (10 of the owner's own plus five 1-GNOT vouchers), which scores 58 against 38 for one wallet.
+- The owner needs at least 10 GNOT of its own stake; the rest can come from vouchers. Only the total `G` and the voucher count `N` change the score, not how the GNOT is split. A vouch counts after a 3-day warm-up.
+- Every other point needs more real GNOT, and the score grows with its square root: 4× the GNOT for 2× the score.
+- 25 GNOT is what a lone address needs for a score of 50.
+
+These numbers are computed and asserted by [`sybil_test.gno`](sc/p/hireling/v1/sybil_test.gno). It also sweeps 1–450 GNOT and 0–30 vouchers. Run it with `gno test ./p/hireling/v1 -v -run TestSybil` from `sc/`. The 1 GNOT voucher minimum is the testnet value.
+
 ## Known limits
 
 These are deliberate choices for the hackathon MVP. Each one is also listed in [docs/PRD-Hireling.md](docs/PRD-Hireling.md) §5.2.

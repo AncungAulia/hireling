@@ -106,12 +106,12 @@ export function Hero() {
             {...linkProps(realmUrl())}
             className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
           >
-            Open the Guild Hall
+            Open Hireling on gnoweb
           </a>
         </div>
       </Container>
 
-      <div role="group" aria-label="Example cards from the Guild Hall">
+      <div role="group" aria-label="Example cards from Hireling on gnoweb">
         <div
           className="pointer-events-none absolute top-[560px] left-[calc(50%-295px)] h-[300px] w-[590px] rounded-[50%] border border-current/20 md:top-[500px] md:left-[calc(50%-457px)] md:h-[380px] md:w-[914px] xl:top-[600px] xl:left-[calc(50%-800px)] xl:h-[560px] xl:w-[1600px]"
           aria-hidden

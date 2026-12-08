@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { GnoChain, pPackagePath, type ChainProvider, type ChainWallet, type TxPolicy } from "../src/gnoChain";
+import { GnoChain, pPackagePath, simulateTx, type ChainProvider, type ChainWallet, type TxPolicy } from "../src/gnoChain";
+import { Tx as TxCodec, type Tx } from "@gnolang/tm2-js-client";
 
 const REALM = "gno.land/r/ns/hireling";
 const AGENT = "g1abcdefghijklmnopqrstuvwxyz0123456789ab";
@@ -324,5 +325,39 @@ describe("GnoChain: no backoff of its own", () => {
     await s.chain.deliver(5n, "r").catch(() => {});
     await s.chain.deliver(5n, "r").catch(() => {});
     expect(s.calls).toHaveLength(2);
+  });
+});
+
+describe("simulateTx (#94)", () => {
+  const signed = {
+    messages: [{ type_url: "/vm.m_call", value: new Uint8Array([1, 2, 3]) }],
+    fee: { gas_wanted: 15_000_000n, gas_fee: "22500ugnot" },
+    signatures: [],
+    memo: "",
+  } as unknown as Tx;
+  const ok = (gas: bigint) => ({ response: { ResponseBase: { Data: "" } }, gas }) as never;
+
+  test("sends the raw tx bytes to .app/simulate, not their base64 text", async () => {
+    let sent: { path: string; data: Uint8Array } | undefined;
+    const used = await simulateTx(
+      async (p) => {
+        sent = p;
+        return ok(0n);
+      },
+      signed,
+      () => ({ gas_used: 8_892_293n }) as never,
+    );
+    expect(used).toBe(8_892_293n);
+    expect(sent?.path).toBe(".app/simulate");
+    expect(Array.from(sent!.data)).toEqual(Array.from(TxCodec.encode(signed).finish()));
+  });
+
+  test("turns a realm error into its log text", async () => {
+    const err = simulateTx(
+      async () => ok(0n),
+      signed,
+      () => ({ gas_used: 0n, response_base: { error: { type_url: "/abci.StringError" }, log: "panic: hireling: unknown job" } }) as never,
+    );
+    await expect(err).rejects.toThrow("simulate: panic: hireling: unknown job");
   });
 });
