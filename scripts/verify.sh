@@ -83,6 +83,27 @@ while IFS= read -r mod; do
 done < <(find . -name gnomod.toml -not -path '*/filetests/*' | sort)
 [ "$pkgs" -eq 0 ] && fail "no packages found under sc/"
 
+# 3b. docs/THREATS.md names only tests that exist (#30): every `Test...` in
+# backticks must be a func in an sc/ test file, every `adv_...` a filetest.
+# TestX is the naming example in the file's intro.
+threats="$ROOT/docs/THREATS.md"
+if [ -f "$threats" ]; then
+	: >"$LOGDIR/threats"
+	# shellcheck disable=SC2016 # the backticks are literal markdown in docs/THREATS.md
+	for name in $(grep -o '`\(Test[A-Za-z0-9_]*\|adv_[0-9a-z_]*\)`' "$threats" | tr -d '`' | sort -u); do
+		[ "$name" = "TestX" ] && continue
+		case "$name" in
+		adv_*) [ -n "$(find . -name "${name}_filetest.gno" -print -quit)" ] || echo "$name" >>"$LOGDIR/threats" ;;
+		*) grep -rqs --include='*_test.gno' "^func $name(" . || echo "$name" >>"$LOGDIR/threats" ;;
+		esac
+	done
+	if [ -s "$LOGDIR/threats" ]; then
+		fail "docs/THREATS.md names tests that do not exist" "$LOGDIR/threats"
+	else
+		pass "docs/THREATS.md names only existing tests"
+	fi
+fi
+
 # 4. Live on chain: the package status (vm/qpkgmeta_json), then a read-only
 # Render("") call for a live realm. A connection error is a FAIL, never a SKIP.
 if [ "${HIRELING_NO_LIVE:-0}" = "1" ]; then
