@@ -20,7 +20,7 @@ const IN_PILL =
 // Section links are in-page on the landing; elsewhere (the 404 page) they go to "/#section", and
 // the boot script in the root layout scrolls there after load.
 const NAV = [
-  { label: "Guild Hall", href: () => realmUrl() },
+  { label: "Live realm", href: () => realmUrl() },
   { label: "Agents", href: (home: string) => `${home}#lookup` },
   { label: "Trust API", href: (home: string) => `${home}#integrate` },
   { label: "Council", href: () => realmUrl("council") },

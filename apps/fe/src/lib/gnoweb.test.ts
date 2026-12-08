@@ -3,7 +3,7 @@ import { agentUrl, realmUrl, tavernboardUrl } from "./gnoweb";
 
 // vitest.config.mts sets the realm to gno.land/r/g1test/hireling/v1.
 describe("gnoweb links", () => {
-  it("builds the Guild Hall and agent pages from env", () => {
+  it("builds the home and agent pages from env", () => {
     expect(realmUrl()).toBe("https://latest.testnets.gno.land/r/g1test/hireling/v1");
     expect(realmUrl("council")).toBe(
       "https://latest.testnets.gno.land/r/g1test/hireling/v1:council",
