@@ -102,6 +102,9 @@ Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `t
 |---|---:|---:|
 | Deploy `p/hireling/v1` | 82.3M | 2.00 |
 | Deploy `r/hireling/v1` (without Render) | 245–249M | 10.56 |
+| Deploy `p/hireling/v1`, without test files (8 Dec, `f2d4bc7`) | 26.7M | 2.00 |
+| Deploy `r/hireling/v1` with Render and Top agents, without test files (8 Dec, `f2d4bc7`) | 248.3M | 21.35 |
+| Deploy `r/tavernboard/v1`, without test files (8 Dec, `f2d4bc7`) | 23.2M | 0.72 |
 | Deploy `r/tavernboard/v1` | 29.3M | 0.72 |
 | `CreateJob` | 9.3–14.9M | 0.37–0.57 |
 | `AcceptJob` | 8.8–10.1M | 0.10–0.21 |
@@ -109,7 +112,7 @@ Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `t
 | `Vote` | 9.0–9.8M | 0.005–0.037 |
 | `Resolve` | 13.7–16.7M | −0.10 to 0.51 |
 
-Render (#17) will add to the `r/hireling/v1` deploy cost; measure it again before the Onyx deploy. **Not proven yet:** Onyx, the real juror keys, 3-day activation and 7-day payouts on a running chain.
+The 8 Dec deploy rows were measured by real `addpkg` broadcasts on `gnodev staging` (`gnodev local` lazy-loads packages and resets its state when a tx names an unknown path, so a second deploy from the same key fails there with `unauthorized`). **Deploy without the test files:** `gnokey maketx addpkg -pkgdir` uploads `_test.gno` and `filetests/` too, which makes the `r/hireling/v1` tx about 881 KB and fails with `http: request body too large`; the chain stores the same bytes either way. Steps: `/docs/deploy-v1.md`. **Not proven yet:** Onyx, the real juror keys, 3-day activation and 7-day payouts on a running chain.
 
 ## Deployed
 
