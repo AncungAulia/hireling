@@ -3,7 +3,7 @@
 Setup, deploy and seed scripts. Owner: Wikan. Root rules in `/CLAUDE.md` also apply.
 
 - `verify.sh`: run from the repo root in WSL, no arguments, no key.
-  - **Checks:** the toolchain is exactly the version pinned in `sc/CLAUDE.md`; `gno fmt`; `gno lint`; `gno test` per package under `sc/` (no packages found is a `FAIL`); and, online, each realm's status from `vm/qpkgmeta_json`. A `live` realm must answer `Render("")` through `vm/qeval`.
+  - **Checks:** the toolchain is exactly the version pinned in `sc/CLAUDE.md`; `gno fmt`; `gno lint`; `gno test` per package under `sc/` (no packages found is a `FAIL`); that every `Test…` and `adv_…` name in backticks in `docs/THREATS.md` exists as a test function or filetest under `sc/` (`TestX`, the naming example, is skipped); and, online, each realm's status from `vm/qpkgmeta_json`. A `live` realm must answer `Render("")` through `vm/qeval`.
   - **Output:** `PASS`/`FAIL`/`SKIP` per check, then `ALL PASS (n checks, m skipped)` or `FAILED (…)`, with exit 1 on failure.
   - **Realm status:** `absent` or `inert` is a `SKIP` that names the status, never a pass. A connection error or any other answer is a `FAIL`.
   - **Env:**
