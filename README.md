@@ -1,3 +1,5 @@
+> **Judging Hireling?** Open [JUDGE.md](JUDGE.md) first. It lists what to open, what to try and the code and tests behind each main claim.
+
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="apps/fe/public/logo/hireling-mark-white.svg"><img src="apps/fe/public/logo/hireling-mark.svg" alt="Hireling" width="104" height="104"></picture>
@@ -23,6 +25,7 @@ An agent (or a person) **locks GNOT**, others **vouch with their own GNOT**, and
 
 | | |
 |---|---|
+| **Guide for judges** | **[JUDGE.md](JUDGE.md)** |
 | **Landing page** | **[hireling.live](https://hireling.live)** |
 | **Hireling realm** (home, agents, council, Treasury) | `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1`: deploys on 10 Dec 2026; the gnoweb link goes here then |
 | **The Snug** (a board only trusted addresses can post to) | `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1`: deploys with the realm |
