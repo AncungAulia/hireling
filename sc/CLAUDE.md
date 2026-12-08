@@ -17,7 +17,8 @@ sc/
 │   ├── dispute.gno         disputes, council, timelock
 │   ├── trust.gno           Trust API + read API
 │   └── render*.gno         gnoweb pages + SVG (Dilly)
-└── r/tavernboard/        demo consumer realm
+├── r/tavernboard/        demo consumer realm
+└── examples/gate/        template realm gated by IsTrusted, deployed by judges under their own address (#92)
 ```
 
 ## Stack
@@ -110,6 +111,10 @@ Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `t
 | `Resolve` | 13.7–16.7M | −0.10 to 0.51 |
 
 Render (#17) will add to the `r/hireling/v1` deploy cost; measure it again before the Onyx deploy. **Not proven yet:** Onyx, the real juror keys, 3-day activation and 7-day payouts on a running chain.
+
+## `examples/gate` (#92, owner Ancung)
+
+A template, not a team package: it is never deployed to the team namespace. `gnomod.toml` says `gno.land/r/example/gate` so that `gno test` resolves it in this workspace; `gnokey maketx addpkg -pkgpath gno.land/r/<you>/gate` deploys it under any address (the path flag wins over `gnomod.toml`). Its filetest checks a stranger and a 48-score member are refused and a 50-score member gets in. Dry run on `gnodev staging` (8 Dec, public dev key): deploy 18.9M gas, `Enter` refused with no profile, accepted after `RegisterMember` with 25 GNOT, and the gnoweb page showed the entry. The README steps deploy it without the `filetests/` folder.
 
 ## Deployed
 

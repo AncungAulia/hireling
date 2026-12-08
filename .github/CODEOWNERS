@@ -5,6 +5,7 @@
 /sc/r/hireling/                   @RANGGAWIKAN @AncungAulia
 /sc/r/hireling/*/render*.gno      @dillybrainy @AncungAulia
 /sc/r/tavernboard/                @RANGGAWIKAN
+/sc/examples/                     @AncungAulia
 /sc/**/*_filetest.gno             @RANGGAWIKAN @AncungAulia
 /engine/                          @dillybrainy
 /scripts/                         @RANGGAWIKAN
