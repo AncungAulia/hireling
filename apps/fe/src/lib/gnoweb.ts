@@ -9,7 +9,7 @@ function gnowebLink(realmPath: string, renderPath = ""): string {
   return `${env.gnowebUrl}${path}${renderPath ? `:${renderPath}` : ""}`;
 }
 
-/** The Guild Hall (Render path ""), or another Render route such as "agent/g1..." or "council". */
+/** The realm home page (Render path ""), or another Render route such as "agent/g1..." or "council". */
 export function realmUrl(renderPath = ""): string {
   return gnowebLink(env.realmPath, renderPath);
 }
