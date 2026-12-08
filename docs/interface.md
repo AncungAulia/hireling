@@ -10,7 +10,7 @@ Behaviour, numbers and edge cases are defined in [`PRD-Hireling.md`](PRD-Hirelin
 
 ## Conventions
 
-- Package paths are versioned, because deployed packages are immutable: `gno.land/p/<ns>/hireling/v1`, `gno.land/r/<ns>/hireling/v1`, `gno.land/r/<ns>/tavernboard/v1`, where `<ns>` is the team deployer address. A fix ships as a new version path (`v2`, …) and the realm and tavernboard are redeployed against it; `sc/CLAUDE.md` names the current version (#19).
+- Package paths are versioned, because deployed packages are immutable: `gno.land/p/<ns>/hireling/v1`, `gno.land/r/<ns>/hireling/v1`, `gno.land/r/<ns>/snug/v1`, where `<ns>` is the team deployer address. A fix ships as a new version path (`v2`, …) and the realm and tavernboard are redeployed against it; `sc/CLAUDE.md` names the current version (#19).
 - Every state-changing function is a **crossing function** (`cur realm` first). Callers use `cross(cur)` from another realm; users call it with `gnokey maketx call`.
 - Payments arrive with `-send` (ugnot only). The realm validates them with `IsUserCall()` + `OriginSend`. Functions that take no payment reject attached coins.
 - All failures **panic** with a message starting with `hireling: ` (for example `hireling: price below minimum`). Returned errors are never used, because they do not revert state.
@@ -143,9 +143,9 @@ Status strings: profiles `active|inactive|banned`; jobs `open|in_progress|delive
 
 `AgentRegistered` (claim created), `RegistrationAccepted`, `RegistrationCancelled`, `MemberRegistered`, `SelfStakeToppedUp`, `Vouched`, `VouchActivated`, `UnbondRequested`, `Withdrawn`, `JobCreated`, `JobAccepted`, `JobDelivered`, `JobApproved`, `JobReleased`, `JobCancelled`, `DisputeOpened`, `Voted`, `DisputeResolved`, `Slashed`, `Struck`, `Banned`, `CouncilChangeQueued`, `CouncilChangeApplied`.
 
-## `r/<ns>/tavernboard` (demo consumer)
+## `r/<ns>/snug` (demo consumer)
 
 ```go
-func Post(cur realm, text string) // panics "tavernboard: trust score too low" unless hireling.IsTrusted(caller, MinScore)
+func Post(cur realm, text string) // panics "snug: trust score too low" unless hireling.IsTrusted(caller, MinScore)
 func Render(path string) string
 ```

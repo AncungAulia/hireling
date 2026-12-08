@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agentUrl, realmUrl, tavernboardUrl } from "./gnoweb";
+import { agentUrl, realmUrl, snugUrl } from "./gnoweb";
 
 // vitest.config.mts sets the realm to gno.land/r/g1test/hireling/v1.
 describe("gnoweb links", () => {
@@ -13,7 +13,7 @@ describe("gnoweb links", () => {
     );
   });
 
-  it("points the board example at the tavernboard realm of the same version", () => {
-    expect(tavernboardUrl()).toBe("https://latest.testnets.gno.land/r/g1test/tavernboard/v1");
+  it("points the board example at the snug realm of the same version", () => {
+    expect(snugUrl()).toBe("https://latest.testnets.gno.land/r/g1test/snug/v1");
   });
 });

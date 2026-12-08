@@ -23,7 +23,7 @@ func TestTrustScoreExamples(t *testing.T) {
 		{"N = DiversityCap", 400, DiversityCap, 0, 300},
 		{"300 fake wallets", 400, 0, 0, 200},
 		{"no stake", 0, 0, 0, 0},
-		{"tavernboard threshold", 25, 0, 0, 50},
+		{"snug threshold", 25, 0, 0, 50},
 		{"one GNOT below threshold", 24, 0, 0, 48},
 		{"non-square stake", 10, 0, 0, 31},
 		{"non-square with diversity", 10, 1, 0, 34},
