@@ -37,7 +37,8 @@ func TestClaimsListedOnAgentPageWithoutProfile(t *testing.T) {
 		claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix - daySec},
 		claimRow{Owner: carol, Stake: 12_500_000, CreatedAt: nowUnix - 3600})
 	out := renderWith(s, "agent/"+newbie.String())
-	uassert.True(t, strings.HasPrefix(out, "# No profile at "+tick+short(newbie)+tick+"\n"))
+	uassert.True(t, strings.HasPrefix(out, "# Waiting to be accepted: "+tick+short(newbie)+tick+"\n"))
+	uassert.True(t, strings.Contains(out, "2 registration claims wait for the agent key to accept. Open this page with the agent's wallet and click **Accept as agent**."))
 	uassert.True(t, strings.Contains(out, "## Waiting registration claims\n\n| Owner | Stake | Created |\n|---|---:|---|\n"))
 	uassert.True(t, strings.Contains(out, "| "+tick+short(alice)+tick+" | 10 GNOT | 27 Nov 2026, 12:00 UTC |\n"))
 	uassert.True(t, strings.Contains(out, "| "+tick+short(carol)+tick+" | 12.5 GNOT | 28 Nov 2026, 11:00 UTC |\n"))
@@ -57,8 +58,8 @@ func TestClaimsListedOnAgentPageWithoutProfile(t *testing.T) {
 	// A claim is never a profile status.
 	uassert.False(t, strings.Contains(out, "Agent, "))
 	uassert.False(t, strings.Contains(out, "pending"))
-	// The Register buttons stay, as on the plain not-found page.
-	uassert.True(t, strings.Contains(out, `label="Register an agent, 10 GNOT"`))
+	// The page is for the agent key: no Register buttons (#106).
+	uassert.False(t, strings.Contains(out, `label="Register an agent, 10 GNOT"`))
 }
 
 func TestClaimsAbsentWhenThereAreNone(t *testing.T) {
@@ -180,13 +181,17 @@ func TestTopUpNeedsTheMissingAmountFromTheSource(t *testing.T) {
 	}
 }
 
-func TestTopUpNotOnActiveOrBannedProfiles(t *testing.T) {
-	for _, status := range []string{"active", "banned"} {
-		s := withProfile(auditBot, func(v *profileView) {
-			v.Status, v.SelfStake, v.RequiredSelfStake = status, 6*gnotU, 10*gnotU
-		})
-		uassert.False(t, strings.Contains(renderWith(s, "agent/"+auditBot.String()), "TopUpSelfStake"), status)
-	}
+// A banned profile cannot be topped up. An active one offers a fixed 10 GNOT
+// top-up so the owner can raise the score (#106), not the missing amount.
+func TestTopUpOnActiveNotOnBannedProfiles(t *testing.T) {
+	banned := withProfile(auditBot, func(v *profileView) {
+		v.Status, v.SelfStake, v.RequiredSelfStake = "banned", 6*gnotU, 10*gnotU
+	})
+	uassert.False(t, strings.Contains(renderWith(banned, "agent/"+auditBot.String()), "TopUpSelfStake"))
+	active := renderWith(example(), "agent/"+auditBot.String())
+	b := funcButtons(active, "TopUpSelfStake")
+	uassert.Equal(t, 1, len(b))
+	uassert.Equal(t, "Top up self-stake, 10 GNOT", b[0].label)
 }
 
 func funcButtons(out, name string) []pageButton {
@@ -238,53 +243,44 @@ func TestVoucherWithdrawOnlyWhenSomethingIsReady(t *testing.T) {
 	uassert.True(t, strings.Contains(none, "Nothing to withdraw yet."))
 }
 
-// gnoweb does not pass .send to Adena, so every paid button needs the line
-// that tells the user the amount to type, with the same amount as its link.
-func TestEveryPaidButtonHasTheAdenaLineWithItsAmount(t *testing.T) {
+// A click on a paid button opens Adena with the amount filled in (8 Dec test,
+// #106). So a page with paid buttons prints walletNote once per group, never
+// the old per-button line, and a page with no paid button prints none.
+func TestPaidButtonsGetOneWalletNotePerGroup(t *testing.T) {
 	topUp := withProfile(auditBot, func(v *profileView) {
 		v.Status, v.SelfStake, v.RequiredSelfStake = "inactive", 6*gnotU, 10*gnotU
 	})
 	delivered := jobSource(jobAt("delivered"))
 	claimsPage := withClaims(newbie, claimRow{Owner: alice, Stake: 10 * gnotU, CreatedAt: nowUnix - daySec})
 	cases := []struct {
-		name string
-		s    viewSource
-		path string
+		name  string
+		s     viewSource
+		path  string
+		notes int
 	}{
-		{"home", example(), ""},
-		{"agent", example(), "agent/" + auditBot.String()},
-		{"member", example(), "agent/" + bob.String()},
-		{"topup", topUp, "agent/" + auditBot.String()},
-		{"noprofile", example(), "agent/" + newbie.String()},
-		{"claims", claimsPage, "agent/" + newbie.String()},
-		{"job", delivered, "job/12"},
+		{"home", example(), "", 1},
+		{"agent", example(), "agent/" + auditBot.String(), 1},
+		{"member", example(), "agent/" + bob.String(), 1},
+		{"topup", topUp, "agent/" + auditBot.String(), 1},
+		{"noprofile", example(), "agent/" + newbie.String(), 1},
+		{"claims", claimsPage, "agent/" + newbie.String(), 0},
+		{"job", delivered, "job/12", 1},
 	}
 	totalPaid := 0
 	for _, c := range cases {
 		out := renderWith(c.s, c.path)
 		paid := 0
 		for _, b := range buttons(out) {
-			i := strings.Index(b.href, ".send=")
-			if i < 0 {
-				continue
+			if strings.Contains(b.href, ".send=") {
+				paid++
 			}
-			amount := b.href[i+len(".send="):]
-			if j := strings.Index(amount, "&"); j >= 0 {
-				amount = amount[:j]
-			}
-			paid++
-			want := "In Adena, set send to `" + amount + "` before you approve. The gnokey command on the transaction page already includes it."
-			uassert.True(t, strings.Contains(out, want), c.name+": "+b.label+" -> "+want)
-			// The line is right under its button.
-			pos := strings.Index(out, b.href)
-			rest := out[pos:]
-			after := rest[strings.Index(rest, "/>")+2:]
-			uassert.True(t, strings.HasPrefix(after, "\n\n"+want+"\n\n"), c.name+": "+b.label)
 		}
-		uassert.Equal(t, paid, strings.Count(out, "In Adena, set send to"), c.name)
-		uassert.False(t, strings.Contains(out, "Nothing is sent until you confirm it there."), c.name)
-		uassert.False(t, strings.Contains(out, "with the amount filled in"), c.name)
+		want := c.notes
+		uassert.Equal(t, want, strings.Count(out, walletNote), c.name)
+		uassert.Equal(t, paid > 0, want > 0, c.name+": a note only with paid buttons")
+		uassert.False(t, strings.Contains(out, "In Adena, set send to"), c.name)
+		uassert.False(t, strings.Contains(out, "already includes it"), c.name)
 		totalPaid += paid
 	}
-	uassert.True(t, totalPaid >= 14, itoa(int64(totalPaid))) // register x2 (3 pages), vouch x3 (3), hire x3, top up, dispute
+	uassert.True(t, totalPaid >= 12, itoa(int64(totalPaid))) // register x2 (2 pages), vouch x3 (2), hire x3, top up x2, dispute
 }

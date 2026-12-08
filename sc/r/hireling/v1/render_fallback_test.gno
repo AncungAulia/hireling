@@ -82,7 +82,7 @@ func TestVoucherPageWithNoVouchesStillOffersWithdraw(t *testing.T) {
 	s := example()
 	s.rewards[newbie] = 3 * gnotU // a hirer's refund, say
 	out := renderWith(s, "voucher/"+newbie.String())
-	uassert.True(t, strings.Contains(out, "Vouches for no agents yet."))
+	uassert.True(t, strings.Contains(out, "Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated."))
 	uassert.True(t, strings.Contains(out, "3 GNOT ready to withdraw."))
 	uassert.Equal(t, 1, len(funcButtons(out, "Withdraw")))
 	none := renderWith(example(), "voucher/"+newbie.String())
