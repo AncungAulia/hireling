@@ -5,7 +5,8 @@ import (
 	"testing"
 )
 
-// Sybil cost table (issue #29). Model, deliberately favourable to the attacker:
+// Sybil cost table (issue #29), moved from v0 to v1 (the score constants are
+// the same in both). Model, deliberately favourable to the attacker:
 // a total stake T is split equally over k wallets, one owner plus k-1 vouchers.
 // A voucher counts toward N only when its share is >= DiversityThreshold. The
 // owner's MinSelfStake and the vouch warm-up are ignored, so these are upper
@@ -89,9 +90,10 @@ func TestSybilSplitTable(t *testing.T) {
 	}
 }
 
-// A lone owner (N=0, no strikes) needs 25 GNOT for score >= 50 (tavernboard
-// MinScore): floor(sqrt(25)*10) = 50, while 24 GNOT gives floor(sqrt(24)*10) =
-// floor(48.99) = 48. Fractions truncate, so 24.999999 GNOT is still 24.
+// A lone owner (N=0, no strikes) needs 25 GNOT for score >= 50, the MinScore
+// of the demo consumer realm and of examples/gate: floor(sqrt(25)*10) = 50,
+// while 24 GNOT gives floor(sqrt(24)*10) = floor(48.99) = 48. Fractions
+// truncate, so 24.999999 GNOT is still 24.
 func TestSybilLoneMemberMinScore(t *testing.T) {
 	const minScore = int64(50)
 	if got := TrustScore(25*gnot, 0, 0); got < minScore || got != 50 {
