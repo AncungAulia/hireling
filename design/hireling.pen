@@ -9603,7 +9603,7 @@
                     {
                       "type": "frame",
                       "id": "B3uRqT",
-                      "name": "Term Guild Hall",
+                      "name": "Term Live realm",
                       "width": "fill_container",
                       "fill": "$surface",
                       "gap": 24,
@@ -9619,7 +9619,7 @@
                           "fill": "$text-strong",
                           "textGrowth": "fixed-width",
                           "width": 180,
-                          "content": "Guild Hall",
+                          "content": "Live realm",
                           "fontFamily": "$font-body",
                           "fontSize": 15,
                           "fontWeight": "700"
@@ -9631,7 +9631,7 @@
                           "fill": "$text",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "The home page of the realm on gnoweb.",
+                          "content": "Hireling's home page on gnoweb.",
                           "lineHeight": 1.4,
                           "fontFamily": "$font-body",
                           "fontSize": 15,
@@ -24167,9 +24167,9 @@
                             {
                               "type": "text",
                               "id": "c7Z2H",
-                              "name": "Nav Guild Hall",
+                              "name": "Nav Live realm",
                               "fill": "#FFFFFF",
-                              "content": "Guild Hall",
+                              "content": "Live realm",
                               "fontFamily": "$font-body",
                               "fontSize": 15,
                               "fontWeight": "normal"
@@ -24329,7 +24329,7 @@
                               "id": "aKXBc",
                               "name": "Label",
                               "fill": "#FFFFFF",
-                              "content": "Open the Guild Hall",
+                              "content": "Open Hireling on gnoweb",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "500"
@@ -46356,7 +46356,7 @@
                               "id": "Kzwvx",
                               "name": "Label",
                               "fill": "#FFFFFF",
-                              "content": "See the tavernboard example",
+                              "content": "See the example: The Snug",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "600"
@@ -66465,9 +66465,9 @@
                             {
                               "type": "text",
                               "id": "EHhFn",
-                              "name": "Nav Guild Hall",
+                              "name": "Nav Live realm",
                               "fill": "#0B1033",
-                              "content": "Guild Hall",
+                              "content": "Live realm",
                               "fontFamily": "$font-body",
                               "fontSize": 15,
                               "fontWeight": "normal"
@@ -66629,7 +66629,7 @@
                               "id": "qMG4z",
                               "name": "Label",
                               "fill": "#0B1033",
-                              "content": "Open the Guild Hall",
+                              "content": "Open Hireling on gnoweb",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "500"
@@ -90405,7 +90405,7 @@
                               "id": "mQ6VE",
                               "name": "Label",
                               "fill": "#0B1033",
-                              "content": "See the tavernboard example",
+                              "content": "See the example: The Snug",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "600"
@@ -110383,9 +110383,9 @@
                             {
                               "type": "text",
                               "id": "DZMiO",
-                              "name": "Nav Guild Hall",
+                              "name": "Nav Live realm",
                               "fill": "#FFFFFF",
-                              "content": "Guild Hall",
+                              "content": "Live realm",
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "normal"
@@ -110545,7 +110545,7 @@
                               "id": "Dh2hc",
                               "name": "Label",
                               "fill": "#FFFFFF",
-                              "content": "Open the Guild Hall",
+                              "content": "Open Hireling on gnoweb",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "500"
@@ -127601,7 +127601,7 @@
                               "id": "x15se",
                               "name": "Label",
                               "fill": "#FFFFFF",
-                              "content": "See the tavernboard example",
+                              "content": "See the example: The Snug",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "600"
@@ -136157,7 +136157,7 @@
                               "id": "u0mc79",
                               "name": "Label",
                               "fill": "#FFFFFF",
-                              "content": "Open the Guild Hall",
+                              "content": "Open Hireling on gnoweb",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "500"
@@ -148674,7 +148674,7 @@
                               "id": "W1Lrpp",
                               "name": "Label",
                               "fill": "#FFFFFF",
-                              "content": "See the tavernboard example",
+                              "content": "See the example: The Snug",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "600"
@@ -155329,9 +155329,9 @@
                             {
                               "type": "text",
                               "id": "u9AWi",
-                              "name": "Nav Guild Hall",
+                              "name": "Nav Live realm",
                               "fill": "#0B1033",
-                              "content": "Guild Hall",
+                              "content": "Live realm",
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "normal"
@@ -155493,7 +155493,7 @@
                               "id": "KoqRP",
                               "name": "Label",
                               "fill": "#0B1033",
-                              "content": "Open the Guild Hall",
+                              "content": "Open Hireling on gnoweb",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "500"
@@ -173707,7 +173707,7 @@
                               "id": "b76lYL",
                               "name": "Label",
                               "fill": "#0B1033",
-                              "content": "See the tavernboard example",
+                              "content": "See the example: The Snug",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "600"
@@ -182589,7 +182589,7 @@
                               "id": "Q61ot",
                               "name": "Label",
                               "fill": "#0B1033",
-                              "content": "Open the Guild Hall",
+                              "content": "Open Hireling on gnoweb",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "500"
@@ -195832,7 +195832,7 @@
                               "id": "nybpG",
                               "name": "Label",
                               "fill": "#0B1033",
-                              "content": "See the tavernboard example",
+                              "content": "See the example: The Snug",
                               "fontFamily": "$font-body",
                               "fontSize": 16,
                               "fontWeight": "600"
@@ -202478,7 +202478,7 @@
                               "id": "NeFZq",
                               "name": "Text",
                               "fill": "#E2E2E2",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 40,
                               "fontWeight": "700"
@@ -202518,16 +202518,6 @@
                               "name": "Link",
                               "fill": "#4DB892",
                               "content": "Council →",
-                              "fontFamily": "Inter",
-                              "fontSize": 16,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "OE7TS",
-                              "name": "Sep",
-                              "fill": "#E2E2E2",
-                              "content": "|",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -204968,7 +204958,7 @@
                               "id": "Chh90",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -207564,7 +207554,7 @@
                               "id": "KZ8SL",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -208618,7 +208608,7 @@
                               "id": "H4cui",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -209890,7 +209880,7 @@
                               "id": "bk5uL",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -210837,7 +210827,7 @@
                               "id": "WJkRL",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -211830,7 +211820,7 @@
                               "id": "RyISV",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -212466,7 +212456,7 @@
                               "id": "WuQvY",
                               "name": "Link",
                               "fill": "#4DB892",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -215032,7 +215022,7 @@
                               "id": "DKygg",
                               "name": "Link",
                               "fill": "#226C57",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -215999,7 +215989,7 @@
                               "id": "M36ozd",
                               "name": "Text",
                               "fill": "#0A0A0A",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 40,
                               "fontWeight": "700"
@@ -216039,16 +216029,6 @@
                               "name": "Link",
                               "fill": "#226C57",
                               "content": "Council →",
-                              "fontFamily": "Inter",
-                              "fontSize": 16,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "t53unH",
-                              "name": "Sep",
-                              "fill": "#0A0A0A",
-                              "content": "|",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -218489,7 +218469,7 @@
                               "id": "Y2HaMt",
                               "name": "Link",
                               "fill": "#226C57",
-                              "content": "The Guild Hall",
+                              "content": "Hireling",
                               "fontFamily": "Inter",
                               "fontSize": 16,
                               "fontWeight": "normal"
@@ -232388,9 +232368,9 @@
                         {
                           "type": "text",
                           "id": "x2N4Y",
-                          "name": "Nav Guild Hall",
+                          "name": "Nav Live realm",
                           "fill": "#FFFFFF",
-                          "content": "Guild Hall",
+                          "content": "Live realm",
                           "fontFamily": "$font-body",
                           "fontSize": 15,
                           "fontWeight": "normal"
@@ -235200,9 +235180,9 @@
                         {
                           "type": "text",
                           "id": "z2HncN",
-                          "name": "Nav Guild Hall",
+                          "name": "Nav Live realm",
                           "fill": "#FFFFFF",
-                          "content": "Guild Hall",
+                          "content": "Live realm",
                           "fontFamily": "$font-body",
                           "fontSize": 14,
                           "fontWeight": "normal"
@@ -240887,9 +240867,9 @@
                         {
                           "type": "text",
                           "id": "Z6OXmb",
-                          "name": "Nav Guild Hall",
+                          "name": "Nav Live realm",
                           "fill": "#0B1033",
-                          "content": "Guild Hall",
+                          "content": "Live realm",
                           "fontFamily": "$font-body",
                           "fontSize": 15,
                           "fontWeight": "normal"
@@ -243496,9 +243476,9 @@
                         {
                           "type": "text",
                           "id": "RgdgG",
-                          "name": "Nav Guild Hall",
+                          "name": "Nav Live realm",
                           "fill": "#0B1033",
-                          "content": "Guild Hall",
+                          "content": "Live realm",
                           "fontFamily": "$font-body",
                           "fontSize": 14,
                           "fontWeight": "normal"
