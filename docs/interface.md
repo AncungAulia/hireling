@@ -10,7 +10,7 @@ Behaviour, numbers and edge cases are defined in [`PRD-Hireling.md`](PRD-Hirelin
 
 ## Conventions
 
-- Package paths are versioned, because deployed packages are immutable: `gno.land/p/<ns>/hireling/v1`, `gno.land/r/<ns>/hireling/v1`, `gno.land/r/<ns>/snug/v1`, where `<ns>` is the team deployer address. A fix ships as a new version path (`v2`, …) and the realm and tavernboard are redeployed against it; `sc/CLAUDE.md` names the current version (#19).
+- Package paths are versioned, because deployed packages are immutable: `gno.land/p/<ns>/hireling/v1`, `gno.land/r/<ns>/hireling/v1`, `gno.land/r/<ns>/snug/v1`, where `<ns>` is the team deployer address. A fix ships as a new version path (`v2`, …) and the realm and The Snug (`snug`) are redeployed against it; `sc/CLAUDE.md` names the current version (#19).
 - Every state-changing function is a **crossing function** (`cur realm` first). Callers use `cross(cur)` from another realm; users call it with `gnokey maketx call`.
 - Payments arrive with `-send` (ugnot only). The realm validates them with `IsUserCall()` + `OriginSend`. Functions that take no payment reject attached coins.
 - All failures **panic** with a message starting with `hireling: ` (for example `hireling: price below minimum`). Returned errors are never used, because they do not revert state.
