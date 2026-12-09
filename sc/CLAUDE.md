@@ -109,6 +109,9 @@ Unit tests in `sc/r/hireling/v0` and `sc/r/hireling/v1` share helpers in each `t
 | Deploy `p/hireling/v1`, without test files (8 Dec, `f2d4bc7`) | 26.7M | 2.00 |
 | Deploy `r/hireling/v1` with Render and Top agents, without test files (8 Dec, `f2d4bc7`) | 248.3M | 21.35 |
 | Deploy `r/tavernboard/v1`, without test files (8 Dec, `f2d4bc7`) | 23.2M | 0.72 |
+| Deploy `p/hireling/v1`, without test files (9 Dec, `f08c182`) | 25.4M | 2.00 |
+| Deploy `r/hireling/v1` with Solvency and Render guidance, without test files (9 Dec, `f08c182`) | 257.5M | 21.88 |
+| Deploy `r/snug/v1` with the Post button, without test files (9 Dec, `f08c182`) | 24.1M | 0.73 |
 | Deploy `r/tavernboard/v1` | 29.3M | 0.72 |
 | `CreateJob` | 9.3–14.9M | 0.37–0.57 |
 | `AcceptJob` | 8.8–10.1M | 0.10–0.21 |

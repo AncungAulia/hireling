@@ -2,7 +2,7 @@
 
 Who: Ancung only, with the team deployer key (`g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`). Nobody else deploys to the team namespace. Run everything in WSL with the toolchain of `sc/CLAUDE.md`.
 
-Packages, in this order (each one imports the one before). `r/snug/v1` exists once #87 is merged; it was `r/tavernboard/v1`:
+Packages, in this order (each one imports the one before):
 
 1. `gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1`
 2. `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1`
@@ -10,17 +10,18 @@ Packages, in this order (each one imports the one before). `r/snug/v1` exists on
 
 Packages are immutable. A mistake after step 2 means a new version path (`v2`) and a new deploy.
 
-## Measured cost (8 Dec 2026, `main` at `f2d4bc7`)
+## Measured cost (9 Dec 2026, `main` at `f08c182`)
 
-Measured on a throwaway `gnodev staging` chain with the public dev key, by real `addpkg` broadcasts of the non-test files. Not measured on Onyx.
+Measured on a throwaway `gnodev local` chain with the public dev key, by real `addpkg` broadcasts of the non-test files. Not measured on Onyx.
 
 | Package | Files, bytes | Gas used | Storage | Storage deposit (100 ugnot/byte) |
 |---|---|---:|---:|---:|
-| `p/hireling/v1` | 9, 15,419 | 26.7M | 19,973 bytes | 2.00 GNOT |
-| `r/hireling/v1` | 12, 167,468 | 248.3M | 213,527 bytes | 21.35 GNOT |
-| `r/snug/v1` (measured as `r/tavernboard/v1` before the rename; only names differ) | 1, 2,863 | 23.2M | 7,207 bytes | 0.72 GNOT |
+| `p/hireling/v1` | 9, 15,419 | 25.4M | 19,973 bytes | 2.00 GNOT |
+| `r/hireling/v1` | 13, 174,987 | 257.5M | 218,830 bytes | 21.88 GNOT |
+| `r/snug/v1` | 1, 3,984 | 24.1M | 7,329 bytes | 0.73 GNOT |
 
-- Total storage deposit: about **24.1 GNOT**. Gas fees: about **0.37 GNOT** with the gas wanted below. Deployer balance on 8 Dec: 292.7 GNOT.
+- Total storage deposit: about **24.6 GNOT**. Gas fees: about **0.37 GNOT** with the gas wanted below. Deployer balance on 8 Dec: 292.7 GNOT.
+- Since the 8 Dec measurement, #102 (`solvency.gno`, the 13th file) and #110 (Render guidance) added 7.5 KB to `r/hireling/v1` (+0.53 GNOT deposit), and #111 (Post button, Hireling link) 1.1 KB to `r/snug/v1`.
 - Onyx limits on 8 Dec (`/consensus_params`): `MaxTxBytes` 1,000,000 (the signed `r/hireling/v1` tx is about 185 KB), `MaxGas` per block 3,000,000,000. Gas price `auth/gasprice`: 1 ugnot per 1000 gas.
 - The fee is paid in full whatever the gas used, so gas wanted is about 1.2 × the measured gas, not more.
 
@@ -49,7 +50,7 @@ for pkg in p/hireling/v1 r/hireling/v1 r/snug/v1; do
   cp "sc/$pkg/gnomod.toml" "$D/$pkg/"
   find "sc/$pkg" -maxdepth 1 -name '*.gno' ! -name '*_test.gno' -exec cp {} "$D/$pkg/" \;
 done
-for pkg in p/hireling/v1 r/hireling/v1 r/snug/v1; do echo "$pkg: $(ls "$D/$pkg" | grep -c ".gno$") .gno"; done   # p 9, r/hireling 12, r/snug 1
+for pkg in p/hireling/v1 r/hireling/v1 r/snug/v1; do echo "$pkg: $(ls "$D/$pkg" | grep -c ".gno$") .gno"; done   # p 9, r/hireling 13, r/snug 1
 cd "$D"
 
 gnokey maketx addpkg -pkgdir p/hireling/v1 -pkgpath gno.land/p/$NS/hireling/v1 \
@@ -62,7 +63,7 @@ gnokey maketx addpkg -pkgdir p/hireling/v1 -pkgpath gno.land/p/$NS/hireling/v1 \
 
 ```sh
 gnokey maketx addpkg -pkgdir r/hireling/v1 -pkgpath gno.land/r/$NS/hireling/v1 \
-  -gas-wanted 300000000 -gas-fee 300000ugnot -max-deposit 25000000ugnot \
+  -gas-wanted 310000000 -gas-fee 310000ugnot -max-deposit 25000000ugnot \
   -broadcast -chainid onyx-1 -remote $R <key>
 ```
 
@@ -70,7 +71,7 @@ gnokey maketx addpkg -pkgdir r/hireling/v1 -pkgpath gno.land/r/$NS/hireling/v1 \
 
 ```sh
 gnokey maketx addpkg -pkgdir r/snug/v1 -pkgpath gno.land/r/$NS/snug/v1 \
-  -gas-wanted 28000000 -gas-fee 28000ugnot -max-deposit 1000000ugnot \
+  -gas-wanted 29000000 -gas-fee 29000ugnot -max-deposit 1000000ugnot \
   -broadcast -chainid onyx-1 -remote $R <key>
 ```
 
