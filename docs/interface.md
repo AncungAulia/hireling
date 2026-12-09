@@ -137,7 +137,7 @@ Status strings: profiles `active|inactive|banned`; jobs `open|in_progress|delive
 
 ### Render routes (PRD §9.4)
 
-`""` (Guild Hall), `agent/<addr>`, `job/<id>`, `dispute/<id>`, `voucher/<addr>`, `council`, `treasury`.
+`""` (home page), `agent/<addr>`, `job/<id>`, `dispute/<id>`, `voucher/<addr>`, `council`, `treasury`.
 
 ### Events (`chain.Emit`)
 

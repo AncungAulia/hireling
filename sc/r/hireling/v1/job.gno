@@ -102,13 +102,15 @@ func (j *Job) disputeEnd() int64 {
 	return j.DeliveredAt + phl.DisputeWindow
 }
 
-// checkBody rejects blank text and text above max bytes.
-func checkBody(s string, max int) {
+// checkBody rejects blank text and text above max bytes. The abort names the
+// field, because wallets show it before the user signs and it is their only
+// hint which field to fill (#107).
+func checkBody(field, s string, max int) {
 	if len(s) > max {
-		panic("hireling: text too long")
+		panic("hireling: " + field + " too long")
 	}
 	if strings.TrimSpace(s) == "" {
-		panic("hireling: text must not be empty")
+		panic("hireling: " + field + " must not be empty")
 	}
 }
 
@@ -154,7 +156,7 @@ func CreateJob(cur realm, agent address, brief string, deadlineDays int) uint64 
 	if p.WaitingJobs >= phl.MaxWaitingJobs {
 		panic("hireling: too many waiting jobs")
 	}
-	checkBody(brief, phl.MaxBrief)
+	checkBody("brief", brief, phl.MaxBrief)
 	length := deadlineSeconds(deadlineDays)
 
 	// All checks passed: mutate.
@@ -227,7 +229,7 @@ func Deliver(cur realm, id uint64, result string) {
 	if now >= j.Deadline {
 		panic("hireling: work deadline passed")
 	}
-	checkBody(result, phl.MaxResult)
+	checkBody("result", result, phl.MaxResult)
 
 	j.Result = result
 	j.DeliveredAt = now

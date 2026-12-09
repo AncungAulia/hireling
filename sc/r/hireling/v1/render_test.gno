@@ -186,7 +186,7 @@ const tick = "`"
 func TestRenderHomeEmpty(t *testing.T) {
 	out := renderWith(emptySource{}, "")
 	urequire.True(t, strings.HasPrefix(out, "![Hireling, deposit-backed trust for Gno](data:image/svg+xml;base64,"))
-	uassert.True(t, strings.Contains(out, "\n# The Guild Hall\n"))
+	uassert.True(t, strings.Contains(out, "\n# Hireling\n"))
 	uassert.True(t, strings.Contains(out, "No agents yet."))
 	uassert.True(t, strings.Contains(out, "Testnet only. Hireling is not affiliated with Gno.land."))
 	uassert.Equal(t, 2, len(svgs(t, out))) // banner and stats, no board
@@ -743,7 +743,7 @@ func TestStatsCardsHaveNoArrowsAndLinksSitUnderThem(t *testing.T) {
 	}
 	withSource(example(), func() {
 		out := Render("")
-		links := "[Council →](" + wantURL + ":council) | [Treasury →](" + wantURL + ":treasury)\n"
+		links := "[Council →](" + wantURL + ":council)  [Treasury →](" + wantURL + ":treasury)\n"
 		uassert.True(t, strings.Contains(out, links), out)
 		stats := strings.Index(out, links)
 		before := out[:stats]
