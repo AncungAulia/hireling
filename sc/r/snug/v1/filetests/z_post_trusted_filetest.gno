@@ -68,7 +68,7 @@ func main(cur realm) {
 	member(cur, carol, "carol", stakeUgnot()-1_000_000)
 	println("carol trusted:", hireling.TrustScore(carol) >= snug.MinScore)
 	as(cur, carol)
-	mustAbort(cur, "24 GNOT post", "snug: trust score too low", func() {
+	mustAbort(cur, "24 GNOT post", "snug: trust score too low: 48 of 50; add stake or get vouches on Hireling", func() {
 		snug.Post(cross(cur), "hello")
 	})
 }
