@@ -26,7 +26,7 @@ var (
 var (
 	freeFuncs = map[string]bool{
 		"AcceptRegistration": true, "CancelRegistration": true, "Activate": true, "RequestUnbond": true, "Withdraw": true,
-		"AcceptJob": true, "Approve": true, "Release": true, "CancelJob": true, "Vote": true, "Resolve": true,
+		"AcceptJob": true, "Deliver": true, "Approve": true, "Release": true, "CancelJob": true, "Vote": true, "Resolve": true,
 	}
 	paidFuncs = map[string]bool{
 		"RegisterAgent": true, "RegisterMember": true, "TopUpSelfStake": true, "Vouch": true, "CreateJob": true, "OpenDispute": true,

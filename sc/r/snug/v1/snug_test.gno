@@ -1,4 +1,4 @@
-package tavernboard
+package snug
 
 import "testing"
 

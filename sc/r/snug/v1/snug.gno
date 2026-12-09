@@ -1,6 +1,7 @@
-// Package tavernboard is a demo consumer of Hireling: a public board where
-// only addresses with a trust score of at least MinScore can post.
-package tavernboard
+// Package snug is a demo consumer of Hireling: a public board, like the snug
+// of a pub (the small room for regulars), where only addresses with a trust
+// score of at least MinScore can post.
+package snug
 
 import (
 	"chain"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/markdown/sanitize/v0"
 	"gno.land/p/nt/seqid/v0"
@@ -23,6 +25,8 @@ const (
 	MaxPost = 280
 	// maxShown is how many posts Render lists.
 	maxShown = 20
+	// hirelingURL is the gnoweb path of the Hireling realm this board checks.
+	hirelingURL = "/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
 )
 
 // post is one board entry. Score is the author's score at posting time.
@@ -46,17 +50,22 @@ func Post(cur realm, text string) {
 
 	// Validate first, mutate after.
 	if !unsafe.OriginSend().IsZero() {
-		panic("tavernboard: unexpected send")
+		panic("snug: unexpected send")
 	}
 	if len(text) == 0 {
-		panic("tavernboard: empty post")
+		panic("snug: empty post")
 	}
 	if len(text) > MaxPost {
-		panic("tavernboard: post too long")
+		panic("snug: post too long")
 	}
 	// The one-line gate this demo exists to show.
 	if !hireling.IsTrusted(author, MinScore) {
-		panic("tavernboard: trust score too low")
+		// Wallets show this before the user signs, so it says the score and
+		// what to do (#108).
+		// The message keeps the "snug: trust score too low" prefix of
+		// docs/interface.md and adds the score and the way in.
+		panic("snug: trust score too low: " + strconv.FormatInt(hireling.TrustScore(author), 10) + " of " +
+			strconv.FormatInt(MinScore, 10) + "; add stake or get vouches on Hireling")
 	}
 	score := hireling.TrustScore(author) // stored for display only
 
@@ -74,9 +83,14 @@ func Post(cur realm, text string) {
 // Render lists the newest posts first, at most 20, with user text escaped.
 func Render(path string) string {
 	var b strings.Builder
-	b.WriteString("# Tavern Board\n\n")
+	b.WriteString("# The Snug\n\n")
 	b.WriteString("Only addresses with a Hireling trust score of at least " +
-		strconv.FormatInt(MinScore, 10) + " can post.\n\n")
+		strconv.FormatInt(MinScore, 10) + " can post. The whole gate is one line: `hireling.IsTrusted(caller, " +
+		strconv.FormatInt(MinScore, 10) + ")`.\n\n")
+	b.WriteString("<gno-button href=\"" + txlink.Call("Post") + "\" label=\"Post\" variant=\"info\" />\n\n")
+	b.WriteString("In Adena, click ✏️ next to **text** and write your post, at most " + strconv.Itoa(MaxPost) + " bytes.\n\n")
+	b.WriteString("No score yet? It comes from GNOT locked on [Hireling](" + hirelingURL + "): become a member there, " +
+		"add stake or get vouches. Your score is on your profile page: `" + hirelingURL + ":agent/<your address>`.\n\n")
 	if posts.Size() == 0 {
 		b.WriteString("No posts yet.\n")
 		return b.String()

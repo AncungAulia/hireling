@@ -9,7 +9,7 @@ import (
 	"gno.land/p/nt/testutils/v0"
 
 	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
-	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/tavernboard/v1"
+	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1"
 )
 
 var hrl = chain.PackageAddress("gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1")
@@ -50,7 +50,7 @@ func member(cur realm, a address, name string, ugnot int64) {
 
 // stakeUgnot is the stake that reaches MinScore with no vouches:
 // score = floor(10*sqrt(S)) >= MinScore  <=>  S >= MinScore^2/100 GNOT.
-func stakeUgnot() int64 { return (tavernboard.MinScore*tavernboard.MinScore + 99) / 100 * 1_000_000 }
+func stakeUgnot() int64 { return (snug.MinScore*snug.MinScore + 99) / 100 * 1_000_000 }
 
 var _ = strings.Repeat
 var _ = testutils.TestAddress
@@ -59,8 +59,8 @@ func main(cur realm) {
 	mallory := testutils.TestAddress("mallory")
 	as(cur, mallory)
 	println("score:", hireling.TrustScore(mallory))
-	mustAbort(cur, "untrusted post", "tavernboard: trust score too low", func() {
-		tavernboard.Post(cross(cur), "hello")
+	mustAbort(cur, "untrusted post", "snug: trust score too low: 0 of 50; add stake or get vouches on Hireling", func() {
+		snug.Post(cross(cur), "hello")
 	})
 }
 

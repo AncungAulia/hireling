@@ -1,5 +1,5 @@
-// PKGPATH: gno.land/r/test/z_post_trusted
-package z_post_trusted
+// PKGPATH: gno.land/r/test/z_post_limits
+package z_post_limits
 
 import (
 	"chain"
@@ -9,7 +9,7 @@ import (
 	"gno.land/p/nt/testutils/v0"
 
 	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
-	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/tavernboard/v1"
+	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1"
 )
 
 var hrl = chain.PackageAddress("gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1")
@@ -50,32 +50,28 @@ func member(cur realm, a address, name string, ugnot int64) {
 
 // stakeUgnot is the stake that reaches MinScore with no vouches:
 // score = floor(10*sqrt(S)) >= MinScore  <=>  S >= MinScore^2/100 GNOT.
-func stakeUgnot() int64 { return (tavernboard.MinScore*tavernboard.MinScore + 99) / 100 * 1_000_000 }
+func stakeUgnot() int64 { return (snug.MinScore*snug.MinScore + 99) / 100 * 1_000_000 }
 
 var _ = strings.Repeat
 var _ = testutils.TestAddress
 
 func main(cur realm) {
 	bob := testutils.TestAddress("bob")
-	carol := testutils.TestAddress("carol")
-
-	println("stake GNOT:", stakeUgnot()/1_000_000)
 	member(cur, bob, "bob", stakeUgnot())
-	println("bob trusted:", hireling.TrustScore(bob) >= tavernboard.MinScore)
 	as(cur, bob)
-	mustPass(cur, "trusted post", func() { tavernboard.Post(cross(cur), "hello") })
-
-	member(cur, carol, "carol", stakeUgnot()-1_000_000)
-	println("carol trusted:", hireling.TrustScore(carol) >= tavernboard.MinScore)
-	as(cur, carol)
-	mustAbort(cur, "24 GNOT post", "tavernboard: trust score too low", func() {
-		tavernboard.Post(cross(cur), "hello")
+	mustAbort(cur, "empty", "snug: empty post", func() { snug.Post(cross(cur), "") })
+	mustAbort(cur, "too long", "snug: post too long", func() {
+		snug.Post(cross(cur), strings.Repeat("a", snug.MaxPost+1))
 	})
+	mustPass(cur, "max length", func() {
+		snug.Post(cross(cur), strings.Repeat("a", snug.MaxPost))
+	})
+	pay(1)
+	mustAbort(cur, "send rejected", "snug: unexpected send", func() { snug.Post(cross(cur), "hi") })
 }
 
 // Output:
-// stake GNOT: 25
-// bob trusted: true
-// trusted post: ok
-// carol trusted: false
-// 24 GNOT post: ok
+// empty: ok
+// too long: ok
+// max length: ok
+// send rejected: ok

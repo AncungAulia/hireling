@@ -43,7 +43,7 @@ type jobView struct {
 }
 
 func notValidJob() string {
-	return "# Not a valid job number\n\nA job number is a whole number such as 12. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+	return "# Not a valid job number\n\nA job number is a whole number such as 12. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 }
 
 func renderJob(s viewSource, raw string) string {
@@ -54,7 +54,7 @@ func renderJob(s viewSource, raw string) string {
 	num := strconv.FormatUint(id, 10)
 	j, ok := s.job(id)
 	if !ok {
-		return "# No job " + num + "\n\nThere is no job with this number. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+		return "# No job " + num + "\n\nThere is no job with this number. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 	}
 	now := s.now()
 	var b strings.Builder
@@ -115,7 +115,9 @@ func jobActions(j jobView, num string, now int64) string {
 		}
 	case "in_progress":
 		if now < j.Deadline {
-			b.WriteString(button(txlink.Call("CancelJob", "id", num), "Cancel job "+num, "outline") + "\n\n")
+			b.WriteString(button(txlink.Call("Deliver", "id", num), "Deliver job "+num, "info") + "  " +
+				button(txlink.Call("CancelJob", "id", num), "Cancel job "+num, "outline") + "\n\n")
+			b.WriteString("Deliver is for the agent. " + fillHint("**result**", "and paste the work. Everyone can read it on chain.") + "\n\n")
 			b.WriteString("Only the agent or its owner can cancel before the work deadline.\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("CancelJob", "id", num), "Cancel job "+num+", refund the hirer", "outline") + "\n\n")
@@ -126,7 +128,9 @@ func jobActions(j jobView, num string, now int64) string {
 		if now < j.DisputeEnds {
 			b.WriteString(button(txlink.Call("Approve", "id", num), "Approve job "+num, "success") + "\n\n")
 			b.WriteString(paidButton("OpenDispute", j.Deposit, "Open a dispute, "+gnotText(j.Deposit)+" deposit", "caution", "jobID", num))
-			b.WriteString("Approve and Open a dispute are for the hirer. Open a dispute works until the window ends.\n\n")
+			b.WriteString("Approve and Open a dispute are for the hirer. Open a dispute works until the window ends. " +
+				fillHint("**evidence**", "and say what is wrong.") + "\n\n")
+			b.WriteString(walletNote + "\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("Release", "id", num), "Release job "+num, "success") + "\n\n")
 			b.WriteString("The dispute window has ended. Anyone can release the payment.\n\n")
@@ -202,7 +206,7 @@ type voteRow struct {
 }
 
 func notValidDispute() string {
-	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+	return "# Not a valid dispute number\n\nA dispute number is a whole number such as 3. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 }
 
 func renderDispute(s viewSource, raw string, page int) string {
@@ -213,7 +217,7 @@ func renderDispute(s viewSource, raw string, page int) string {
 	num := strconv.FormatUint(id, 10)
 	d, ok := s.dispute(id)
 	if !ok {
-		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Guild Hall](" + link("") + ").\n" + footer()
+		return "# No dispute " + num + "\n\nThere is no dispute with this number. Start from [the Hireling home page](" + link("") + ").\n" + footer()
 	}
 	now := s.now()
 	p := s.params()

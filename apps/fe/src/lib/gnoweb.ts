@@ -9,7 +9,7 @@ function gnowebLink(realmPath: string, renderPath = ""): string {
   return `${env.gnowebUrl}${path}${renderPath ? `:${renderPath}` : ""}`;
 }
 
-/** The Guild Hall (Render path ""), or another Render route such as "agent/g1..." or "council". */
+/** The realm home page (Render path ""), or another Render route such as "agent/g1..." or "council". */
 export function realmUrl(renderPath = ""): string {
   return gnowebLink(env.realmPath, renderPath);
 }
@@ -18,9 +18,9 @@ export function agentUrl(addr: string): string {
   return realmUrl(`agent/${addr}`);
 }
 
-/** The demo consumer realm next to the main one: gno.land/r/<ns>/tavernboard/<same version>. */
-export function tavernboardUrl(): string {
+/** The demo consumer realm "The Snug" next to the main one: gno.land/r/<ns>/snug/<same version>. */
+export function snugUrl(): string {
   const match = /^(gno\.land\/r\/[^/]+)\/hireling(\/.*)?$/.exec(env.realmPath);
   if (!match) return realmUrl();
-  return gnowebLink(`${match[1]}/tavernboard${match[2] ?? ""}`);
+  return gnowebLink(`${match[1]}/snug${match[2] ?? ""}`);
 }

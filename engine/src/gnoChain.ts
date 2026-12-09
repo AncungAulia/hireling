@@ -1,5 +1,12 @@
 import { GnoJSONRPCProvider, GnoWallet, MsgCall, decodeTxMessages, fundsToCoins } from "@gnolang/gno-js-client";
-import { TransactionEndpoint, type Tx } from "@gnolang/tm2-js-client";
+import {
+  TransactionEndpoint,
+  Tx as TxCodec,
+  extractSimulateFromResponse,
+  type ABCIResponse,
+  type AbciQueryParams,
+  type Tx,
+} from "@gnolang/tm2-js-client";
 import type { HirelingChain, Job } from "./chain";
 import { parseIdList, parseJob, parseProfile, parseQevalInt, parseQevalString, type ProfileInfo } from "./qeval";
 
@@ -84,6 +91,24 @@ const BALANCE_MARGIN_PCT = 25n;
 
 const ceilDiv = (a: bigint, b: bigint): bigint => (a + b - 1n) / b;
 
+/**
+ * Dry run of a signed tx on `.app/simulate`, with the raw tx bytes as the query data. Resolves with
+ * the gas used; rejects with `simulate: <log>` (the log holds the realm's `hireling: …` panic).
+ * Not `provider.estimateGas`: tm2-js-client 3.3.0 sends the base64 text of the tx there, and the
+ * node answers "unable to decode tx" (#94, checked on a local gnodev, v1.8.0-rc.1, 8 Dec 2026).
+ */
+export async function simulateTx(
+  query: (params: AbciQueryParams) => Promise<ABCIResponse>,
+  signed: Tx,
+  extract: (res: ABCIResponse) => ReturnType<typeof extractSimulateFromResponse> = extractSimulateFromResponse,
+): Promise<bigint> {
+  const res = await query({ path: ".app/simulate", data: TxCodec.encode(signed).finish(), height: 0, prove: false });
+  const sim = extract(res);
+  const error = sim.response_base?.error?.type_url;
+  if (error) throw new Error(`simulate: ${sim.response_base?.log || error}`);
+  return BigInt(sim.gas_used);
+}
+
 /** Realm path to the package that holds its constants: gno.land/r/ns/x to gno.land/p/ns/x. A /v1 suffix is kept. */
 export function pPackagePath(realm: string): string {
   if (!realm.startsWith("gno.land/r/")) throw new Error("chain: realm path must start with gno.land/r/");
@@ -156,7 +181,7 @@ export class GnoChain implements HirelingChain {
           signatures: [],
         };
         const signed = await gnoWallet.signTransaction(tx, decodeTxMessages);
-        return provider.estimateGas(signed);
+        return simulateTx((p) => provider.abciQuery(p), signed);
       },
     };
     return new GnoChain({ provider, wallet, realm: cfg.realm, mnemonic: cfg.mnemonic, tx: cfg.tx });

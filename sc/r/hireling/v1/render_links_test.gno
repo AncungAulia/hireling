@@ -52,7 +52,7 @@ func TestRenderNoRelativeColonLinks(t *testing.T) {
 				// "./" resolves against the last "/" of the page path, so
 				// "./$source" on agent/g1… would point under "v1:agent/".
 				uassert.False(t, strings.HasPrefix(target, "./"), p+" -> "+target)
-				if strings.HasPrefix(target, "data:") {
+				if strings.HasPrefix(target, "data:") || target == faucetURL {
 					continue
 				}
 				uassert.True(t, strings.HasPrefix(target, wantURL), p+" -> "+target)

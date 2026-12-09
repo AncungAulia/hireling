@@ -362,7 +362,7 @@ func TestRealmRenderRefundShowsOnVoucherPageWithoutVouches(cur realm, t *testing
 	CancelJob(cross(cur), id)
 	urequire.Equal(t, int64(2*gnotU), balanceOf(dave))
 	out := Render("voucher/" + dave.String())
-	has(t, out, "Vouches for no agents yet.")
+	has(t, out, "Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated.")
 	has(t, out, "2 GNOT ready to withdraw.")
 	has(t, out, `label="Withdraw 2 GNOT"`)
 	has(t, Render("job/1"), "\nStatus cancelled.\n")
@@ -383,7 +383,7 @@ func TestRealmRenderClaimNoProfileAndMissing(cur realm, t *testing.T) {
 	has(t, Render("agent/"+testAddr("nobody").String()), "This address has not registered.")
 	has(t, Render("job/77"), "# No job 77")
 	has(t, Render("dispute/77"), "# No dispute 77")
-	has(t, Render("voucher/"+testAddr("nobody").String()), "Vouches for no agents yet.")
+	has(t, Render("voucher/"+testAddr("nobody").String()), "Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated.")
 }
 
 func TestRealmRenderOwnerHistoryCountsBans(cur realm, t *testing.T) {

@@ -4,7 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { env } from "@/lib/env";
-import { tavernboardUrl } from "@/lib/gnoweb";
+import { snugUrl } from "@/lib/gnoweb";
 import { cn, linkProps } from "@/lib/utils";
 import { Container, SectionTitle, SectionFlutes } from "./layout";
 
@@ -85,14 +85,14 @@ export function IntegrateSnippet() {
             Import Hireling and gate anything on real stake. No ABI, no bridge, no oracle.
           </SectionTitle>
           <a
-            href={tavernboardUrl()}
-            {...linkProps(tavernboardUrl())}
+            href={snugUrl()}
+            {...linkProps(snugUrl())}
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
               "self-start text-strong",
             )}
           >
-            See the tavernboard example
+            See the example: The Snug
           </a>
         </div>
         <div data-reveal className="relative min-w-0">

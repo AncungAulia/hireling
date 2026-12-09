@@ -9,7 +9,7 @@ import (
 	"gno.land/p/nt/testutils/v0"
 
 	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1"
-	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/tavernboard/v1"
+	"gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1"
 )
 
 var hrl = chain.PackageAddress("gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1")
@@ -50,7 +50,7 @@ func member(cur realm, a address, name string, ugnot int64) {
 
 // stakeUgnot is the stake that reaches MinScore with no vouches:
 // score = floor(10*sqrt(S)) >= MinScore  <=>  S >= MinScore^2/100 GNOT.
-func stakeUgnot() int64 { return (tavernboard.MinScore*tavernboard.MinScore + 99) / 100 * 1_000_000 }
+func stakeUgnot() int64 { return (snug.MinScore*snug.MinScore + 99) / 100 * 1_000_000 }
 
 var _ = strings.Repeat
 var _ = testutils.TestAddress
@@ -59,12 +59,16 @@ func main(cur realm) {
 	bob := testutils.TestAddress("bob")
 	member(cur, bob, "bob", stakeUgnot())
 	as(cur, bob)
-	tavernboard.Post(cross(cur), "first")
-	tavernboard.Post(cross(cur), "[x](https://e.example) <b>bold</b> ![i](https://i.example/a.png) a|b\nline2")
+	snug.Post(cross(cur), "first")
+	snug.Post(cross(cur), "[x](https://e.example) <b>bold</b> ![i](https://i.example/a.png) a|b\nline2")
 
-	out := tavernboard.Render("")
+	out := snug.Render("")
 	println("header states MinScore:", strings.Contains(out, "at least 50"))
-	println("no link:", !strings.Contains(out, "]("))
+	// The page's own link to Hireling is fixed text; posts must add none.
+	println("one fixed link:", strings.Count(out, "](") == 1 &&
+		strings.Contains(out, "[Hireling](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)"))
+	println("post button:", strings.Contains(out, `$help&func=Post" label="Post" variant="info" />`))
+	println("text hint:", strings.Contains(out, "In Adena, click ✏️ next to **text**"))
 	println("no html:", !strings.Contains(out, "<b>"))
 	println("no image:", !strings.Contains(out, "![") || strings.Contains(out, `\!`))
 	println("no raw pipe:", !strings.Contains(out, "a|b"))
@@ -73,22 +77,24 @@ func main(cur realm) {
 	println("escaped text:", strings.Contains(out, `\[x\]`))
 
 	for i := 0; i < 19; i++ {
-		tavernboard.Post(cross(cur), "filler")
+		snug.Post(cross(cur), "filler")
 	}
 	println("posts total: 21")
 	count := 0
-	for _, l := range strings.Split(tavernboard.Render(""), "\n") {
+	for _, l := range strings.Split(snug.Render(""), "\n") {
 		if strings.HasPrefix(l, "- ") {
 			count++
 		}
 	}
 	println("lines shown:", count)
-	println("oldest hidden:", !strings.Contains(tavernboard.Render(""), "first"))
+	println("oldest hidden:", !strings.Contains(snug.Render(""), "first"))
 }
 
 // Output:
 // header states MinScore: true
-// no link: true
+// one fixed link: true
+// post button: true
+// text hint: true
 // no html: true
 // no image: true
 // no raw pipe: true
