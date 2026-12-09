@@ -38,6 +38,53 @@ Splitting the same GNOT across fake wallets gains at most about 50%. For a score
 
 These numbers are computed and asserted by [`sybil_test.gno`](sc/p/hireling/v1/sybil_test.gno). It also sweeps 1–450 GNOT and 0–30 vouchers. Run it with `gno test ./p/hireling/v1 -v -run TestSybil` from `sc/`. The 1 GNOT voucher minimum is the testnet value.
 
+## Deploy your own trust-gated realm
+
+Any realm can ask Hireling whether to trust a caller. To try it, deploy a 40-line realm under your own address and watch it refuse an address with no stake, then let it in once it has a score of 50. You need `gnokey` (from the [Gno toolchain](https://docs.gno.land)) and about 27 GNOT on Onyx from the [faucet](https://faucet.gno.land).
+
+The template is [`sc/examples/gate/gate.gno`](sc/examples/gate/gate.gno). Its one important line:
+
+```go
+if !hireling.IsTrusted(caller, MinScore) { panic("gate: trust score too low") }
+```
+
+1. Copy the realm, without its test folder:
+
+   ```sh
+   mkdir mygate && cp sc/examples/gate/gate.gno sc/examples/gate/gnomod.toml mygate/
+   ```
+
+2. Deploy it under your address (`<you>` is your `g1…` address, `<key>` your gnokey key name):
+
+   ```sh
+   gnokey maketx addpkg -pkgdir mygate -pkgpath gno.land/r/<you>/gate \
+     -gas-wanted 25000000 -gas-fee 25000ugnot -max-deposit 1000000ugnot \
+     -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+   ```
+
+   A new package on the testnet waits a few seconds for an approver before it can be called.
+
+3. Call `Enter`. With no Hireling profile your score is 0, so it fails with `gate: trust score too low`:
+
+   ```sh
+   gnokey maketx call -pkgpath gno.land/r/<you>/gate -func Enter \
+     -gas-wanted 20000000 -gas-fee 20000ugnot \
+     -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+   ```
+
+4. Become a Hireling member with 25 GNOT of self-stake. That scores 50 (10 × √25):
+
+   ```sh
+   gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 \
+     -func RegisterMember -args "<your name>" -args "trying the gate" -send 25000000ugnot \
+     -gas-wanted 20000000 -gas-fee 20000ugnot \
+     -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>
+   ```
+
+5. Call `Enter` again: it succeeds. Open `https://onyx.testnets.gno.land/r/<you>/gate` to see your address and score.
+
+Your 25 GNOT stays yours: `RequestUnbond(<you>, 25000000)` queues it, and `Withdraw` pays it back 7 days later. Your profile becomes inactive (score 0) as soon as you unbond.
+
 ## Known limits
 
 These are deliberate choices for the hackathon MVP. Each one is also listed in [docs/PRD-Hireling.md](docs/PRD-Hireling.md) §5.2.
