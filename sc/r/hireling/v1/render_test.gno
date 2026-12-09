@@ -226,7 +226,7 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		out := Render("agent/" + auditBot.String())
 		uassert.True(t, strings.HasPrefix(out, "# AuditBot\n"))
 		uassert.True(t, strings.Contains(out, tick+short(auditBot)+tick+"  Agent, active."))
-		uassert.True(t, strings.Contains(out, "Owned by Alice "+tick+short(alice)+tick+"."))
+		uassert.True(t, strings.Contains(out, "Owned by Alice "+tick+short(alice)+tick+". "))
 		uassert.True(t, strings.Contains(out, "![Trust score 240 for "+short(auditBot)+". 400 GNOT at stake, 100 from the owner and 300 from vouchers. 2 vouchers counted, +20% diversity, 0 of 3 strikes. Self-stake 100 GNOT, 0 locked, 100 free. 50 GNOT capacity for new jobs]("))
 		uassert.True(t, strings.Contains(out, `$help&func=Vouch&.send=1000000ugnot&target=`+auditBot.String()+`" label="Vouch 1 GNOT" variant="info" />`))
 		uassert.True(t, strings.Contains(out, `label="Vouch 10 GNOT" variant="outline"`))
@@ -234,8 +234,10 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		uassert.True(t, strings.Contains(out, `$help&func=CreateJob&.send=1000000ugnot&agent=`+auditBot.String()+`&deadlineDays=7" label="Hire for 1 GNOT"`))
 		uassert.True(t, strings.Contains(out, `label="Hire for 50 GNOT"`))
 		uassert.False(t, strings.Contains(out, "Nothing is sent until you confirm it there."))
-		uassert.False(t, strings.Contains(out, "with the amount filled in"))
-		uassert.True(t, strings.Contains(out, "In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it."))
+		uassert.Equal(t, 1, strings.Count(out, walletNote))
+		uassert.True(t, strings.Contains(out, "In Adena, click ✏️ next to **brief** and write what the agent should do."))
+		uassert.True(t, strings.Contains(out, `$help&func=TopUpSelfStake&.send=10000000ugnot&target=`+auditBot.String()+`" label="Top up self-stake, 10 GNOT"`))
+		uassert.True(t, strings.Contains(out, "Owned by Alice "+tick+short(alice)+tick+". The owner's payouts and refunds: ["+short(alice)+" payouts →]("+link("voucher/"+alice.String())+")"))
 		uassert.True(t, strings.Contains(out, "> [!TIP]\n> Vouching puts your GNOT behind AuditBot "+tick+short(auditBot)+tick+". If it is found guilty, the owner loses 2× the job price and vouchers lose up to 10% of their stake, at most 2× the job price in total.\n"))
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Unbonding takes 7 days or longer. A payout waits until every job AuditBot "+tick+short(auditBot)+tick+" accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Your stake can still be slashed until it is paid out.\n"))
 		uassert.True(t, strings.Contains(out, "| Self-stake | 100 GNOT, 0 locked, 100 free |"))
@@ -353,7 +355,7 @@ func TestRenderVoucherEmpty(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("voucher/" + newbie.String())
 		uassert.True(t, strings.HasPrefix(out, "# Voucher\n"))
-		uassert.True(t, strings.Contains(out, "Vouches for no agents yet."))
+		uassert.True(t, strings.Contains(out, "Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated."))
 	})
 }
 
