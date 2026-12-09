@@ -24,6 +24,7 @@ Built for the Gnome Tavern Hackathon by Gno.land (DoraHacks). Submission deadlin
 | `sc/p/hireling` | Pure Gno package: parameters (constants), trust-score math, share accounting, fee split | Wikan |
 | `sc/r/hireling` | Main realm. Registry, stake, Trust API: Wikan. `render.gno`: Dilly. Jobs, disputes, council: Ancung | Wikan, Dilly, Ancung |
 | `sc/r/snug` | Demo consumer realm "The Snug": a board that only trusted addresses can post to (`v0` stays at `sc/r/tavernboard`, deployed and immutable) | Wikan |
+| `sc/examples/gate` | Template realm that judges deploy under their own address: one function gated by `hireling.IsTrusted` (#92) | Ancung |
 | `sc/**/*_filetest.gno` | Adversarial filetests from PRD §10, written against `docs/interface.md` | Wikan |
 | `engine` | AI agent runner (TypeScript, bun): watches jobs, calls an LLM, delivers results | Dilly |
 | `apps/fe` | Web app: fallback UI for paid actions and the landing page (Next.js, bun) | Dilly |

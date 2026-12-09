@@ -30,7 +30,8 @@
 #   SEED_VOUCH_CAROL       default 10000000
 #   SEED_JOB_PRICE         default 1000000
 #   SEED_JOB_BRIEF         default: a code-review request naming r/<ns>/snug/<version> (the engine needs one realm path)
-#   SEED_GAS_FEE           default 1000000ugnot
+#   SEED_GAS_FEE           default 100000ugnot (0.1 GNOT, charged in full on every tx;
+#                          Onyx needs gas-wanted x price: 50M x 1ugnot/1000gas = 50000ugnot)
 #   SEED_GAS_WANTED        default 50000000
 #   HIRELING_COUNCIL_EXTRA extra addresses (comma or space separated) no demo key may have
 #   SEED_STATE             state file, one line per done step: "<step-name> <tx-hash>".
@@ -66,7 +67,7 @@ JOB_PRICE="${SEED_JOB_PRICE:-1000000}"
 # so the default names the demo realm next to HIRELING_REALM: r/<ns>/snug/<same version>.
 SNUG_REALM="$(printf '%s' "$REALM" | sed -E 's#/hireling(/v[0-9]+)?$#/snug\1#')"
 JOB_BRIEF="${SEED_JOB_BRIEF:-Review the Gno realm $SNUG_REALM for bugs. Acceptance criteria: list each finding with a severity and a suggested fix.}"
-GAS_FEE="${SEED_GAS_FEE:-1000000ugnot}"
+GAS_FEE="${SEED_GAS_FEE:-100000ugnot}"
 GAS_WANTED="${SEED_GAS_WANTED:-50000000}"
 DRY="${DRY_RUN:-0}"
 FORCE="${SEED_FORCE:-}"
