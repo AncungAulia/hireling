@@ -54,7 +54,7 @@ Filled in after the v1 deploy on Onyx (10 Dec 2026) and the slash demo. The full
 
 | What to check | Code | Tests |
 |---|---|---|
-| The trust score, and why splitting stake across fake wallets gains at most +50% | [`score.gno`](sc/p/hireling/v1/score.gno) | [`sybil_test.gno`](sc/p/hireling/v1/sybil_test.gno) · [README section](README.md#why-fake-reputation-is-expensive) |
+| The trust score, and why splitting stake across fake wallets gains at most about +50% (+52.6% after rounding) | [`score.gno`](sc/p/hireling/v1/score.gno) | [`sybil_test.gno`](sc/p/hireling/v1/sybil_test.gno) · [README section](README.md#why-fake-reputation-is-expensive) |
 | `TrustScore` and `IsTrusted`, used by another realm | [`trust.gno`](sc/r/hireling/v1/trust.gno) · [`snug.gno`](sc/r/snug/v1/snug.gno) | `z_post_trusted`, `z_post_untrusted` in `sc/r/snug/v1/filetests` |
 | A slash never pays the hirer more than the refund | `settleGuilty` in [`dispute.gno`](sc/r/hireling/v1/dispute.gno) | `adv_13_hirer_wins_no_profit`, `adv_14_self_dealing_loss` |
 | One stake cannot back two jobs | `AcceptJob` in [`job.gno`](sc/r/hireling/v1/job.gno) | `adv_25_stake_not_reused`, `adv_50_guilty_keeps_other_job_lock` |
