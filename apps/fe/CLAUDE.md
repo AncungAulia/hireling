@@ -52,6 +52,8 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/LandingMotion.tsx`. Sections opt in with data attributes (`data-words`, `data-reveal`, `data-clip`, `data-grow`, `data-draw`, `data-parallax`, `data-hero*`); the component explains each one. Pure maths (eases, reveal point, draw direction) lives in `src/lib/motion.ts` with tests.
 
 - Only `transform`, `opacity` and `clip-path` animate.
+- No `backdrop-filter` on section-sized layers (the flutes): it is re-run over the screen on every scroll frame (#119). Glass blur stays on small elements (cards, chips, the header pill).
+- Lenis runs first in the GSAP ticker (`gsap.ticker.add(tick, false, true)`), so it scrolls before GSAP writes the frame's transforms; the other order forces a style recalculation every frame (#119).
 - Eases: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering, `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for moving across. Never `ease-in`.
 - Everything runs inside `gsap.matchMedia()` with `prefers-reduced-motion: no-preference`; with reduced motion, content shows and Lenis is off.
 - A block already past its trigger on load shows at once.
