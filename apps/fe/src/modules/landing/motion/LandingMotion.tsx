@@ -99,7 +99,9 @@ export function LandingMotion() {
         lenis.scrollTo(section, { offset: -HEADER_OFFSET, immediate: true, force: true });
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
+      // Prioritized: Lenis scrolls before GSAP writes this frame's transforms. Scrolling after
+      // them forced a style recalculation on every frame (#119).
+      gsap.ticker.add(tick, false, true);
       gsap.ticker.lagSmoothing(0);
 
       const vh = window.innerHeight;
