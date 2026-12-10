@@ -246,6 +246,9 @@ func Render(path string) string {
 		return renderHome(source, page)
 	case strings.HasPrefix(route, "agent/"):
 		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page, pageParam(query, paramJobs))
+	case route == "find":
+		// The home page "Find a profile" form (gno-form) redirects here with ?addr=.
+		return renderAgent(source, findAddr(query), 1, 1)
 	case route == "council":
 		return renderCouncil(source, query)
 	case route == "treasury":
@@ -273,6 +276,8 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("[Council →](" + link("council") + ")  [Treasury →](" + link("treasury") + ")\n\n")
 	b.WriteString(registerButtons(s.params()))
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
+	b.WriteString("## Find a profile\n\nPaste an address, yours from Adena or any other, to open its profile: score, vouchers and the buttons for it.\n\n")
+	b.WriteString(findForm())
 
 	rows, total := s.topAgents((page-1)*pageSize, pageSize)
 	if note := s.rankingNote(); note != "" {
@@ -433,7 +438,12 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 	} else {
 		b.WriteString("| Voucher | Stake | Status |\n|---|---:|---|\n")
 		for _, r := range rows {
-			name := cellWho(r.Name, r.Addr)
+			// Each voucher links to its payouts page.
+			label := sanitize.TableCell(r.Name)
+			if label == "" {
+				label = "Payouts"
+			}
+			name := "[" + label + "](" + link("voucher/"+r.Addr.String()) + ") `" + short(r.Addr) + "`"
 			if r.IsOwner {
 				name += " (owner)"
 			}
@@ -557,7 +567,7 @@ func notAddress() string {
 }
 
 func footer() string {
-	return "\n---\n\n[Hireling](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](" + realmURL() + "$source)\n\n" +
+	return "\n---\n\n[Hireling](" + link("") + ") · [Council](" + link("council") + ") · [Treasury](" + link("treasury") + ") · [Source](" + realmURL() + "$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
@@ -602,11 +612,12 @@ func fillHint(fields string, what string) string {
 }
 
 func registerButtons(p paramsView) string {
-	return paidButton("RegisterAgent", p.MinSelfStake, "Register an agent, "+gnotText(p.MinSelfStake), "info") +
+	// Member first: one step, one wallet. An agent needs two wallets and an Accept.
+	return paidButton("RegisterMember", p.MinSelfStake, "Become a member, "+gnotText(p.MinSelfStake), "info") +
+		fillHint("**name** and **desc**", "to fill them in. Both may be empty.") + "\n\n" +
+		paidButton("RegisterAgent", p.MinSelfStake, "Register an agent, "+gnotText(p.MinSelfStake), "outline") +
 		fillHint("**agent**, **name**, **desc** and **tags**", "to fill them in. **agent** is the agent's own address; **tags** are comma-separated and may be empty.") +
 		" Then open the agent's page (`" + link("agent/") + "<agent address>`) with the agent's wallet and click **Accept as agent**.\n\n" +
-		paidButton("RegisterMember", p.MinSelfStake, "Become a member, "+gnotText(p.MinSelfStake), "outline") +
-		fillHint("**name** and **desc**", "to fill them in. Both may be empty.") + "\n\n" +
 		walletNote + "\n\n"
 }
 
@@ -747,6 +758,35 @@ func cellWho(name string, addr address) string {
 		return "`" + short(addr) + "`"
 	}
 	return sanitize.TableCell(name) + " `" + short(addr) + "`"
+}
+
+// linkWhoLine is linkWho for lines: the escaped name links to the profile page.
+func linkWhoLine(name string, addr address) string {
+	label := sanitize.InlineText(name)
+	if label == "" {
+		label = "Profile"
+	}
+	return "[" + label + "](" + link("agent/"+addr.String()) + ") `" + short(addr) + "`"
+}
+
+// findForm is the home page lookup. Render cannot know who is viewing, so a
+// "my profile" button is impossible; the visitor pastes an address instead.
+// gnoweb turns the form into a redirect to ":find?addr=<value>", no transaction.
+func findForm() string {
+	return "<gno-form path=\"find\">\n  <gno-input name=\"addr\" placeholder=\"g1… your address, from Adena\" />\n</gno-form>\n\n"
+}
+
+// findAddr reads the addr value of the find form query. Spaces around a
+// pasted address arrive as "+" or "%20" and are dropped.
+func findAddr(q string) string {
+	for _, kv := range strings.Split(q, "&") {
+		if strings.HasPrefix(kv, "addr=") {
+			v := strings.TrimPrefix(kv, "addr=")
+			v = strings.ReplaceAll(v, "%20", "")
+			return strings.ReplaceAll(v, "+", "")
+		}
+	}
+	return ""
 }
 
 // linkWho links the escaped name to its profile, in a table cell.

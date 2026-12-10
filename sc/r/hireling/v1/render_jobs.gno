@@ -59,7 +59,7 @@ func renderJob(s viewSource, raw string) string {
 	now := s.now()
 	var b strings.Builder
 	b.WriteString("# Job " + num + "\n\n")
-	b.WriteString(who(j.AgentName, j.Agent) + " for " + who(j.HirerName, j.Hirer) + ". " + gnotText(j.Price) + jobMoney(j.Status) + "\n\n")
+	b.WriteString(linkWhoLine(j.AgentName, j.Agent) + " for " + linkWhoLine(j.HirerName, j.Hirer) + ". " + gnotText(j.Price) + jobMoney(j.Status) + "\n\n")
 
 	b.WriteString("| Step | When |\n|---|---|\n")
 	b.WriteString("| Created | " + utc(j.CreatedAt) + " |\n")
@@ -224,7 +224,7 @@ func renderDispute(s viewSource, raw string, page int) string {
 	job := strconv.FormatUint(d.JobID, 10)
 	var b strings.Builder
 	b.WriteString("# Dispute " + num + "\n\n")
-	b.WriteString(who(d.HirerName, d.Hirer) + " against " + who(d.AgentName, d.Agent) + " on [job " + job + "](" + link("job/"+job) + ").\n\n")
+	b.WriteString(linkWhoLine(d.HirerName, d.Hirer) + " against " + linkWhoLine(d.AgentName, d.Agent) + " on [job " + job + "](" + link("job/"+job) + ").\n\n")
 	ends := "Voting ends "
 	if d.Resolved || d.VotingEnds <= now {
 		ends = "Voting ended "
