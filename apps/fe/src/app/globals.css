@@ -210,16 +210,22 @@
 }
 
 @layer components {
-  /* 16.36 px per flute: the design fits 88 across 1440, 51 across 834 and 24 across 390. */
+  /* 16.36 px per flute: the design fits 88 across 1440, 51 across 834 and 24 across 390.
+     No backdrop-filter here: these layers span whole sections, so a backdrop blur was re-run over
+     the screen on every scroll frame, while all it blurred was the section background or glows
+     that are already blurred 50-80 px (#119). The layer stays composited, as the blur made it,
+     so the text drawn over it keeps the same anti-aliasing. translateZ(0) rather than
+     `will-change: transform`: the latter left a 1 px seam where two sections meet on a
+     fractional pixel (light theme, 390 px). */
   .section-flutes {
     background-image: var(--section-flute);
     background-size: 16.3636px 100%;
-    backdrop-filter: blur(14px);
+    transform: translateZ(0);
   }
   .hero-flutes {
     background-image: var(--hero-flute);
     background-size: 16.3636px 100%;
-    backdrop-filter: blur(14px);
+    transform: translateZ(0);
   }
   /* FluteField draws the ribs itself (WebGL) once it runs; the CSS ribs stay as the fallback. */
   .hero-flutes[data-live],
