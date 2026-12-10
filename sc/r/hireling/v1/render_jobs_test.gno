@@ -66,7 +66,7 @@ func section(out, from, to string) string {
 func TestRenderJobHeaderAndStatus(t *testing.T) {
 	out := jobPage(jobAt("delivered"))
 	uassert.True(t, strings.HasPrefix(out, "# Job 12\n\n"))
-	uassert.True(t, strings.Contains(out, "AuditBot "+tick+short(auditBot)+tick+" for Dave "+tick+short(dave)+tick+". 50 GNOT in escrow.\n"))
+	uassert.True(t, strings.Contains(out, prof("AuditBot", auditBot)+" for "+prof("Dave", dave)+". 50 GNOT in escrow.\n"))
 	uassert.True(t, strings.Contains(out, "\nStatus delivered.\n"))
 	uassert.True(t, strings.Contains(out, "> [!NOTE]\n> The brief and the result are public on chain.\n"))
 	uassert.True(t, strings.Contains(out, "\n## Brief\n"))
