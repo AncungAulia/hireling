@@ -60,11 +60,11 @@ Namespace `<ns>` = `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj`.
 - `gno.land/p/<ns>/hireling/v0`
 - `gno.land/p/<ns>/hireling/v1`
 - `gno.land/r/<ns>/hireling/v0`
-- `gno.land/r/<ns>/hireling/v1` (not deployed)
+- `gno.land/r/<ns>/hireling/v1`
 - `gno.land/r/<ns>/tavernboard/v0`
-- `gno.land/r/<ns>/snug/v1` (not deployed; it was `tavernboard/v1` until #86)
+- `gno.land/r/<ns>/snug/v1` (it was `tavernboard/v1` until #86)
 
-Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and the demo consumer realm are redeployed against it (#19 U1). The current version is `v0` (v1 is not deployed).
+Packages are immutable: a fix ships as a new version path (`v1`, …), and the realm and the demo consumer realm are redeployed against it (#19 U1). The current version is `v1`, deployed on Onyx on 11 Dec 2026 (see Deployed).
 
 **`v0` is a deploy rehearsal: coins sent to `r/hireling/v0` cannot be withdrawn** (`Withdraw` is a stub, and a live package cannot be changed). Use only small amounts of testnet GNOT. `Render` shows this warning at the top of every path, and `render_test.gno` checks it. Withdrawals work in `v1` (#26), whose pages do not show this warning.
 
@@ -127,7 +127,19 @@ A template, not a team package: it is never deployed to the team namespace. `gno
 
 ## Deployed
 
-Nothing deployed yet. Record each deployment here: package path, version, date, transaction hash.
+Record each deployment here: package path, version, date, transaction hash.
+
+**v1 on Onyx, 11 Dec 2026** (#121), from `main` at `5a8bde3` (after #118; `scripts/verify.sh` ALL PASS), deployed by Ancung with the team key per `docs/deploy-v1.md`, from a copy without test files. Sent through the AviaOne RPC because the official Onyx RPC returned 502 (gnolang/gno#6604); status checked through Cumulo too.
+
+| Package | Height | Time (UTC) | Tx hash | Gas used |
+|---|---:|---|---|---:|
+| `gno.land/p/<ns>/hireling/v1` | 1783784 | 14:15:37 | `29ZFUvThh9TIX+KEFPkTE/IEKSpf8apUNNTmhDLubso=` | 22.2M |
+| `gno.land/r/<ns>/hireling/v1` | 1783802 | 14:16:45 | `ub9DLJjl9YG7ddjziSeSt6hKOjTrOI2ySqdqWC1E9Fc=` | 228.2M |
+| `gno.land/r/<ns>/snug/v1` | 1783814 | 14:17:28 | `J8Jn86zsfaJQy+Tsxd+UQ0GhG+FG6YN7QQsJrXeb8wQ=` | 7.6M |
+
+Each was `live` within about a minute. Deployer balance went from 292.71 to 267.49 GNOT (25.22 GNOT in fees and storage deposits). Right after: `HIRELING_REQUIRE_LIVE=1 HIRELING_REMOTE=https://rpc.onyx-1.gno.aviaone.com:443 scripts/verify.sh` ALL PASS (13 checks); gnoweb on Onyx shows the Guild Hall ("No agents yet", 0 GNOT locked), Council (the three jurors), Treasury and The Snug, each HTTP 200 with 0 `invalid link`.
+
+`v0` (`p/hireling/v0`, `r/hireling/v0`, `r/tavernboard/v0`) was deployed earlier as a rehearsal; its record is #42.
 
 ## Render (`r/hireling/v1/render*.gno`, owner Dilly)
 
