@@ -31,10 +31,13 @@ const pageSize = 20
 const rankingUnavailable = "Ranking by trust score is not on chain yet."
 
 // Actions are TxLinks built with p/moul/txlink/v0. Paid actions carry their
-// amount with SetSend (.send). gnoweb does not pass .send to Adena: the
-// Execute button opens Adena with an empty send field (Adena signing test on
-// local gnodev, 2 Dec). So every paid button is followed by a line that tells
-// the user the amount to type (paidButton, adenaNote).
+// amount with SetSend (.send). Adena test on local gnodev (8 Dec, #106): a
+// click on one of these buttons opens Adena with the amount and the arguments
+// filled in. Only the transaction page's Execute button drops .send (it
+// reloads the page without it), and the printed gnokey command has
+// -send "" until the user clicks "Add to the command". So each group of paid
+// buttons ends with one walletNote, and the fields the user must type in
+// Adena (brief, evidence, name…) are named next to the button (fillHint).
 // Amounts are presets, because a link carries exactly one amount.
 
 // Views: plain data the pages need, filled by the source.
@@ -243,6 +246,9 @@ func Render(path string) string {
 		return renderHome(source, page)
 	case strings.HasPrefix(route, "agent/"):
 		return renderAgent(source, strings.TrimPrefix(route, "agent/"), page, pageParam(query, paramJobs))
+	case route == "find":
+		// The home page "Find a profile" form (gno-form) redirects here with ?addr=.
+		return renderAgent(source, findAddr(query), 1, 1)
 	case route == "council":
 		return renderCouncil(source, query)
 	case route == "treasury":
@@ -270,6 +276,8 @@ func renderHome(s viewSource, page int) string {
 	b.WriteString("[Council →](" + link("council") + ")  [Treasury →](" + link("treasury") + ")\n\n")
 	b.WriteString(registerButtons(s.params()))
 	b.WriteString(alert("NOTE", "Testnet only. For this demo, the council that judges disputes is the Hireling team."))
+	b.WriteString("## Find a profile\n\nPaste an address, yours from Adena or any other, to open its profile: score, vouchers and the buttons for it.\n\n")
+	b.WriteString(findForm())
 
 	rows, total := s.topAgents((page-1)*pageSize, pageSize)
 	if note := s.rankingNote(); note != "" {
@@ -352,7 +360,9 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 		b.WriteString(sanitize.InlineText(v.Desc) + "\n\n")
 	}
 	if isAgent {
-		b.WriteString("Owned by " + who(v.OwnerName, v.Owner) + ".\n\n")
+		b.WriteString("Owned by " + who(v.OwnerName, v.Owner) + ". The owner's payouts and refunds: [" + short(v.Owner) + " payouts →](" + link("voucher/"+v.Owner.String()) + ")\n\n")
+	} else {
+		b.WriteString("Vouches, payouts and refunds of this address: [payouts →](" + link("voucher/"+addr.String()) + ")\n\n")
 	}
 	b.WriteString(image(scoreAlt(v, p), scoreSVG(v, p)) + "\n\n")
 
@@ -362,7 +372,7 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 	case "inactive":
 		b.WriteString(alert("WARNING", "The self-stake is below the required amount, so this profile cannot be vouched for now."))
 		if missing := v.RequiredSelfStake - v.SelfStake; missing > 0 {
-			b.WriteString(paidButton("TopUpSelfStake", missing, "Top up self-stake, "+gnotText(missing), "info", "target", addr.String()) + "Only the owner can top up.\n\n")
+			b.WriteString(paidButton("TopUpSelfStake", missing, "Top up self-stake, "+gnotText(missing), "info", "target", addr.String()) + "Only the owner can top up.\n\n" + walletNote + "\n\n")
 		}
 	default:
 		b.WriteString(vouchButtons(addr, p))
@@ -373,6 +383,10 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 				b.WriteString("No capacity left for new jobs.\n\n")
 			}
 		}
+		if v.Status == "active" {
+			b.WriteString(topUpButton(addr))
+		}
+		b.WriteString(walletNote + "\n\n")
 		tip := "Vouching puts your GNOT behind " + who(v.Name, addr) + "."
 		note := "Unbonding takes " + plural(p.UnbondDays, "day") + " or longer."
 		if isAgent {
@@ -424,7 +438,12 @@ func renderAgent(s viewSource, raw string, page, jobsPage int) string {
 	} else {
 		b.WriteString("| Voucher | Stake | Status |\n|---|---:|---|\n")
 		for _, r := range rows {
-			name := cellWho(r.Name, r.Addr)
+			// Each voucher links to its payouts page.
+			label := sanitize.TableCell(r.Name)
+			if label == "" {
+				label = "Payouts"
+			}
+			name := "[" + label + "](" + link("voucher/"+r.Addr.String()) + ") `" + short(r.Addr) + "`"
 			if r.IsOwner {
 				name += " (owner)"
 			}
@@ -484,8 +503,12 @@ func renderVoucher(s viewSource, raw string, page int) string {
 	} else {
 		b.WriteString("# Voucher\n\n")
 	}
+	// Vouches still in warm-up are not indexed by voucher (see portfolio), so
+	// this page cannot list them; it says where they are instead (#106).
+	warmNote := "A new vouch shows on the agent's page during its " + strconv.Itoa(s.params().WarmupDays) +
+		"-day warm-up, and here once it is activated."
 	if total == 0 {
-		b.WriteString("`" + short(addr) + "`  Vouches for no agents yet.\n")
+		b.WriteString("`" + short(addr) + "`  Has no active vouches yet. " + warmNote + "\n")
 		// A refund or a payout can wait with no vouch behind it, so the
 		// withdraw button must not depend on having positions.
 		if ready := s.pendingRewards(addr); ready > 0 {
@@ -514,6 +537,7 @@ func renderVoucher(s viewSource, raw string, page int) string {
 			stakeStatus(r.Status, r.At, now, unbond) + " | " + gnotText(r.Rewards) + " |\n")
 	}
 	b.WriteString(pagerLinks(link("voucher/"+addr.String()), page, total, "agents"))
+	b.WriteString(warmNote + "\n\n")
 	var unbondBtns []string
 	for _, r := range rows {
 		if r.Status == "active" {
@@ -543,7 +567,7 @@ func notAddress() string {
 }
 
 func footer() string {
-	return "\n---\n\n[Hireling](" + link("") + ")  [Council](" + link("council") + ")  [Treasury](" + link("treasury") + ")  [Source](" + realmURL() + "$source)\n\n" +
+	return "\n---\n\n[Hireling](" + link("") + ") · [Council](" + link("council") + ") · [Treasury](" + link("treasury") + ") · [Source](" + realmURL() + "$source)\n\n" +
 		"Testnet only. Hireling is not affiliated with Gno.land.\n"
 }
 
@@ -567,23 +591,34 @@ func presets(min, limit int64) []int64 {
 	return out
 }
 
-// paidButton is a button that sends coins, and under it the line that tells
-// the user the amount to type. The amount is used twice from the one value:
-// in the link (.send) and in the line, so the two cannot differ. gnoweb does
-// not pass .send to Adena, so the user has to set it by hand there.
+// paidButton is a button that sends amount ugnot with the call. Adena opens
+// with that amount filled in; each group of paid buttons ends with one
+// walletNote.
 func paidButton(fn string, amount int64, label, variant string, args ...string) string {
 	href := txlink.NewLink(fn).AddArgs(args...).SetSend(ugnot(amount)).URL()
-	return button(href, label, variant) + "\n\n" + adenaNote(amount) + "\n\n"
+	return button(href, label, variant) + "\n\n"
 }
 
-// adenaNote is the line under every paid button.
-func adenaNote(amount int64) string {
-	return "In Adena, set send to `" + ugnot(amount) + "` before you approve. The gnokey command on the transaction page already includes it."
+// faucetURL is the official testnet faucet, the only link that leaves the realm.
+const faucetURL = "https://faucet.gno.land"
+
+// walletNote is printed once after each group of paid buttons.
+const walletNote = "Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](" + faucetURL + ")."
+
+// fillHint names the fields the user types in Adena, where each has a ✏️.
+// fields are fixed words, never user text.
+func fillHint(fields string, what string) string {
+	return "In Adena, click ✏️ next to " + fields + " " + what
 }
 
 func registerButtons(p paramsView) string {
-	return paidButton("RegisterAgent", p.MinSelfStake, "Register an agent, "+gnotText(p.MinSelfStake), "info") +
-		paidButton("RegisterMember", p.MinSelfStake, "Become a member, "+gnotText(p.MinSelfStake), "outline")
+	// Member first: one step, one wallet. An agent needs two wallets and an Accept.
+	return paidButton("RegisterMember", p.MinSelfStake, "Become a member, "+gnotText(p.MinSelfStake), "info") +
+		fillHint("**name** and **desc**", "to fill them in. Both may be empty.") + "\n\n" +
+		paidButton("RegisterAgent", p.MinSelfStake, "Register an agent, "+gnotText(p.MinSelfStake), "outline") +
+		fillHint("**agent**, **name**, **desc** and **tags**", "to fill them in. **agent** is the agent's own address; **tags** are comma-separated and may be empty.") +
+		" Then open the agent's page (`" + link("agent/") + "<agent address>`) with the agent's wallet and click **Accept as agent**.\n\n" +
+		walletNote + "\n\n"
 }
 
 func vouchButtons(target address, p paramsView) string {
@@ -599,7 +634,7 @@ func vouchButtons(target address, p paramsView) string {
 }
 
 // hireButtons offers job prices from the minimum up to the capacity left;
-// the hirer types the brief on the transaction page. No capacity, no buttons.
+// the hirer types the brief in Adena. No capacity, no buttons.
 func hireButtons(agent address, p paramsView, capacity int64) string {
 	if capacity <= 0 {
 		return ""
@@ -608,7 +643,16 @@ func hireButtons(agent address, p paramsView, capacity int64) string {
 	for _, a := range presets(p.MinJobPrice, capacity) {
 		out.WriteString(paidButton("CreateJob", a, "Hire for "+gnotText(a), "outline", "agent", agent.String(), "deadlineDays", strconv.Itoa(p.DefaultDeadline)))
 	}
+	out.WriteString(fillHint("**brief**", "and write what the agent should do. Everyone can read it on chain.") + "\n\n")
 	return out.String()
+}
+
+// topUpButton lets the owner add self-stake to an active profile, which raises
+// its score. The amount can be changed in Adena.
+func topUpButton(target address) string {
+	const amount = 10_000_000
+	return paidButton("TopUpSelfStake", amount, "Top up self-stake, "+gnotText(amount), "outline", "target", target.String()) +
+		"Only the owner can top up. More stake raises the score; you can change the amount next to **send** in Adena.\n\n"
 }
 
 // gnoweb pieces. Labels and hrefs are built by the realm from fixed words,
@@ -714,6 +758,35 @@ func cellWho(name string, addr address) string {
 		return "`" + short(addr) + "`"
 	}
 	return sanitize.TableCell(name) + " `" + short(addr) + "`"
+}
+
+// linkWhoLine is linkWho for lines: the escaped name links to the profile page.
+func linkWhoLine(name string, addr address) string {
+	label := sanitize.InlineText(name)
+	if label == "" {
+		label = "Profile"
+	}
+	return "[" + label + "](" + link("agent/"+addr.String()) + ") `" + short(addr) + "`"
+}
+
+// findForm is the home page lookup. Render cannot know who is viewing, so a
+// "my profile" button is impossible; the visitor pastes an address instead.
+// gnoweb turns the form into a redirect to ":find?addr=<value>", no transaction.
+func findForm() string {
+	return "<gno-form path=\"find\">\n  <gno-input name=\"addr\" placeholder=\"g1… your address, from Adena\" />\n</gno-form>\n\n"
+}
+
+// findAddr reads the addr value of the find form query. Spaces around a
+// pasted address arrive as "+" or "%20" and are dropped.
+func findAddr(q string) string {
+	for _, kv := range strings.Split(q, "&") {
+		if strings.HasPrefix(kv, "addr=") {
+			v := strings.TrimPrefix(kv, "addr=")
+			v = strings.ReplaceAll(v, "%20", "")
+			return strings.ReplaceAll(v, "+", "")
+		}
+	}
+	return ""
 }
 
 // linkWho links the escaped name to its profile, in a table cell.
@@ -882,12 +955,20 @@ func inDays(at, now int64) string {
 // so both buttons show and the wrong caller fails when the transaction runs.
 func renderNoProfile(s viewSource, addr address, page int) string {
 	var b strings.Builder
-	b.WriteString("# No profile at `" + short(addr) + "`\n\n")
 	rows, total := s.claims(addr, (page-1)*pageSize, pageSize)
 	if total == 0 {
+		b.WriteString("# No profile at `" + short(addr) + "`\n\n")
 		b.WriteString("This address has not registered.\n\n")
+		b.WriteString(registerButtons(s.params()))
 	} else {
-		b.WriteString("This address has no profile yet. " + plural(total, "registration claim") + " wait for the agent key to accept.\n\n")
+		// A claim is a normal step of registration, not an error (#106).
+		b.WriteString("# Waiting to be accepted: `" + short(addr) + "`\n\n")
+		verb := " waits"
+		if total != 1 {
+			verb = " wait"
+		}
+		b.WriteString("This address has no profile yet. " + plural(total, "registration claim") + verb +
+			" for the agent key to accept. Open this page with the agent's wallet and click **Accept as agent**.\n\n")
 		b.WriteString("## Waiting registration claims\n\n| Owner | Stake | Created |\n|---|---:|---|\n")
 		for _, r := range rows {
 			b.WriteString("| `" + short(r.Owner) + "` | " + gnotText(r.Stake) + " | " + utc(r.CreatedAt) + " |\n")
@@ -899,7 +980,7 @@ func renderNoProfile(s viewSource, addr address, page int) string {
 		b.WriteString(button(txlink.Call("CancelRegistration", "agent", addr.String()), "Cancel my claim", "outline") + "\n\n")
 		b.WriteString("Only the agent key can accept a claim. Only the owner of a claim can cancel it, for a full refund.\n\n")
 	}
-	b.WriteString(registerButtons(s.params()) + footer())
+	b.WriteString(footer())
 	return b.String()
 }
 

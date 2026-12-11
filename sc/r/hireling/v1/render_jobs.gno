@@ -59,7 +59,7 @@ func renderJob(s viewSource, raw string) string {
 	now := s.now()
 	var b strings.Builder
 	b.WriteString("# Job " + num + "\n\n")
-	b.WriteString(who(j.AgentName, j.Agent) + " for " + who(j.HirerName, j.Hirer) + ". " + gnotText(j.Price) + jobMoney(j.Status) + "\n\n")
+	b.WriteString(linkWhoLine(j.AgentName, j.Agent) + " for " + linkWhoLine(j.HirerName, j.Hirer) + ". " + gnotText(j.Price) + jobMoney(j.Status) + "\n\n")
 
 	b.WriteString("| Step | When |\n|---|---|\n")
 	b.WriteString("| Created | " + utc(j.CreatedAt) + " |\n")
@@ -115,7 +115,9 @@ func jobActions(j jobView, num string, now int64) string {
 		}
 	case "in_progress":
 		if now < j.Deadline {
-			b.WriteString(button(txlink.Call("CancelJob", "id", num), "Cancel job "+num, "outline") + "\n\n")
+			b.WriteString(button(txlink.Call("Deliver", "id", num), "Deliver job "+num, "info") + "  " +
+				button(txlink.Call("CancelJob", "id", num), "Cancel job "+num, "outline") + "\n\n")
+			b.WriteString("Deliver is for the agent. " + fillHint("**result**", "and paste the work. Everyone can read it on chain.") + "\n\n")
 			b.WriteString("Only the agent or its owner can cancel before the work deadline.\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("CancelJob", "id", num), "Cancel job "+num+", refund the hirer", "outline") + "\n\n")
@@ -126,7 +128,9 @@ func jobActions(j jobView, num string, now int64) string {
 		if now < j.DisputeEnds {
 			b.WriteString(button(txlink.Call("Approve", "id", num), "Approve job "+num, "success") + "\n\n")
 			b.WriteString(paidButton("OpenDispute", j.Deposit, "Open a dispute, "+gnotText(j.Deposit)+" deposit", "caution", "jobID", num))
-			b.WriteString("Approve and Open a dispute are for the hirer. Open a dispute works until the window ends.\n\n")
+			b.WriteString("Approve and Open a dispute are for the hirer. Open a dispute works until the window ends. " +
+				fillHint("**evidence**", "and say what is wrong.") + "\n\n")
+			b.WriteString(walletNote + "\n\n")
 		} else {
 			b.WriteString(button(txlink.Call("Release", "id", num), "Release job "+num, "success") + "\n\n")
 			b.WriteString("The dispute window has ended. Anyone can release the payment.\n\n")
@@ -220,7 +224,7 @@ func renderDispute(s viewSource, raw string, page int) string {
 	job := strconv.FormatUint(d.JobID, 10)
 	var b strings.Builder
 	b.WriteString("# Dispute " + num + "\n\n")
-	b.WriteString(who(d.HirerName, d.Hirer) + " against " + who(d.AgentName, d.Agent) + " on [job " + job + "](" + link("job/"+job) + ").\n\n")
+	b.WriteString(linkWhoLine(d.HirerName, d.Hirer) + " against " + linkWhoLine(d.AgentName, d.Agent) + " on [job " + job + "](" + link("job/"+job) + ").\n\n")
 	ends := "Voting ends "
 	if d.Resolved || d.VotingEnds <= now {
 		ends = "Voting ended "

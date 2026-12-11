@@ -60,7 +60,7 @@ func disputePage(d disputeView, votes []voteRow, path string) string {
 func TestRenderDisputeHeaderEvidenceAndVotes(t *testing.T) {
 	out := disputePage(disputeAt(), votesAt(), "dispute/3")
 	uassert.True(t, strings.HasPrefix(out, "# Dispute 3\n\n"))
-	uassert.True(t, strings.Contains(out, "Dave "+tick+short(dave)+tick+" against AuditBot "+tick+short(auditBot)+tick+" on [job 12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12).\n"))
+	uassert.True(t, strings.Contains(out, prof("Dave", dave)+" against "+prof("AuditBot", auditBot)+" on [job 12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12).\n"))
 	uassert.True(t, strings.Contains(out, "Deposit 5 GNOT. Voting ends "+utc(nowUnix+2*daySec)+".\n"))
 	uassert.True(t, strings.Contains(out, "## Evidence\n\n> The result claims 3 findings, but the brief lists 5\\.\n"))
 	uassert.True(t, strings.Contains(out, "| Juror | Vote | Reason |\n|---|---|---|\n"))

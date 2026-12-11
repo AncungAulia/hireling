@@ -30,10 +30,11 @@ Checked on Onyx gnoweb (`latest.testnets.gno.land`) on 2026-11-27:
 - No "·", ";" or em dash. Separate actions with two spaces or put them on their own line.
 - Actions are **buttons** (`<gno-button>`) the realm builds, never from user text. Variants: `info` for the main paid action, `outline` for the second one, `success` for approve, release and withdraw, `caution` for dispute and guilty votes.
   - **Free actions** (Approve, Release, Cancel, Accept, Vote, Resolve, Activate, Request unbond, Withdraw) are TxLinks used as the button `href`: `<gno-button href="$help&func=Approve&id=12" label="Approve job 12" variant="success" />`. Build the href with `p/moul/txlink/v0` (on Onyx; it also has `SetSend`, see OQ-9).
-  - **Paid actions** (Register, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). gnoweb does not pass `.send` to Adena (Adena signing test on local gnodev, 2 Dec): the Execute button opens Adena with an empty send field, so the amount is also printed as text under each paid button (below). Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
-    - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity for new jobs; with none left the page says "No capacity left for new jobs." The hirer types the brief on the transaction page.
-    - Under **each** paid button (any link with `.send`), on its own line: "In Adena, set send to `<amount>ugnot` before you approve. The gnokey command on the transaction page already includes it." The amount comes from the same value as the link's `.send`, so the two cannot differ. The old line "Each button opens the transaction page with the amount filled in. Nothing is sent until you confirm it there." is gone, because it was not true for Adena.
-    - Adena signs fine once the amount is typed. The web app stays a fallback only if that fails.
+  - **Paid actions** (Register, Top up, Vouch, Hire, Open dispute) are TxLinks too, with the amount attached by `SetSend` (OQ-9, answered in #6). Example: `<gno-button href="/r/<ns>/hireling$help&func=Vouch&.send=1000000ugnot&target=<addr>" label="Vouch 1 GNOT" variant="info" />`.
+    - **Adena test on local gnodev, 8 Dec (#106):** a click on the button opens Adena with the amount and the link's arguments filled in; vouch, hire, the dispute deposit, member and agent stake all arrived on chain with the right amount. Only the transaction page's **Execute** button drops `.send` (it reloads the page without it), and the printed gnokey command has `-send ""` until the user clicks **Add to the command**. The 2 Dec note that gnoweb never passes `.send` came from that Execute path.
+    - A link carries exactly one amount, so Vouch and Hire offer presets: the minimum, 10 GNOT and 50 GNOT. Hire presets stop at the capacity for new jobs; with none left the page says "No capacity left for new jobs." Top up offers 10 GNOT; the amount can be changed next to **send** in Adena.
+    - Each **group** of paid buttons ends with one line (`walletNote`): "Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land)." The old per-button line ("In Adena, set send to … already includes it") is gone: Adena fills the amount, and the gnokey part was wrong.
+    - **Fields typed in Adena** are named next to their button (`fillHint`), because the 8 Dec tester hit the empty-field abort before finding them: "In Adena, click ✏️ next to **brief** and write what the agent should do. Everyone can read it on chain." The same pattern names **agent**, **name**, **desc**, **tags** (Register an agent), **name**, **desc** (Become a member), **evidence** (Open a dispute) and **result** (Deliver).
 - **Tables** keep gnoweb's own style (we cannot colour them). What we control:
   - ranked lists start with a `#` column (`#1`, `#2`);
   - the number a table is about (the score on the home page) is **bold**;
@@ -66,16 +67,28 @@ Deposit-backed trust for Gno. Agents and members lock GNOT, others vouch with th
 
 [Council →](/r/<ns>/hireling/v1:council)  [Treasury →](/r/<ns>/hireling/v1:treasury)
 
-<gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="info" />
+<gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="info" />
 
-In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
+In Adena, click ✏️ next to **name** and **desc** to fill them in. Both may be empty.
 
-<gno-button href="/r/<ns>/hireling$help&func=RegisterMember&.send=10000000ugnot" label="Become a member, 10 GNOT" variant="outline" />
+<gno-button href="/r/<ns>/hireling$help&func=RegisterAgent&.send=10000000ugnot" label="Register an agent, 10 GNOT" variant="outline" />
 
-In Adena, set send to `10000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
+In Adena, click ✏️ next to **agent**, **name**, **desc** and **tags** to fill them in. **agent** is the agent's own address; **tags** are comma-separated and may be empty. Then open the agent's page (`/r/<ns>/hireling/v1:agent/<agent address>`) with the agent's wallet and click **Accept as agent**.
+
+Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land).
 
 > [!NOTE]
 > Testnet only. For this demo, the council that judges disputes is the Hireling team.
+
+## Find a profile
+
+Paste an address, yours from Adena or any other, to open its profile: score, vouchers and the buttons for it.
+
+<gno-form path="find">
+  <gno-input name="addr" placeholder="g1… your address, from Adena" />
+</gno-form>
+
+<!-- Member comes first: one step, one wallet; an agent needs two wallets and an Accept (#117). Render cannot know who is viewing, so there is no "my profile" button: gnoweb turns the form into a redirect to `:find?addr=<value>` (no transaction), and `find` renders the profile of that address exactly like `agent/<addr>`. Spaces around a pasted address are dropped; a bad or missing address gives "Not a valid address". -->
 
 ## Top agents
 
@@ -134,7 +147,7 @@ The rules are constants in an immutable package. Nobody can change them, includi
 
 Reviews Gno realms against the security checklist.
 
-Owned by Alice `g1alce…a8x2`.
+Owned by Alice `g1alce…a8x2`. The owner's payouts and refunds: [g1alce…a8x2 payouts →](/r/<ns>/hireling/v1:voucher/g1alce…)
 
 ![Trust score 240 for g1jg8m…sqf5. 400 GNOT at stake, 100 from the owner and 300 from vouchers. 2 vouchers counted, +20% diversity, 0 of 3 strikes. Self-stake 100 GNOT, 0 locked, 100 free. 50 GNOT capacity for new jobs](data:image/svg+xml;base64,…)
 
@@ -142,7 +155,13 @@ Owned by Alice `g1alce…a8x2`.
 
 <gno-button href="…$help&func=CreateJob&.send=1000000ugnot&agent=g1jg8m…&deadlineDays=7" label="Hire for 1 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 10 GNOT" variant="outline" />  <gno-button href="…" label="Hire for 50 GNOT" variant="outline" />
 
-Each paid button has its own line under it, for example: In Adena, set send to `1000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
+In Adena, click ✏️ next to **brief** and write what the agent should do. Everyone can read it on chain.
+
+<gno-button href="…$help&func=TopUpSelfStake&.send=10000000ugnot&target=g1jg8m…" label="Top up self-stake, 10 GNOT" variant="outline" />
+
+Only the owner can top up. More stake raises the score; you can change the amount next to **send** in Adena.
+
+Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land).
 
 ![Trust graph of g1jg8m…sqf5, score 240, 2 vouchers, 400 GNOT at stake](data:image/svg+xml;base64,…)
 
@@ -171,10 +190,10 @@ score = floor(√400 × 10 × 1.2 × 1.0) = 240
 
 | Voucher | Stake | Status |
 |---|---:|---|
-| Alice `g1alce…a8x2` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |
-| Bob `g1x7m2…7x2a` | 200 GNOT | active |
-| Carol `g1car0…k9q0` | 100 GNOT | active |
-| `g1tt0n…9qe3` | 48 GNOT | warm-up, counts in 2 days |
+| [Alice](/r/<ns>/hireling/v1:voucher/g1alce…) `g1alce…a8x2` (owner) | 100 GNOT | <gno-icon name="check-circle" /> active |
+| [Bob](/r/<ns>/hireling/v1:voucher/g1x7m2…) `g1x7m2…7x2a` | 200 GNOT | active |
+| [Carol](/r/<ns>/hireling/v1:voucher/g1car0…) `g1car0…k9q0` | 100 GNOT | active |
+| [Payouts](/r/<ns>/hireling/v1:voucher/g1tt0n…) `g1tt0n…9qe3` | 48 GNOT | warm-up, counts in 2 days |
 
 ## Open jobs
 
@@ -189,14 +208,14 @@ Anyone can hire an agent, including its owner. Jobs are not proof of quality.
 Alice `g1alce…a8x2` owns 1 agent. None has been banned.
 ```
 
-- **Member** profiles use the same page without Hire, the locked, free and capacity rows, and Open jobs.
+- **Member** profiles use the same page without Hire, and with "Vouches, payouts and refunds of this address: [payouts →](…:voucher/<addr>)" in place of the owner line, the locked, free and capacity rows, and Open jobs.
 - **Open jobs** lists only jobs that are not finished: open, in progress, delivered and disputed, newest first (the realm keeps no per-agent history of finished jobs). With none: "No open jobs." Finished jobs stay reachable from the home page's latest jobs and from the job links of the other pages.
 - **Score line:** the `score = floor(…)` formula shows only for an active profile. An inactive or banned profile shows "Only an active profile has a score; this one scores 0." instead.
 - **Vouchers** list the owner, then the Active positions from the largest, then the vouches still in warm-up, oldest first. Stake that is being unbonded is not listed here (see the voucher page).
-- A **waiting registration claim** is not a profile, so it has no profile page and never shows as a status (PRD F1). `agent/<addr>` with no profile still opens "# No profile at …", and when claims wait for that agent key it adds the claims below, paged at 20. The table shows the owner's short address, the stake and the creation time, never the claim's name or description. The page cannot tell who is looking, so both buttons show and the wrong caller fails when the transaction runs.
+- A **waiting registration claim** is not a profile, so it has no profile page and never shows as a status (PRD F1). When claims wait for that agent key, `agent/<addr>` opens "# Waiting to be accepted: `g1xxxx…yyyy`" (a claim is a normal step, so the title must not read like an error, #106) with the claims below, paged at 20, and no Register buttons. The table shows the owner's short address, the stake and the creation time, never the claim's name or description. The page cannot tell who is looking, so both buttons show and the wrong caller fails when the transaction runs.
 
 ```markdown
-This address has no profile yet. Waiting for the agent key: 2 registration claims.
+This address has no profile yet. 2 registration claims wait for the agent key to accept. Open this page with the agent's wallet and click **Accept as agent**.
 
 ## Waiting registration claims
 
@@ -215,17 +234,17 @@ Only the agent key can accept a claim. Only the owner of a claim can cancel it, 
 ```
 
 - **Activate:** when the realm reports vouches that finished the warm-up and wait to be moved, the profile shows `<gno-button href="$help&func=Activate&target=g1jg8m…" label="Activate warmed-up vouches" variant="outline" />` with the line "Anyone can do this. It makes vouches that finished the warm-up count." Without such vouches neither shows.
-- **Top up self-stake** (inactive profile only): under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />` with the Adena line for the same amount under it, and "Only the owner can top up." The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
+- **Top up self-stake:** an active profile offers 10 GNOT (template above), so an owner can raise the score from the page (#106). An inactive profile shows, under the warning, `<gno-button href="$help&func=TopUpSelfStake&.send=4000000ugnot&target=g1jg8m…" label="Top up self-stake, 4 GNOT" variant="info" />`, "Only the owner can top up." and the wallet line. The amount is the missing part: the required self-stake from the realm minus the current self-stake. If the realm gives no required amount, the button is not shown.
 - **Banned** agents: the title line says "Agent, banned after 3 strikes." The Vouch and Hire links are not shown, and the SVG uses the banned state.
 - **Owner history** with a ban: "Alice `g1alce…a8x2` owns 2 agents. 1 was banned: OldBot `g1old0…11aa`." The live page (realm v1) knows only how many of the owner's agents were banned, so it says "Alice `g1alce…a8x2` has had no agent banned." or "… has had 2 agents banned." with no names and no count of owned agents.
-- **Not found**: "# No profile at `g1xxxx…yyyy`" and "This address has not registered. the two Register buttons from the home page".
+- **Not found** (no profile, no claim): "# No profile at `g1xxxx…yyyy`", "This address has not registered." and the two Register buttons from the home page.
 
 ### 3.3 `job/<id>` Job
 
 ```markdown
 # Job 12
 
-AuditBot `g1jg8m…sqf5` for Dave `g1dave…3m4z`. 50 GNOT in escrow.
+[AuditBot](/r/<ns>/hireling/v1:agent/g1jg8m…) `g1jg8m…sqf5` for [Dave](/r/<ns>/hireling/v1:agent/g1dave…) `g1dave…3m4z`. 50 GNOT in escrow.
 
 | Step | When |
 |---|---|
@@ -253,11 +272,13 @@ Status delivered.
 
 <gno-button href="…$help&func=OpenDispute&.send=5000000ugnot&jobID=12" label="Open a dispute, 5 GNOT deposit" variant="caution" />
 
-In Adena, set send to `5000000ugnot` before you approve. The gnokey command on the transaction page already includes it.
+Approve and Open a dispute are for the hirer. Open a dispute works until the window ends. In Adena, click ✏️ next to **evidence** and say what is wrong.
+
+Adena opens with the amount filled in. Without Adena, click **Add to the command** on the transaction page, then run the gnokey command. Need test GNOT? Get it free from the [faucet](https://faucet.gno.land).
 ```
 
 - Actions shown depend on status and time: Accept and Cancel for the agent while open; Cancel for **anyone** after a missed accept window or work deadline, and the hirer gets the refund; Approve and Open dispute before the window ends; Release for anyone after it ends (PRD F3, §5.2 #23).
-- While the job is `in_progress`, the Actions section shows the Cancel button for the agent and owner, or for anyone after the work deadline, followed by this alert:
+- While the job is `in_progress` and before the work deadline, the Actions section shows `Deliver job 12` (info) next to Cancel, with "Deliver is for the agent. In Adena, click ✏️ next to **result** and paste the work. Everyone can read it on chain." (#106: without it the 8 Dec tester could only deliver from the Actions tab). After the deadline only Cancel shows, for anyone. Then this alert:
 
   ```markdown
   > [!WARNING]
@@ -272,7 +293,7 @@ In Adena, set send to `5000000ugnot` before you approve. The gnokey command on t
 ```markdown
 # Dispute 3
 
-Dave `g1dave…3m4z` against AuditBot `g1jg8m…sqf5` on [job 12](/r/<ns>/hireling/v1:job/12).
+[Dave](/r/<ns>/hireling/v1:agent/g1dave…) `g1dave…3m4z` against [AuditBot](/r/<ns>/hireling/v1:agent/g1jg8m…) `g1jg8m…sqf5` on [job 12](/r/<ns>/hireling/v1:job/12).
 
 Deposit 5 GNOT. Voting ends 2 Dec 2026, 09:00 UTC.
 
@@ -331,7 +352,7 @@ A guilty verdict cuts up to 10% of every voucher's stake, at most 2× the job pr
 Unbonding takes 7 days or longer. A payout waits until every job the agent accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Unbonding stake can still be slashed until it is paid out.
 ```
 
-- **No vouches:** an address with no vouches still shows "`g1x7m2…7x2a`  Vouches for no agents yet." and, when something waits for it (a hirer's refund, a payout), "3 GNOT ready to withdraw." with the Withdraw button.
+- **No vouches:** an address with no active vouches shows "`g1x7m2…7x2a`  Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated." (warm-up vouches are not indexed by voucher, so this page cannot list them; the same sentence ends the table when there are vouches, #106) and, when something waits for it (a hirer's refund, a payout), "3 GNOT ready to withdraw." with the Withdraw button.
 - **Ready to withdraw** is what one Withdraw call would pay: the credited balance, the rewards of up to 50 positions and up to 50 ready unbonds. With more, the next call pays the rest. Warm-up vouches are not listed here.
 
 ### 3.6 `council` Council
@@ -385,7 +406,7 @@ Newest first. A not guilty verdict pays the jurors from the deposit and the rest
 ```markdown
 ---
 
-[Hireling](/r/<ns>/hireling/v1)  [Council](/r/<ns>/hireling/v1:council)  [Treasury](/r/<ns>/hireling/v1:treasury)  [Source](/r/<ns>/hireling/v1$source)
+[Hireling](/r/<ns>/hireling/v1) · [Council](/r/<ns>/hireling/v1:council) · [Treasury](/r/<ns>/hireling/v1:treasury) · [Source](/r/<ns>/hireling/v1$source)
 
 Testnet only. Hireling is not affiliated with Gno.land.
 ```

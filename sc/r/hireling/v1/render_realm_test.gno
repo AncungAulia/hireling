@@ -47,9 +47,9 @@ func TestRealmRenderAgentVouchersScoreAndCapacity(cur realm, t *testing.T) {
 	// Warm-up: both vouches are listed, nothing counts yet, no Activate.
 	out := agentPage()
 	has(t, out, "# AuditBot\n")
-	has(t, out, "| "+tick+short(alice)+tick+" (owner) | 40 GNOT | ")
-	has(t, out, "| "+tick+short(bob)+tick+` | 5 GNOT | <gno-icon name="alarm" /> warm-up, counts in 3 days |`)
-	has(t, out, "| "+tick+short(carol)+tick+` | 8 GNOT | <gno-icon name="alarm" /> warm-up, counts in 3 days |`)
+	has(t, out, "| "+payouts("Payouts", alice)+" (owner) | 40 GNOT | ")
+	has(t, out, "| "+payouts("Payouts", bob)+` | 5 GNOT | <gno-icon name="alarm" /> warm-up, counts in 3 days |`)
+	has(t, out, "| "+payouts("Payouts", carol)+` | 8 GNOT | <gno-icon name="alarm" /> warm-up, counts in 3 days |`)
 	before(t, out, short(bob), short(carol)) // oldest warm-up first
 	has(t, out, "| Total at stake | 40 GNOT |")
 	hasNot(t, out, "Activate warmed-up vouches")
@@ -63,8 +63,8 @@ func TestRealmRenderAgentVouchersScoreAndCapacity(cur realm, t *testing.T) {
 	// Active positions come from the largest down (byShares order), after the owner.
 	before(t, out, "(owner)", short(carol))
 	before(t, out, short(carol), short(bob))
-	has(t, out, "| "+tick+short(carol)+tick+` | 8 GNOT | <gno-icon name="check-circle" /> active |`)
-	has(t, out, "| "+tick+short(bob)+tick+` | 5 GNOT | <gno-icon name="check-circle" /> active |`)
+	has(t, out, "| "+payouts("Payouts", carol)+` | 8 GNOT | <gno-icon name="check-circle" /> active |`)
+	has(t, out, "| "+payouts("Payouts", bob)+` | 5 GNOT | <gno-icon name="check-circle" /> active |`)
 
 	// Score, bonus and capacity are the realm's numbers.
 	want := phl.TrustScore(53*gnotU, 2, 0)
@@ -116,7 +116,7 @@ func TestRealmRenderJobLifecycle(cur realm, t *testing.T) {
 	j := mustJob(id)
 	out := Render("job/1")
 	has(t, out, "# Job 1\n")
-	has(t, out, "AuditBot "+tick+short(auditbot)+tick+" for "+tick+short(dave)+tick+". 10 GNOT in escrow.")
+	has(t, out, prof("AuditBot", auditbot)+" for "+prof("Profile", dave)+". 10 GNOT in escrow.")
 	has(t, out, "| Created | "+utc(j.CreatedAt)+" |")
 	has(t, out, "\nStatus open.\n")
 	has(t, out, `label="Accept job 1"`)
@@ -195,7 +195,7 @@ func TestRealmRenderDisputeVotesResolveAndTreasury(cur realm, t *testing.T) {
 	voteAs(cur, juror1, did, "yes")
 	out = Render("dispute/1")
 	has(t, out, "# Dispute 1\n")
-	has(t, out, tick+short(dave)+tick+" against AuditBot "+tick+short(auditbot)+tick+" on [job 1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1).")
+	has(t, out, prof("Profile", dave)+" against "+prof("AuditBot", auditbot)+" on [job 1](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/1).")
 	has(t, out, "Deposit "+gnotText(d.Deposit)+". Voting ends "+utc(d.voteEnd())+".")
 	has(t, out, "> the result misses the criteria\n")
 	has(t, out, "| "+tick+short(juror1)+tick+` | <gno-icon name="caution" /> guilty |  |`)
@@ -362,7 +362,7 @@ func TestRealmRenderRefundShowsOnVoucherPageWithoutVouches(cur realm, t *testing
 	CancelJob(cross(cur), id)
 	urequire.Equal(t, int64(2*gnotU), balanceOf(dave))
 	out := Render("voucher/" + dave.String())
-	has(t, out, "Vouches for no agents yet.")
+	has(t, out, "Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated.")
 	has(t, out, "2 GNOT ready to withdraw.")
 	has(t, out, `label="Withdraw 2 GNOT"`)
 	has(t, Render("job/1"), "\nStatus cancelled.\n")
@@ -383,7 +383,7 @@ func TestRealmRenderClaimNoProfileAndMissing(cur realm, t *testing.T) {
 	has(t, Render("agent/"+testAddr("nobody").String()), "This address has not registered.")
 	has(t, Render("job/77"), "# No job 77")
 	has(t, Render("dispute/77"), "# No dispute 77")
-	has(t, Render("voucher/"+testAddr("nobody").String()), "Vouches for no agents yet.")
+	has(t, Render("voucher/"+testAddr("nobody").String()), "Has no active vouches yet. A new vouch shows on the agent's page during its 3-day warm-up, and here once it is activated.")
 }
 
 func TestRealmRenderOwnerHistoryCountsBans(cur realm, t *testing.T) {
