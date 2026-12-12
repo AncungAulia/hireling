@@ -1,6 +1,7 @@
 // The only place that reads process.env. A missing or malformed value stops the app instead of
 // falling back to a guess.
 import { z } from "zod";
+import { isGnoAddress } from "./schemas";
 
 const envSchema = z.object({
   NEXT_PUBLIC_GNO_RPC_URL: z.url(),
@@ -9,6 +10,12 @@ const envSchema = z.object({
     .string()
     .regex(/^gno\.land\/r\/[^/\s]+\/\S+$/, "must look like gno.land/r/<ns>/hireling/v1"),
   NEXT_PUBLIC_GNOWEB_URL: z.url(),
+  // Optional: the agent the "Try a demo agent" button looks up. Empty hides the button.
+  NEXT_PUBLIC_DEMO_AGENT: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || isGnoAddress(v), "must be a g1 address or empty")
+    .optional(),
 });
 
 export type AppEnv = {
@@ -20,6 +27,8 @@ export type AppEnv = {
   pkgPath: string;
   /** gnoweb base URL without a trailing slash. */
   gnowebUrl: string;
+  /** Address for the "Try a demo agent" button, or null to hide it. */
+  demoAgent: string | null;
 };
 
 export function parseEnv(source: Record<string, string | undefined>): AppEnv {
@@ -28,6 +37,7 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
     NEXT_PUBLIC_GNO_CHAIN_ID: source.NEXT_PUBLIC_GNO_CHAIN_ID,
     NEXT_PUBLIC_HIRELING_REALM: source.NEXT_PUBLIC_HIRELING_REALM,
     NEXT_PUBLIC_GNOWEB_URL: source.NEXT_PUBLIC_GNOWEB_URL,
+    NEXT_PUBLIC_DEMO_AGENT: source.NEXT_PUBLIC_DEMO_AGENT,
   });
   return {
     rpcUrl: parsed.NEXT_PUBLIC_GNO_RPC_URL,
@@ -35,6 +45,7 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
     realmPath: parsed.NEXT_PUBLIC_HIRELING_REALM,
     pkgPath: parsed.NEXT_PUBLIC_HIRELING_REALM.replace("/r/", "/p/"),
     gnowebUrl: parsed.NEXT_PUBLIC_GNOWEB_URL.replace(/\/+$/, ""),
+    demoAgent: parsed.NEXT_PUBLIC_DEMO_AGENT || null,
   };
 }
 
@@ -44,4 +55,5 @@ export const env: AppEnv = parseEnv({
   NEXT_PUBLIC_GNO_CHAIN_ID: process.env.NEXT_PUBLIC_GNO_CHAIN_ID,
   NEXT_PUBLIC_HIRELING_REALM: process.env.NEXT_PUBLIC_HIRELING_REALM,
   NEXT_PUBLIC_GNOWEB_URL: process.env.NEXT_PUBLIC_GNOWEB_URL,
+  NEXT_PUBLIC_DEMO_AGENT: process.env.NEXT_PUBLIC_DEMO_AGENT,
 });

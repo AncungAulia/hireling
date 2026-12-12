@@ -8,12 +8,13 @@ import { snugUrl } from "@/lib/gnoweb";
 import { cn, linkProps } from "@/lib/utils";
 import { Container, SectionTitle, SectionFlutes } from "./layout";
 
-// The real import path of the deployed version, so a copied snippet works as it is.
+// The real import path of the deployed version, so a copied snippet works as it is. The threshold is
+// The Snug's (MinScore 50), the example this section links to.
 const SNIPPET = `import "${env.realmPath}"
 
 func Post(cur realm, text string) {
     caller := cur.Previous().Address()
-    if !hireling.IsTrusted(caller, 100) {
+    if !hireling.IsTrusted(caller, 50) {
         panic("trust score too low")
     }
 }`;

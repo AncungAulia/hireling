@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { env } from "@/lib/env";
 import { TrustLookup } from "@/modules/profiles";
 import { Container, SectionTitle, SectionFlutes } from "./layout";
 
@@ -18,7 +19,7 @@ export function CheckScore() {
           </SectionTitle>
           <div data-reveal className="flex flex-1 flex-col">
             <Suspense fallback={<div className="min-h-72" aria-hidden />}>
-              <TrustLookup />
+              <TrustLookup demoAgent={env.demoAgent} />
             </Suspense>
           </div>
         </div>

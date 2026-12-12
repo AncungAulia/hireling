@@ -1,13 +1,15 @@
 import { formatGnot, formatNumber } from "@/lib/format";
 import { Container, SectionTitle, SectionFlutes } from "./layout";
 
-// Worked cases of the score formula. The table is arithmetic, not data read from the chain.
-const CASES = [
+// Worked cases of the score formula. The table is arithmetic, not data read from the chain. A voucher
+// counts toward diversity from 1 GNOT (DiversityThreshold on testnet), capped at 5; ScoreFormula.test.ts
+// checks every row against the formula.
+export const CASES = [
   { label: "Owner only, 100 GNOT", stake: 100n, vouchers: 0, score: 100 },
   { label: "Owner 100 and one voucher with 300", stake: 400n, vouchers: 1, score: 220 },
   { label: "Owner 100, two vouchers with 200 and 100", stake: 400n, vouchers: 2, score: 240 },
   { label: "Owner 100 and 30 vouchers with 10 each", stake: 400n, vouchers: 5, score: 300 },
-  { label: "Owner 100 and 300 wallets with 1 each", stake: 400n, vouchers: 0, score: 200 },
+  { label: "Owner 100 and 300 wallets with 1 each", stake: 400n, vouchers: 5, score: 300 },
 ];
 
 const gnot = (n: bigint) => formatGnot(n * 1_000_000n);
@@ -31,7 +33,7 @@ export function ScoreFormula() {
             </p>
             <hr className="border-[#0b1033]/15" />
             <p className="text-sm">
-              Diversity is 1.0 to 1.5, +0.1 per voucher with at least 5 GNOT, up to 5 vouchers.
+              Diversity is 1.0 to 1.5, +0.1 per voucher with at least 1 GNOT, up to 5 vouchers.
             </p>
             <p className="text-sm">Each strike removes 25%. Three strikes is a ban.</p>
             <p className="text-sm">Square root, so 100 times the money gives 10 times the score.</p>

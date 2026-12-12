@@ -41,7 +41,7 @@ const PROFILE: Profile = {
   addr: ADDR,
   owner: "g1owner0000000000000000000000000000000000",
   kind: "agent",
-  name: "AuditBot",
+  name: "Auditor",
   desc: "Reviews Gno realms.",
   status: "active",
   selfStake: 100_000_000n,
@@ -93,7 +93,7 @@ describe("TrustLookup", () => {
     await user.type(screen.getByLabelText("Address"), ADDR);
     await user.click(screen.getByRole("button", { name: "Check score" }));
     expect(await screen.findByText("240")).toBeInTheDocument();
-    expect(screen.getByText("AuditBot")).toBeInTheDocument();
+    expect(screen.getByText("Auditor")).toBeInTheDocument();
     expect(screen.getByText("active")).toBeInTheDocument();
     expect(screen.getByText("400 GNOT")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open on gnoweb" })).toHaveAttribute(
@@ -168,5 +168,55 @@ describe("TrustLookup", () => {
     await user.click(screen.getByRole("button", { name: "Check score" }));
     expect(await screen.findByText(name)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Approve" })).not.toBeInTheDocument();
+  });
+});
+
+describe("TrustLookup demo agent", () => {
+  const DEMO = "g1qtfq3uvnahh7rdrv02zemqv6m8rmcvcr40kh65";
+
+  it("is hidden when no demo address is set", () => {
+    renderLookup(createElement(TrustLookup, { demoAgent: null }));
+    expect(screen.queryByRole("button", { name: "Try a demo agent" })).not.toBeInTheDocument();
+  });
+
+  it("fills in the demo address and runs the lookup", async () => {
+    lookup.mockResolvedValue({ ...PROFILE, addr: DEMO });
+    const user = userEvent.setup();
+    renderLookup(createElement(TrustLookup, { demoAgent: DEMO }));
+    await user.click(screen.getByRole("button", { name: "Try a demo agent" }));
+    expect(screen.getByLabelText("Address")).toHaveValue(DEMO);
+    expect(await screen.findByText("240")).toBeInTheDocument();
+    expect(lookup).toHaveBeenCalledWith(DEMO);
+  });
+
+  it("replaces an invalid entry and clears its error", async () => {
+    lookup.mockResolvedValue({ ...PROFILE, addr: DEMO });
+    const user = userEvent.setup();
+    renderLookup(createElement(TrustLookup, { demoAgent: DEMO }));
+    await user.type(screen.getByLabelText("Address"), "g1nope");
+    await user.tab();
+    expect(screen.getByText("Enter a valid g1 address, 40 characters.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try a demo agent" }));
+    expect(screen.queryByText("Enter a valid g1 address, 40 characters.")).not.toBeInTheDocument();
+    expect(await screen.findByText("240")).toBeInTheDocument();
+  });
+
+  it("reads again when the demo address is already shown", async () => {
+    lookup.mockResolvedValue({ ...PROFILE, addr: DEMO });
+    setSearch(`addr=${DEMO}`);
+    const user = userEvent.setup();
+    renderLookup(createElement(TrustLookup, { demoAgent: DEMO }));
+    expect(await screen.findByText("240")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try a demo agent" }));
+    await vi.waitFor(() => expect(lookup).toHaveBeenCalledTimes(2));
+  });
+
+  it("is disabled while the chain is read", async () => {
+    lookup.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    renderLookup(createElement(TrustLookup, { demoAgent: DEMO }));
+    await user.click(screen.getByRole("button", { name: "Try a demo agent" }));
+    expect(await screen.findByRole("button", { name: "Checking…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Try a demo agent" })).toBeDisabled();
   });
 });
