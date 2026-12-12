@@ -22,8 +22,10 @@ type LookupValues = z.input<typeof lookupSchema>;
 /**
  * Looks one address up on the chain. The address lives in the URL (?addr=g1...), so a lookup can
  * be shared. Nothing is cached: every lookup reads the chain.
+ * `demoAgent` adds "Try a demo agent", which fills in that address and checks it (#99); without one
+ * the button is not shown, so no made-up address is ever offered.
  */
-export function TrustLookup() {
+export function TrustLookup({ demoAgent = null }: { demoAgent?: string | null }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -48,6 +50,12 @@ export function TrustLookup() {
       return;
     }
     router.replace(`${pathname}?addr=${address}`, { scroll: false });
+  }
+
+  function handleDemo(address: string) {
+    // Validating clears an error left by what was typed before.
+    form.setValue("address", address, { shouldValidate: true });
+    handleSubmit({ address });
   }
 
   const error = form.formState.errors.address?.message;
@@ -90,20 +98,33 @@ export function TrustLookup() {
             )}
           </Button>
         </div>
-        {error ? (
-          <p
-            id="trust-address-help"
-            role="alert"
-            className="flex items-center gap-1.5 text-xs text-danger"
-          >
-            <CircleAlert className="size-3.5" aria-hidden />
-            {error}
-          </p>
-        ) : (
-          <p id="trust-address-help" className="text-xs text-subtle">
-            A g1 address, 40 characters.
-          </p>
-        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          {error ? (
+            <p
+              id="trust-address-help"
+              role="alert"
+              className="flex items-center gap-1.5 pt-1 text-xs text-danger"
+            >
+              <CircleAlert className="size-3.5" aria-hidden />
+              {error}
+            </p>
+          ) : (
+            <p id="trust-address-help" className="pt-1 text-xs text-subtle">
+              A g1 address, 40 characters.
+            </p>
+          )}
+          {demoAgent ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isChecking}
+              onClick={() => handleDemo(demoAgent)}
+              className="h-11 shrink-0 rounded-full px-5 text-[0.9375rem] sm:min-w-40"
+            >
+              Try a demo agent
+            </Button>
+          ) : null}
+        </div>
       </form>
       <div aria-live="polite" className="flex flex-1 flex-col">
         <TrustResult state={state} />

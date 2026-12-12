@@ -20,14 +20,15 @@ export function Landing() {
       <SiteHeader />
       <main className="flex flex-1 flex-col">
         <Hero />
+        {/* #98: the trust layer first. One line for realms, then a live score, then the why. */}
+        <IntegrateSnippet />
+        <CheckScore />
         <WhyMoney />
         <div>
           <Collateral />
           <TrustTravels />
           <FollowOneHire />
           <ScoreFormula />
-          <IntegrateSnippet />
-          <CheckScore />
           <HonestNotes />
         </div>
       </main>
