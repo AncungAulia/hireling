@@ -39,6 +39,8 @@ Measured on a throwaway `gnodev local` chain with the public dev key, by real `a
 
 **Deploy from a copy without the tests, never from the `sc/` folders.** `gnokey maketx addpkg -pkgdir` uploads every `.gno` file of the folder, `_test.gno` files and the `filetests/` folder included. For `r/hireling/v1` that is a tx of about 881 KB, and its RPC request goes over the node's 1 MB body limit: on a local node the call fails with `http: request body too large`. Without the tests the tx is about 185 KB. The chain does not store test files either way (same storage bytes with and without them, measured on `p/hireling/v1`), so leaving them out changes nothing on chain.
 
+**If the official RPC answers 502 or times out** (it goes down several times a day, gnolang/gno#6604): use a third-party Onyx RPC for `R`. The v1 deploy on 11 Dec went through `https://rpc.onyx-1.gno.aviaone.com:443`, with status checked through `https://gno.rpc.testnet.cumulo.me:443`. First check that both report network `onyx-1` and the same block hash at one height. The tx is signed locally, so the RPC cannot change it; confirm the result through the second RPC. `scripts/verify.sh` takes `HIRELING_REMOTE=<rpc>`.
+
 In WSL, from the repo root. `<key>` is the name of the deployer key in your local keybase; type the passphrase when gnokey asks.
 
 ```sh
