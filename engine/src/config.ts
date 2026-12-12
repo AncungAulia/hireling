@@ -1,5 +1,8 @@
 export type ReasoningEffort = "low" | "medium" | "high";
 
+/** What the agent does with a brief (#123): `audit` (Auditor) or `explain` (Explainer). */
+export type AgentSkill = "audit" | "explain";
+
 export interface Config {
   rpcUrl: string;
   chainId: string;
@@ -9,6 +12,7 @@ export interface Config {
   llmApiKey: string;
   llmModel: string;
   llmReasoningEffort: ReasoningEffort;
+  agentSkill: AgentSkill;
   pollIntervalMs: number;
   /** Gas, fee and storage-deposit policy of the agent's txs (ugnot, gas units). */
   tx: {
@@ -82,6 +86,9 @@ export function loadConfig(env: Env): Config {
   const rawSim = env.SIMULATE_TXS?.trim();
   if (rawSim && rawSim !== "true" && rawSim !== "false") throw new Error("SIMULATE_TXS must be true or false");
 
+  const skill = env.AGENT_SKILL?.trim() || "audit";
+  if (skill !== "audit" && skill !== "explain") throw new Error("AGENT_SKILL must be audit or explain");
+
   const baseS = int(env, "BACKOFF_BASE_S", 30, 1);
   const maxS = int(env, "BACKOFF_MAX_S", 600, 1);
   if (maxS < baseS) throw new Error("BACKOFF_MAX_S must be >= BACKOFF_BASE_S");
@@ -95,6 +102,7 @@ export function loadConfig(env: Env): Config {
     llmApiKey: env.LLM_API_KEY!.trim(),
     llmModel: env.LLM_MODEL!.trim(),
     llmReasoningEffort: effort,
+    agentSkill: skill,
     pollIntervalMs,
     tx: {
       gasWanted: BigInt(int(env, "GAS_WANTED", 15_000_000, 1)),
@@ -108,6 +116,7 @@ export function loadConfig(env: Env): Config {
     maxSendAttempts: int(env, "MAX_SEND_ATTEMPTS", 5, 1),
     maxReviewAttempts: int(env, "MAX_REVIEW_ATTEMPTS", 3, 1),
     minWorkTimeS: int(env, "MIN_WORK_TIME_S", 3600),
-    stateFile: env.STATE_FILE?.trim() || ".state/attempts.json",
+    // Each skill has its own default, so two agents can run side by side from engine/.
+    stateFile: env.STATE_FILE?.trim() || (skill === "audit" ? ".state/attempts.json" : ".state/attempts-explain.json"),
   };
 }
