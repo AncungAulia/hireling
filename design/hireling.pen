@@ -35067,7 +35067,7 @@
                               "id": "aDc1b",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "12,480 GNOT",
+                              "content": "66 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 36,
                               "fontWeight": "normal",
@@ -35080,7 +35080,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Locked behind agents and members on testnet.",
+                              "content": "Held by the realm on testnet: stake, escrow and unpaid rewards.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -35093,6 +35093,7 @@
                               "x": 28,
                               "y": 10,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#C9D4F2",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -35120,7 +35121,7 @@
                               "id": "jrSjJ",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "38 profiles",
+                              "content": "0 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 36,
                               "fontWeight": "normal",
@@ -35133,7 +35134,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Agents and members registered on testnet.",
+                              "content": "In the Guild Treasury, from job fees. It has no withdraw function.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -35146,6 +35147,7 @@
                               "x": 28,
                               "y": 10,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#C9D4F2",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -35174,7 +35176,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Live numbers are read from the chain. Figures marked Example are sample data.",
+                              "content": "Read from the chain when the page loads.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -38358,7 +38360,7 @@
                       "fill": "#FFFFFF",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "AuditBot's collateral,\nlive.",
+                      "content": "Auditor's collateral,\nlive.",
                       "lineHeight": 1.06,
                       "fontFamily": "$font-body",
                       "fontSize": 56,
@@ -38372,7 +38374,7 @@
                       "fill": "#C9D4F2",
                       "textGrowth": "fixed-width",
                       "width": 460,
-                      "content": "Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
+                      "content": "Two bars, read from the chain: the GNOT Auditor's owner locked, and the GNOT vouchers locked behind it. If Auditor is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font-body",
                       "fontSize": 18,
@@ -38402,7 +38404,7 @@
                               "id": "WE3mU",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "12,480",
+                              "content": "40",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -38424,6 +38426,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#9CA5D6",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -38445,7 +38448,7 @@
                               "id": "GD55t",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "38",
+                              "content": "2",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -38455,7 +38458,7 @@
                               "id": "bTTTg",
                               "name": "Label",
                               "fill": "#9CA5D6",
-                              "content": "agents vouched for",
+                              "content": "vouchers counted",
                               "fontFamily": "$font-body",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -38467,6 +38470,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#9CA5D6",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -38517,14 +38521,14 @@
                   "name": "Collateral Skyline",
                   "width": 560,
                   "height": 520,
-                  "gap": 10,
-                  "justifyContent": "space_between",
+                  "gap": 112,
+                  "justifyContent": "center",
                   "alignItems": "end",
                   "children": [
                     {
                       "type": "frame",
                       "id": "Oq3ru",
-                      "name": "Pillar Alice (owner)",
+                      "name": "Pillar Owner",
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -38535,7 +38539,7 @@
                           "id": "oMLXI",
                           "name": "Amount",
                           "fill": "#FFFFFF",
-                          "content": "100",
+                          "content": "Owner 10",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -38574,7 +38578,7 @@
                             ]
                           },
                           "width": 93,
-                          "height": 363,
+                          "height": 115,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -38621,7 +38625,7 @@
                     {
                       "type": "frame",
                       "id": "CkESt",
-                      "name": "Pillar Bob",
+                      "name": "Pillar Vouchers",
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -38632,7 +38636,7 @@
                           "id": "zHVJ6",
                           "name": "Amount",
                           "fill": "#FFFFFF",
-                          "content": "200",
+                          "content": "Vouchers 30",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -38671,7 +38675,7 @@
                             ]
                           },
                           "width": 93,
-                          "height": 480,
+                          "height": 346,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -38718,7 +38722,10 @@
                     {
                       "type": "frame",
                       "id": "m4vWb",
+                      "x": 311.3333333333333,
+                      "y": 134,
                       "name": "Pillar Carol",
+                      "enabled": false,
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -38815,7 +38822,10 @@
                     {
                       "type": "frame",
                       "id": "UwOA8",
+                      "x": 467,
+                      "y": 221,
                       "name": "Pillar g1tt…9qe",
+                      "enabled": false,
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -39067,7 +39077,7 @@
                               "id": "Fc1vr",
                               "name": "Score",
                               "fill": "#FFFFFF",
-                              "content": "240",
+                              "content": "75",
                               "fontFamily": "$font-body",
                               "fontSize": 32,
                               "fontWeight": "700",
@@ -39100,7 +39110,7 @@
                           "id": "Am1Gw",
                           "name": "Agent",
                           "fill": "#FFFFFF",
-                          "content": "AuditBot",
+                          "content": "Auditor",
                           "fontFamily": "$font-body",
                           "fontSize": 17,
                           "fontWeight": "700"
@@ -39125,7 +39135,7 @@
                               "id": "SZlwR",
                               "name": "Key",
                               "fill": "#E4E8FF",
-                              "content": "Self-stake 100",
+                              "content": "Self-stake 10",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -39152,7 +39162,7 @@
                               "id": "n32aZO",
                               "name": "Key",
                               "fill": "#E4E8FF",
-                              "content": "Vouchers 300",
+                              "content": "Vouchers 30",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -39204,7 +39214,7 @@
                       "id": "Zw7f0",
                       "name": "Left",
                       "fill": "#AFC0FF",
-                      "content": "AuditBot's collateral, live",
+                      "content": "Auditor's collateral, live",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -39214,7 +39224,7 @@
                       "id": "WF76z",
                       "name": "Right",
                       "fill": "#AFC0FF",
-                      "content": "400 GNOT counted, 48 warming up",
+                      "content": "40 GNOT counted, 2 vouchers",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -78442,7 +78452,7 @@
                               "id": "AJ5ho",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "12,480 GNOT",
+                              "content": "66 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 36,
                               "fontWeight": "normal",
@@ -78455,7 +78465,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Locked behind agents and members on testnet.",
+                              "content": "Held by the realm on testnet: stake, escrow and unpaid rewards.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -78468,6 +78478,7 @@
                               "x": 28,
                               "y": 10,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -78495,7 +78506,7 @@
                               "id": "VOEvA",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "38 profiles",
+                              "content": "0 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 36,
                               "fontWeight": "normal",
@@ -78508,7 +78519,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Agents and members registered on testnet.",
+                              "content": "In the Guild Treasury, from job fees. It has no withdraw function.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -78521,6 +78532,7 @@
                               "x": 28,
                               "y": 10,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -78549,7 +78561,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Live numbers are read from the chain. Figures marked Example are sample data.",
+                              "content": "Read from the chain when the page loads.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -82085,7 +82097,7 @@
                       "fill": "#0B1033",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "AuditBot's collateral,\nlive.",
+                      "content": "Auditor's collateral,\nlive.",
                       "lineHeight": 1.06,
                       "fontFamily": "$font-body",
                       "fontSize": 56,
@@ -82099,7 +82111,7 @@
                       "fill": "#2A3157",
                       "textGrowth": "fixed-width",
                       "width": 460,
-                      "content": "Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
+                      "content": "Two bars, read from the chain: the GNOT Auditor's owner locked, and the GNOT vouchers locked behind it. If Auditor is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font-body",
                       "fontSize": 18,
@@ -82129,7 +82141,7 @@
                               "id": "ShjRE",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "12,480",
+                              "content": "40",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -82151,6 +82163,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -82172,7 +82185,7 @@
                               "id": "N7uRR",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "38",
+                              "content": "2",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -82182,7 +82195,7 @@
                               "id": "Uo8pQ",
                               "name": "Label",
                               "fill": "#4A5275",
-                              "content": "agents vouched for",
+                              "content": "vouchers counted",
                               "fontFamily": "$font-body",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -82194,6 +82207,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -82244,14 +82258,14 @@
                   "name": "Collateral Skyline",
                   "width": 560,
                   "height": 520,
-                  "gap": 10,
-                  "justifyContent": "space_between",
+                  "gap": 112,
+                  "justifyContent": "center",
                   "alignItems": "end",
                   "children": [
                     {
                       "type": "frame",
                       "id": "BLJ1F",
-                      "name": "Pillar Alice (owner)",
+                      "name": "Pillar Owner",
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -82262,7 +82276,7 @@
                           "id": "JavU1",
                           "name": "Amount",
                           "fill": "#0B1033",
-                          "content": "100",
+                          "content": "Owner 10",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -82297,7 +82311,7 @@
                             ]
                           },
                           "width": 93,
-                          "height": 363,
+                          "height": 115,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -82344,7 +82358,7 @@
                     {
                       "type": "frame",
                       "id": "IS6FM",
-                      "name": "Pillar Bob",
+                      "name": "Pillar Vouchers",
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -82355,7 +82369,7 @@
                           "id": "VKYls",
                           "name": "Amount",
                           "fill": "#0B1033",
-                          "content": "200",
+                          "content": "Vouchers 30",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -82390,7 +82404,7 @@
                             ]
                           },
                           "width": 93,
-                          "height": 480,
+                          "height": 346,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -82437,7 +82451,10 @@
                     {
                       "type": "frame",
                       "id": "zU0BA",
+                      "x": 311.3333333333333,
+                      "y": 134,
                       "name": "Pillar Carol",
+                      "enabled": false,
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -82530,7 +82547,10 @@
                     {
                       "type": "frame",
                       "id": "tBcyg",
+                      "x": 467,
+                      "y": 221,
                       "name": "Pillar g1tt…9qe",
+                      "enabled": false,
                       "width": 93,
                       "layout": "vertical",
                       "gap": 8,
@@ -82778,7 +82798,7 @@
                               "id": "j6w3Lj",
                               "name": "Score",
                               "fill": "#0B1033",
-                              "content": "240",
+                              "content": "75",
                               "fontFamily": "$font-body",
                               "fontSize": 32,
                               "fontWeight": "700",
@@ -82811,7 +82831,7 @@
                           "id": "CFzmn",
                           "name": "Agent",
                           "fill": "#0B1033",
-                          "content": "AuditBot",
+                          "content": "Auditor",
                           "fontFamily": "$font-body",
                           "fontSize": 17,
                           "fontWeight": "700"
@@ -82836,7 +82856,7 @@
                               "id": "qSeTv",
                               "name": "Key",
                               "fill": "#2A3157",
-                              "content": "Self-stake 100",
+                              "content": "Self-stake 10",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -82863,7 +82883,7 @@
                               "id": "P6el2C",
                               "name": "Key",
                               "fill": "#2A3157",
-                              "content": "Vouchers 300",
+                              "content": "Vouchers 30",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -82915,7 +82935,7 @@
                       "id": "WOvxI",
                       "name": "Left",
                       "fill": "#4A5275",
-                      "content": "AuditBot's collateral, live",
+                      "content": "Auditor's collateral, live",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -82925,7 +82945,7 @@
                       "id": "lSlyC",
                       "name": "Right",
                       "fill": "#4A5275",
-                      "content": "400 GNOT counted, 48 warming up",
+                      "content": "40 GNOT counted, 2 vouchers",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -118088,7 +118108,7 @@
                               "id": "VqHdH",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "12,480 GNOT",
+                              "content": "66 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -118101,7 +118121,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Locked behind agents and members on testnet.",
+                              "content": "Held by the realm on testnet: stake, escrow and unpaid rewards.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -118114,6 +118134,7 @@
                               "x": 24,
                               "y": 6,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#C9D4F2",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -118141,7 +118162,7 @@
                               "id": "vOzVt",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "38 profiles",
+                              "content": "0 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -118154,7 +118175,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Agents and members registered on testnet.",
+                              "content": "In the Guild Treasury, from job fees. It has no withdraw function.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -118167,6 +118188,7 @@
                               "x": 24,
                               "y": 6,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#C9D4F2",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -118195,7 +118217,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Live numbers are read from the chain. Figures marked Example are sample data.",
+                              "content": "Read from the chain when the page loads.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -120126,7 +120148,7 @@
                       "fill": "#FFFFFF",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "AuditBot's collateral,\nlive.",
+                      "content": "Auditor's collateral,\nlive.",
                       "lineHeight": 1.06,
                       "fontFamily": "$font-body",
                       "fontSize": 48,
@@ -120140,7 +120162,7 @@
                       "fill": "#C9D4F2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
+                      "content": "Two bars, read from the chain: the GNOT Auditor's owner locked, and the GNOT vouchers locked behind it. If Auditor is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font-body",
                       "fontSize": 18,
@@ -120171,7 +120193,7 @@
                               "id": "Qu31L",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "12,480",
+                              "content": "40",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -120193,6 +120215,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#9CA5D6",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -120214,7 +120237,7 @@
                               "id": "Sy1Z9",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "38",
+                              "content": "2",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -120224,7 +120247,7 @@
                               "id": "c5e8Ww",
                               "name": "Label",
                               "fill": "#9CA5D6",
-                              "content": "agents vouched for",
+                              "content": "vouchers counted",
                               "fontFamily": "$font-body",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -120236,6 +120259,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#9CA5D6",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -120284,14 +120308,14 @@
                   "name": "Collateral Skyline",
                   "width": "fill_container",
                   "height": 420,
-                  "gap": 10,
-                  "justifyContent": "space_between",
+                  "gap": 151,
+                  "justifyContent": "center",
                   "alignItems": "end",
                   "children": [
                     {
                       "type": "frame",
                       "id": "yKGTn",
-                      "name": "Pillar Alice (owner)",
+                      "name": "Pillar Owner",
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -120302,7 +120326,7 @@
                           "id": "gyLNg",
                           "name": "Amount",
                           "fill": "#FFFFFF",
-                          "content": "100",
+                          "content": "Owner 10",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -120341,7 +120365,7 @@
                             ]
                           },
                           "width": 100,
-                          "height": 272,
+                          "height": 86,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -120388,7 +120412,7 @@
                     {
                       "type": "frame",
                       "id": "boPXm",
-                      "name": "Pillar Bob",
+                      "name": "Pillar Vouchers",
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -120399,7 +120423,7 @@
                           "id": "YYHsp",
                           "name": "Amount",
                           "fill": "#FFFFFF",
-                          "content": "200",
+                          "content": "Vouchers 30",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -120438,7 +120462,7 @@
                             ]
                           },
                           "width": 100,
-                          "height": 360,
+                          "height": 259,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -120485,7 +120509,10 @@
                     {
                       "type": "frame",
                       "id": "cTV9Z",
+                      "x": 436,
+                      "y": 125,
                       "name": "Pillar Carol",
+                      "enabled": false,
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -120582,7 +120609,10 @@
                     {
                       "type": "frame",
                       "id": "YnkUq",
+                      "x": 654,
+                      "y": 190,
                       "name": "Pillar g1tt…9qe",
+                      "enabled": false,
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -120690,7 +120720,7 @@
                       "id": "By1Z9",
                       "name": "Left",
                       "fill": "#AFC0FF",
-                      "content": "AuditBot's collateral, live",
+                      "content": "Auditor's collateral, live",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -120700,7 +120730,7 @@
                       "id": "E4ggjB",
                       "name": "Right",
                       "fill": "#AFC0FF",
-                      "content": "400 GNOT counted, 48 warming up",
+                      "content": "40 GNOT counted, 2 vouchers",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -120861,7 +120891,7 @@
                               "id": "eFqLv",
                               "name": "Score",
                               "fill": "#FFFFFF",
-                              "content": "240",
+                              "content": "75",
                               "fontFamily": "$font-body",
                               "fontSize": 32,
                               "fontWeight": "700",
@@ -120894,7 +120924,7 @@
                           "id": "A05M10",
                           "name": "Agent",
                           "fill": "#FFFFFF",
-                          "content": "AuditBot",
+                          "content": "Auditor",
                           "fontFamily": "$font-body",
                           "fontSize": 17,
                           "fontWeight": "700"
@@ -120919,7 +120949,7 @@
                               "id": "TotBT",
                               "name": "Key",
                               "fill": "#E4E8FF",
-                              "content": "Self-stake 100",
+                              "content": "Self-stake 10",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -120946,7 +120976,7 @@
                               "id": "RQ8bs",
                               "name": "Key",
                               "fill": "#E4E8FF",
-                              "content": "Vouchers 300",
+                              "content": "Vouchers 30",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -141184,7 +141214,7 @@
                               "id": "GLfia",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "12,480 GNOT",
+                              "content": "66 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -141197,7 +141227,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Locked behind agents and members on testnet.",
+                              "content": "Held by the realm on testnet: stake, escrow and unpaid rewards.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -141210,6 +141240,7 @@
                               "x": 22,
                               "y": 4,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#C9D4F2",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -141237,7 +141268,7 @@
                               "id": "m0Sz7E",
                               "name": "Value",
                               "fill": "#FFFFFF",
-                              "content": "38 profiles",
+                              "content": "0 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -141250,7 +141281,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Agents and members registered on testnet.",
+                              "content": "In the Guild Treasury, from job fees. It has no withdraw function.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -141263,6 +141294,7 @@
                               "x": 22,
                               "y": 4,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#C9D4F2",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -141292,7 +141324,7 @@
                               "fill": "#C9D4F2",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Live numbers are read from the chain. Figures marked Example are sample data.",
+                              "content": "Read from the chain when the page loads.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -142305,7 +142337,7 @@
                       "fill": "#FFFFFF",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "AuditBot's collateral,\nlive.",
+                      "content": "Auditor's collateral,\nlive.",
                       "lineHeight": 1.06,
                       "fontFamily": "$font-body",
                       "fontSize": 36,
@@ -142319,7 +142351,7 @@
                       "fill": "#C9D4F2",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
+                      "content": "Two bars, read from the chain: the GNOT Auditor's owner locked, and the GNOT vouchers locked behind it. If Auditor is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font-body",
                       "fontSize": 18,
@@ -142359,7 +142391,7 @@
                                   "id": "A3i2d",
                                   "name": "Value",
                                   "fill": "#FFFFFF",
-                                  "content": "12,480",
+                                  "content": "40",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 26,
                                   "fontWeight": "700"
@@ -142381,6 +142413,7 @@
                                   "x": 0,
                                   "y": -18,
                                   "name": "Example label",
+                                  "enabled": false,
                                   "fill": "#9CA5D6",
                                   "content": "Example",
                                   "fontFamily": "$font-body",
@@ -142403,7 +142436,7 @@
                                   "id": "G6gm4",
                                   "name": "Value",
                                   "fill": "#FFFFFF",
-                                  "content": "38",
+                                  "content": "2",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 26,
                                   "fontWeight": "700"
@@ -142413,7 +142446,7 @@
                                   "id": "ZVwjh",
                                   "name": "Label",
                                   "fill": "#9CA5D6",
-                                  "content": "agents vouched for",
+                                  "content": "vouchers counted",
                                   "fontFamily": "$font-body",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -142425,6 +142458,7 @@
                                   "x": 0,
                                   "y": -18,
                                   "name": "Example label",
+                                  "enabled": false,
                                   "fill": "#9CA5D6",
                                   "content": "Example",
                                   "fontFamily": "$font-body",
@@ -142485,14 +142519,14 @@
                   "name": "Collateral Skyline",
                   "width": "fill_container",
                   "height": 300,
-                  "gap": 4,
-                  "justifyContent": "space_between",
+                  "gap": 72,
+                  "justifyContent": "center",
                   "alignItems": "end",
                   "children": [
                     {
                       "type": "frame",
                       "id": "UVhJv",
-                      "name": "Pillar Alice (owner)",
+                      "name": "Pillar Owner",
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -142503,7 +142537,7 @@
                           "id": "ofaDt",
                           "name": "Amount",
                           "fill": "#FFFFFF",
-                          "content": "100",
+                          "content": "Owner 10",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -142542,7 +142576,7 @@
                             ]
                           },
                           "width": 60,
-                          "height": 200,
+                          "height": 63,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -142589,7 +142623,7 @@
                     {
                       "type": "frame",
                       "id": "C9lQZU",
-                      "name": "Pillar Bob",
+                      "name": "Pillar Vouchers",
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -142600,7 +142634,7 @@
                           "id": "NUlli",
                           "name": "Amount",
                           "fill": "#FFFFFF",
-                          "content": "200",
+                          "content": "Vouchers 30",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -142639,7 +142673,7 @@
                             ]
                           },
                           "width": 60,
-                          "height": 264,
+                          "height": 190,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -142686,7 +142720,10 @@
                     {
                       "type": "frame",
                       "id": "fAq1e",
+                      "x": 198.66666666666669,
+                      "y": 77,
                       "name": "Pillar Carol",
+                      "enabled": false,
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -142783,7 +142820,10 @@
                     {
                       "type": "frame",
                       "id": "AXMk3",
+                      "x": 298,
+                      "y": 125,
                       "name": "Pillar g1tt…9qe",
+                      "enabled": false,
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -142892,7 +142932,7 @@
                       "id": "P4BJQ",
                       "name": "Left",
                       "fill": "#AFC0FF",
-                      "content": "AuditBot's collateral, live",
+                      "content": "Auditor's collateral, live",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -142902,7 +142942,7 @@
                       "id": "Q9ow1n",
                       "name": "Right",
                       "fill": "#AFC0FF",
-                      "content": "400 GNOT counted, 48 warming up",
+                      "content": "40 GNOT counted, 2 vouchers",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -143063,7 +143103,7 @@
                               "id": "oQkYt",
                               "name": "Score",
                               "fill": "#FFFFFF",
-                              "content": "240",
+                              "content": "75",
                               "fontFamily": "$font-body",
                               "fontSize": 32,
                               "fontWeight": "700",
@@ -143096,7 +143136,7 @@
                           "id": "iBToM",
                           "name": "Agent",
                           "fill": "#FFFFFF",
-                          "content": "AuditBot",
+                          "content": "Auditor",
                           "fontFamily": "$font-body",
                           "fontSize": 17,
                           "fontWeight": "700"
@@ -143121,7 +143161,7 @@
                               "id": "vEeLs",
                               "name": "Key",
                               "fill": "#E4E8FF",
-                              "content": "Self-stake 100",
+                              "content": "Self-stake 10",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -143148,7 +143188,7 @@
                               "id": "fbr1B",
                               "name": "Key",
                               "fill": "#E4E8FF",
-                              "content": "Vouchers 300",
+                              "content": "Vouchers 30",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -163652,7 +163692,7 @@
                               "id": "GdxE7",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "12,480 GNOT",
+                              "content": "66 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -163665,7 +163705,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Locked behind agents and members on testnet.",
+                              "content": "Held by the realm on testnet: stake, escrow and unpaid rewards.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -163678,6 +163718,7 @@
                               "x": 24,
                               "y": 6,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -163705,7 +163746,7 @@
                               "id": "Kk7cz",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "38 profiles",
+                              "content": "0 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -163718,7 +163759,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Agents and members registered on testnet.",
+                              "content": "In the Guild Treasury, from job fees. It has no withdraw function.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -163731,6 +163772,7 @@
                               "x": 24,
                               "y": 6,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -163759,7 +163801,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Live numbers are read from the chain. Figures marked Example are sample data.",
+                              "content": "Read from the chain when the page loads.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -165894,7 +165936,7 @@
                       "fill": "#0B1033",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "AuditBot's collateral,\nlive.",
+                      "content": "Auditor's collateral,\nlive.",
                       "lineHeight": 1.06,
                       "fontFamily": "$font-body",
                       "fontSize": 48,
@@ -165908,7 +165950,7 @@
                       "fill": "#2A3157",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
+                      "content": "Two bars, read from the chain: the GNOT Auditor's owner locked, and the GNOT vouchers locked behind it. If Auditor is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font-body",
                       "fontSize": 18,
@@ -165939,7 +165981,7 @@
                               "id": "v5qZJk",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "12,480",
+                              "content": "40",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -165961,6 +166003,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -165982,7 +166025,7 @@
                               "id": "y8KQ1l",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "38",
+                              "content": "2",
                               "fontFamily": "$font-mono",
                               "fontSize": 26,
                               "fontWeight": "700"
@@ -165992,7 +166035,7 @@
                               "id": "YQcSc",
                               "name": "Label",
                               "fill": "#4A5275",
-                              "content": "agents vouched for",
+                              "content": "vouchers counted",
                               "fontFamily": "$font-body",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -166004,6 +166047,7 @@
                               "x": 0,
                               "y": -18,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -166052,14 +166096,14 @@
                   "name": "Collateral Skyline",
                   "width": "fill_container",
                   "height": 420,
-                  "gap": 10,
-                  "justifyContent": "space_between",
+                  "gap": 151,
+                  "justifyContent": "center",
                   "alignItems": "end",
                   "children": [
                     {
                       "type": "frame",
                       "id": "mMucG",
-                      "name": "Pillar Alice (owner)",
+                      "name": "Pillar Owner",
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -166070,7 +166114,7 @@
                           "id": "gcT2R",
                           "name": "Amount",
                           "fill": "#0B1033",
-                          "content": "100",
+                          "content": "Owner 10",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -166105,7 +166149,7 @@
                             ]
                           },
                           "width": 100,
-                          "height": 272,
+                          "height": 86,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -166152,7 +166196,7 @@
                     {
                       "type": "frame",
                       "id": "jXtSE",
-                      "name": "Pillar Bob",
+                      "name": "Pillar Vouchers",
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -166163,7 +166207,7 @@
                           "id": "wCTa8",
                           "name": "Amount",
                           "fill": "#0B1033",
-                          "content": "200",
+                          "content": "Vouchers 30",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -166198,7 +166242,7 @@
                             ]
                           },
                           "width": 100,
-                          "height": 360,
+                          "height": 259,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -166245,7 +166289,10 @@
                     {
                       "type": "frame",
                       "id": "a3JDMV",
+                      "x": 436,
+                      "y": 125,
                       "name": "Pillar Carol",
+                      "enabled": false,
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -166338,7 +166385,10 @@
                     {
                       "type": "frame",
                       "id": "uCEQG",
+                      "x": 654,
+                      "y": 190,
                       "name": "Pillar g1tt…9qe",
+                      "enabled": false,
                       "width": 100,
                       "layout": "vertical",
                       "gap": 8,
@@ -166442,7 +166492,7 @@
                       "id": "Zb9xB",
                       "name": "Left",
                       "fill": "#4A5275",
-                      "content": "AuditBot's collateral, live",
+                      "content": "Auditor's collateral, live",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -166452,7 +166502,7 @@
                       "id": "YrN7F",
                       "name": "Right",
                       "fill": "#4A5275",
-                      "content": "400 GNOT counted, 48 warming up",
+                      "content": "40 GNOT counted, 2 vouchers",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -166613,7 +166663,7 @@
                               "id": "awXVq",
                               "name": "Score",
                               "fill": "#0B1033",
-                              "content": "240",
+                              "content": "75",
                               "fontFamily": "$font-body",
                               "fontSize": 32,
                               "fontWeight": "700",
@@ -166646,7 +166696,7 @@
                           "id": "HgZol",
                           "name": "Agent",
                           "fill": "#0B1033",
-                          "content": "AuditBot",
+                          "content": "Auditor",
                           "fontFamily": "$font-body",
                           "fontSize": 17,
                           "fontWeight": "700"
@@ -166671,7 +166721,7 @@
                               "id": "X4oKmg",
                               "name": "Key",
                               "fill": "#2A3157",
-                              "content": "Self-stake 100",
+                              "content": "Self-stake 10",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -166698,7 +166748,7 @@
                               "id": "LkbTn",
                               "name": "Key",
                               "fill": "#2A3157",
-                              "content": "Vouchers 300",
+                              "content": "Vouchers 30",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -188017,7 +188067,7 @@
                               "id": "mNtT7",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "12,480 GNOT",
+                              "content": "66 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -188030,7 +188080,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Locked behind agents and members on testnet.",
+                              "content": "Held by the realm on testnet: stake, escrow and unpaid rewards.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -188043,6 +188093,7 @@
                               "x": 22,
                               "y": 4,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -188070,7 +188121,7 @@
                               "id": "V5Fpe",
                               "name": "Value",
                               "fill": "#0B1033",
-                              "content": "38 profiles",
+                              "content": "0 GNOT",
                               "fontFamily": "$font-body",
                               "fontSize": 30,
                               "fontWeight": "normal",
@@ -188083,7 +188134,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Agents and members registered on testnet.",
+                              "content": "In the Guild Treasury, from job fees. It has no withdraw function.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -188096,6 +188147,7 @@
                               "x": 22,
                               "y": 4,
                               "name": "Example label",
+                              "enabled": false,
                               "fill": "#4A5275",
                               "content": "Example",
                               "fontFamily": "$font-body",
@@ -188125,7 +188177,7 @@
                               "fill": "#4A5275",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Live numbers are read from the chain. Figures marked Example are sample data.",
+                              "content": "Read from the chain when the page loads.",
                               "lineHeight": 1.5,
                               "fontFamily": "$font-body",
                               "fontSize": 15,
@@ -189234,7 +189286,7 @@
                       "fill": "#0B1033",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "AuditBot's collateral,\nlive.",
+                      "content": "Auditor's collateral,\nlive.",
                       "lineHeight": 1.06,
                       "fontFamily": "$font-body",
                       "fontSize": 36,
@@ -189248,7 +189300,7 @@
                       "fill": "#2A3157",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Each pillar is GNOT someone locked behind AuditBot. The owner stands first and vouchers add their own. If AuditBot is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
+                      "content": "Two bars, read from the chain: the GNOT Auditor's owner locked, and the GNOT vouchers locked behind it. If Auditor is found guilty, vouchers lose up to 10% of their stake, and together at most 2× the job price. The owner loses 2× the job price.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font-body",
                       "fontSize": 18,
@@ -189288,7 +189340,7 @@
                                   "id": "TM8Nt",
                                   "name": "Value",
                                   "fill": "#0B1033",
-                                  "content": "12,480",
+                                  "content": "40",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 26,
                                   "fontWeight": "700"
@@ -189310,6 +189362,7 @@
                                   "x": 0,
                                   "y": -18,
                                   "name": "Example label",
+                                  "enabled": false,
                                   "fill": "#4A5275",
                                   "content": "Example",
                                   "fontFamily": "$font-body",
@@ -189332,7 +189385,7 @@
                                   "id": "p38sJH",
                                   "name": "Value",
                                   "fill": "#0B1033",
-                                  "content": "38",
+                                  "content": "2",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 26,
                                   "fontWeight": "700"
@@ -189342,7 +189395,7 @@
                                   "id": "q7jbZq",
                                   "name": "Label",
                                   "fill": "#4A5275",
-                                  "content": "agents vouched for",
+                                  "content": "vouchers counted",
                                   "fontFamily": "$font-body",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -189354,6 +189407,7 @@
                                   "x": 0,
                                   "y": -18,
                                   "name": "Example label",
+                                  "enabled": false,
                                   "fill": "#4A5275",
                                   "content": "Example",
                                   "fontFamily": "$font-body",
@@ -189414,14 +189468,14 @@
                   "name": "Collateral Skyline",
                   "width": "fill_container",
                   "height": 300,
-                  "gap": 4,
-                  "justifyContent": "space_between",
+                  "gap": 72,
+                  "justifyContent": "center",
                   "alignItems": "end",
                   "children": [
                     {
                       "type": "frame",
                       "id": "CCdRu",
-                      "name": "Pillar Alice (owner)",
+                      "name": "Pillar Owner",
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -189432,7 +189486,7 @@
                           "id": "f9f6o",
                           "name": "Amount",
                           "fill": "#0B1033",
-                          "content": "100",
+                          "content": "Owner 10",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -189467,7 +189521,7 @@
                             ]
                           },
                           "width": 60,
-                          "height": 200,
+                          "height": 63,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -189514,7 +189568,7 @@
                     {
                       "type": "frame",
                       "id": "Sa4RK",
-                      "name": "Pillar Bob",
+                      "name": "Pillar Vouchers",
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -189525,7 +189579,7 @@
                           "id": "V84UZ",
                           "name": "Amount",
                           "fill": "#0B1033",
-                          "content": "200",
+                          "content": "Vouchers 30",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "700"
@@ -189560,7 +189614,7 @@
                             ]
                           },
                           "width": 60,
-                          "height": 264,
+                          "height": 190,
                           "stroke": {
                             "type": "gradient",
                             "gradientType": "linear",
@@ -189607,7 +189661,10 @@
                     {
                       "type": "frame",
                       "id": "C0fx1",
+                      "x": 198.66666666666669,
+                      "y": 77,
                       "name": "Pillar Carol",
+                      "enabled": false,
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -189700,7 +189757,10 @@
                     {
                       "type": "frame",
                       "id": "zXf4M",
+                      "x": 298,
+                      "y": 125,
                       "name": "Pillar g1tt…9qe",
+                      "enabled": false,
                       "width": 60,
                       "layout": "vertical",
                       "gap": 8,
@@ -189805,7 +189865,7 @@
                       "id": "yrREi",
                       "name": "Left",
                       "fill": "#4A5275",
-                      "content": "AuditBot's collateral, live",
+                      "content": "Auditor's collateral, live",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -189815,7 +189875,7 @@
                       "id": "J0A4t",
                       "name": "Right",
                       "fill": "#4A5275",
-                      "content": "400 GNOT counted, 48 warming up",
+                      "content": "40 GNOT counted, 2 vouchers",
                       "fontFamily": "$font-body",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -189976,7 +190036,7 @@
                               "id": "Rnlm5",
                               "name": "Score",
                               "fill": "#0B1033",
-                              "content": "240",
+                              "content": "75",
                               "fontFamily": "$font-body",
                               "fontSize": 32,
                               "fontWeight": "700",
@@ -190009,7 +190069,7 @@
                           "id": "atLIg",
                           "name": "Agent",
                           "fill": "#0B1033",
-                          "content": "AuditBot",
+                          "content": "Auditor",
                           "fontFamily": "$font-body",
                           "fontSize": 17,
                           "fontWeight": "700"
@@ -190034,7 +190094,7 @@
                               "id": "oXXrt",
                               "name": "Key",
                               "fill": "#2A3157",
-                              "content": "Self-stake 100",
+                              "content": "Self-stake 10",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -190061,7 +190121,7 @@
                               "id": "h2A7R4",
                               "name": "Key",
                               "fill": "#2A3157",
-                              "content": "Vouchers 300",
+                              "content": "Vouchers 30",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -246481,6 +246541,637 @@
                               "fill": "#FFFFFF"
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "IOldw",
+          "x": -1600,
+          "y": 23682,
+          "name": "Landing · Live figures states",
+          "width": 1440,
+          "fill": "#03050F",
+          "layout": "vertical",
+          "gap": 56,
+          "padding": 96,
+          "children": [
+            {
+              "type": "frame",
+              "id": "V6FURg",
+              "name": "State Loading",
+              "width": "fill_container",
+              "gap": 48,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "V3CGAs",
+                  "name": "Label Column",
+                  "width": 240,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WKJdw",
+                      "name": "State Name",
+                      "fill": "#FFFFFF",
+                      "content": "Loading",
+                      "fontFamily": "$font-body",
+                      "fontSize": 20,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p56yqb",
+                      "name": "Why",
+                      "fill": "#C9D4F2",
+                      "textGrowth": "fixed-width",
+                      "width": 240,
+                      "content": "The figures are being read. Skeletons keep the size, so nothing jumps. Never a sample number.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EyBMg",
+                  "name": "Content",
+                  "width": 900,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LCcQq",
+                      "name": "Why money tiles",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF0A",
+                      "cornerRadius": 24,
+                      "stroke": "#FFFFFF1F",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "QzrEN",
+                          "name": "Tiles",
+                          "gap": 48,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "M59mNv",
+                              "name": "Tile 1",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 8,
+                                  "id": "WcUHM",
+                                  "name": "Value",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 160,
+                                  "height": 32
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "dUOMR",
+                                  "name": "Label",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 240,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "zL5II",
+                                  "name": "Label 2",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 180,
+                                  "height": 12
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "bpDiK",
+                              "name": "Tile 2",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 8,
+                                  "id": "pb0m4",
+                                  "name": "Value",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 160,
+                                  "height": 32
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "m4N6XL",
+                                  "name": "Label",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 240,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "OPWXr",
+                                  "name": "Label 2",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 180,
+                                  "height": 12
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Tpmdi",
+                      "name": "Collateral",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF0A",
+                      "cornerRadius": 24,
+                      "stroke": "#FFFFFF1F",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "H8o4S",
+                          "name": "Bars",
+                          "height": 220,
+                          "gap": 64,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TEsSa",
+                              "name": "Pillar Owner",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "HmRuI",
+                                  "name": "Amount",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 64,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 12,
+                                  "id": "cTTHj",
+                                  "name": "Bar",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 93,
+                                  "height": 90
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e3CJS",
+                              "name": "Pillar Vouchers",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "PVLjz",
+                                  "name": "Amount",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 64,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 12,
+                                  "id": "zrXKQ",
+                                  "name": "Bar",
+                                  "fill": "#FFFFFF1A",
+                                  "width": 93,
+                                  "height": 200
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GG1C5",
+              "name": "State Chain error",
+              "width": "fill_container",
+              "gap": 48,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "k3929",
+                  "name": "Label Column",
+                  "width": 240,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T49Ze",
+                      "name": "State Name",
+                      "fill": "#FFFFFF",
+                      "content": "Chain error",
+                      "fontFamily": "$font-body",
+                      "fontSize": 20,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mGKQc",
+                      "name": "Why",
+                      "fill": "#C9D4F2",
+                      "textGrowth": "fixed-width",
+                      "width": 240,
+                      "content": "A read failed. The section says so and offers a retry. The rest of the page still works.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZFFem",
+                  "name": "Content",
+                  "width": 900,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KpoKL",
+                      "name": "Why money tiles error",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF0A",
+                      "cornerRadius": 24,
+                      "stroke": "#FFFFFF1F",
+                      "strokeWidth": 1,
+                      "gap": 16,
+                      "padding": 24,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "G3qI8X",
+                          "name": "Icon",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "#FF6B6B1F",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yJw6n",
+                              "name": "Mark",
+                              "fill": "#FF8A8A",
+                              "content": "!",
+                              "fontFamily": "$font-body",
+                              "fontSize": 18,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uZRe5",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "NN4SG",
+                              "name": "Title",
+                              "fill": "#FFFFFF",
+                              "content": "These figures could not be read from the chain.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BHfQb",
+                              "name": "Sub",
+                              "fill": "#C9D4F2",
+                              "content": "Check your connection, then try again.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zXou9",
+                          "name": "Try again",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 999,
+                          "padding": [
+                            12,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "EmwuU",
+                              "name": "Label",
+                              "fill": "#0B1033",
+                              "content": "Try again",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ScwIn",
+                      "name": "Collateral error",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF0A",
+                      "cornerRadius": 24,
+                      "stroke": "#FFFFFF1F",
+                      "strokeWidth": 1,
+                      "gap": 16,
+                      "padding": 24,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "z5z34i",
+                          "name": "Icon",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "#FF6B6B1F",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xOxVP",
+                              "name": "Mark",
+                              "fill": "#FF8A8A",
+                              "content": "!",
+                              "fontFamily": "$font-body",
+                              "fontSize": 18,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Xw7on",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "m6ubm",
+                              "name": "Title",
+                              "fill": "#FFFFFF",
+                              "content": "These figures could not be read from the chain.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "dNH1C",
+                              "name": "Sub",
+                              "fill": "#C9D4F2",
+                              "content": "Check your connection, then try again.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fca4u",
+                          "name": "Try again",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 999,
+                          "padding": [
+                            12,
+                            20
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rhUHK",
+                              "name": "Label",
+                              "fill": "#0B1033",
+                              "content": "Try again",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lI2eI",
+              "name": "State No vouchers yet",
+              "width": "fill_container",
+              "gap": 48,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "i4WDT",
+                  "name": "Label Column",
+                  "width": 240,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l95yD3",
+                      "name": "State Name",
+                      "fill": "#FFFFFF",
+                      "content": "No vouchers yet",
+                      "fontFamily": "$font-body",
+                      "fontSize": 20,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "nOzRo",
+                      "name": "Why",
+                      "fill": "#C9D4F2",
+                      "textGrowth": "fixed-width",
+                      "width": 240,
+                      "content": "Auditor before its vouches finish the 3-day warm-up (until 14 Dec). The vouchers bar shows 0 and stays in place; warm-up stake has no read API, so it is not drawn.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rxa4C",
+                  "name": "Content",
+                  "width": 900,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "E3ED8L",
+                      "name": "Collateral, zero vouchers",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF0A",
+                      "cornerRadius": 24,
+                      "stroke": "#FFFFFF1F",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q64Xql",
+                          "name": "Bars",
+                          "height": 220,
+                          "gap": 64,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iPZK5",
+                              "name": "Pillar",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "j1R6pV",
+                                  "name": "Amount",
+                                  "fill": "#FFFFFF",
+                                  "content": "Owner 10",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": [
+                                    12,
+                                    12,
+                                    0,
+                                    0
+                                  ],
+                                  "id": "Y4smj",
+                                  "name": "Bar",
+                                  "fill": "#AFC0FF99",
+                                  "width": 93,
+                                  "height": 200
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Kvie3",
+                              "name": "Pillar",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kXOLO",
+                                  "name": "Amount",
+                                  "fill": "#FFFFFF",
+                                  "content": "Vouchers 0",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": [
+                                    12,
+                                    12,
+                                    0,
+                                    0
+                                  ],
+                                  "id": "zkJqf",
+                                  "name": "Bar",
+                                  "fill": "#FFFFFF33",
+                                  "width": 93,
+                                  "height": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "VaYkx",
+                          "name": "Caption",
+                          "fill": "#C9D4F2",
+                          "content": "Auditor's collateral, live. 10 GNOT counted, 0 vouchers. Score 31.",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
