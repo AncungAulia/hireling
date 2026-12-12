@@ -48,7 +48,8 @@ describe("OpenAICompatReviewer.audit", () => {
     expect(schema.required).toEqual(["findings", "verdict"]);
     expect(schema.properties.findings.items.properties.severity.enum).toEqual(["high", "medium", "low"]);
     expect(body.messages[0].role).toBe("system");
-    expect(body.messages[0].content).toContain("You are AuditBot");
+    expect(body.messages[0].content).toContain("You are Auditor");
+    expect(body.messages[0].content).not.toContain("AuditBot");
     expect(body.messages[0].content).toContain(SECURITY_CHECKLIST);
     expect(SECURITY_CHECKLIST).toContain("cur.Previous().Address()");
   });
@@ -180,5 +181,50 @@ describe("truncateUtf8", () => {
   });
   test("leaves short text unchanged", () => {
     expect(truncateUtf8("hello é", 4096)).toBe("hello é");
+  });
+});
+
+describe("OpenAICompatReviewer.explain", () => {
+  const explained = {
+    purpose: "A guest book.",
+    functions: [{ name: "Sign", file: "a.gno", line: 3, caller: "anyone", effect: "Adds a message." }],
+    coins: "No coins move.",
+  };
+
+  test("request: Explainer prompt, its own schema, same model settings, source as JSON data", async () => {
+    const { fn, calls } = mockFetch(() => okJson(explained));
+    const out = await make(fn).explain(input);
+    expect(out).toEqual(explained);
+    const body = JSON.parse(calls[0]!.init.body as string);
+    expect(body.model).toBe("m1");
+    expect(body.max_tokens).toBe(6000);
+    expect(body.reasoning).toEqual({ effort: "medium", exclude: true });
+    expect(body.messages[0].content).toContain("You are Explainer");
+    expect(body.messages[0].content).not.toContain(SECURITY_CHECKLIST);
+    expect(body.response_format.json_schema.name).toBe("realm_explanation");
+    const schema = body.response_format.json_schema.schema;
+    expect(schema.required).toEqual(["purpose", "functions", "coins"]);
+    expect(schema.properties.functions.items.required).toEqual(["name", "file", "line", "caller", "effect"]);
+    const user = JSON.parse(body.messages[1].content);
+    expect(user).toEqual({ realm: "gno.land/r/a/b", criteria: input.criteria, files: input.files, notShown: [] });
+  });
+
+  test("invalid answers get one retry, then llm: invalid explanation", async () => {
+    for (const bad of [
+      { purpose: "p", functions: [{ name: "A", file: "a", line: -1, caller: "c", effect: "e" }], coins: "c" },
+      { purpose: "p", functions: [{ name: "A", file: "a", line: 1, caller: "c" }], coins: "c" },
+      { purpose: "p", functions: "x", coins: "c" },
+      { purpose: "p", functions: [] },
+    ]) {
+      const { fn, calls } = mockFetch(() => okJson(bad));
+      await expect(make(fn).explain(input)).rejects.toThrow("llm: invalid explanation");
+      expect(calls).toHaveLength(2);
+    }
+  });
+
+  test("errors never carry the key", async () => {
+    const { fn } = mockFetch(() => new Response("secret-key", { status: 502 }));
+    const err = (await make(fn).explain(input).catch((e: Error) => e)) as Error;
+    expect(err.message).toBe("llm: HTTP 502");
   });
 });

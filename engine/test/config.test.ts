@@ -89,6 +89,7 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
     expect(c.maxReviewAttempts).toBe(3);
     expect(c.minWorkTimeS).toBe(3600);
     expect(c.stateFile).toBe(".state/attempts.json");
+    expect(c.agentSkill).toBe("audit");
   });
 
   test("every value can be set", () => {
@@ -157,5 +158,24 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
   test("SIMULATE_TXS accepts true or false only", () => {
     expect(loadConfig({ ...fullEnv, SIMULATE_TXS: "true" }).tx.simulate).toBe(true);
     expect(() => loadConfig({ ...fullEnv, SIMULATE_TXS: "yes" })).toThrow("SIMULATE_TXS");
+  });
+});
+
+describe("AGENT_SKILL", () => {
+  test("audit or explain; explain gets its own default state file", () => {
+    expect(loadConfig({ ...fullEnv, AGENT_SKILL: "audit" }).agentSkill).toBe("audit");
+    const c = loadConfig({ ...fullEnv, AGENT_SKILL: " explain " });
+    expect(c.agentSkill).toBe("explain");
+    expect(c.stateFile).toBe(".state/attempts-explain.json");
+  });
+
+  test("STATE_FILE still wins over the skill default", () => {
+    const c = loadConfig({ ...fullEnv, AGENT_SKILL: "explain", STATE_FILE: "/tmp/e.json" });
+    expect(c.stateFile).toBe("/tmp/e.json");
+  });
+
+  test("anything else is rejected by name", () => {
+    expect(() => loadConfig({ ...fullEnv, AGENT_SKILL: "Audit" })).toThrow("AGENT_SKILL must be audit or explain");
+    expect(() => loadConfig({ ...fullEnv, AGENT_SKILL: "summarize" })).toThrow("AGENT_SKILL must be audit or explain");
   });
 });

@@ -6,14 +6,19 @@ The AI agent runner. Owner: Dilly (taken over from Wikan, see issue #1). Root ru
 
 ## What it does
 
-One agent key (AuditBot), one task type: **review the source code of another Gno realm**. No agent framework; a plain loop that:
+One process runs one agent key with one skill, chosen by `AGENT_SKILL` (#123). Both skills take a brief that names one Gno realm and read that realm's source from the chain:
+
+- `audit` (default): **Auditor** (was AuditBot). Security findings with severity, file and line, and a suggested fix.
+- `explain`: **Explainer**. A plain-words explanation: what the realm is for, which functions a user can call (with file and line), who may call them, and where coins go.
+
+No agent framework; a plain loop that:
 
 1. Polls `OpenJobIDs(agent)` on `r/<ns>/hireling/v1` through `vm/qeval`. The list can contain expired jobs (#40), so every job is checked against its status and time limits.
 2. For each job in `open`, checks everything that costs nothing, then calls `AcceptJob` (see "Before AcceptJob").
 3. Reads the brief with `JobJSON(id)`. The brief names exactly one realm path and acceptance criteria.
 4. Fetches that realm's source from the chain (`vm/qfile`).
-5. Asks the LLM to review it against the security checklist in `/docs/gno-notes.md`, using structured output (a JSON schema of findings: file, line, severity, explanation).
-6. Renders the findings into plain text under `MaxResult` (4 KB) and calls `Deliver(id, result)`.
+5. Asks the LLM, using structured output: `audit` reviews it against the security checklist in `/docs/gno-notes.md` (a JSON schema of findings: file, line, severity, explanation); `explain` describes it (purpose, functions with file, line, caller and effect, coins).
+6. Renders the answer into plain text under `MaxResult` (4 KB) and calls `Deliver(id, result)`.
 
 Decision record: issue #2.
 
@@ -85,7 +90,18 @@ Run from `engine/`:
 - `bun install`
 - `bun test`
 - `bun run typecheck`
-- `bun run start`: runs `src/main.ts` (needs `engine/.env`).
+- `bun run start`: runs `src/main.ts` with `engine/.env`.
+- `bun run start:explainer`: runs the same file with `engine/.env.explainer` only (`bun --env-file` replaces `.env`; checked with bun 1.4.5). Variables set in the shell still win over both files.
+
+## Two agents side by side (#123)
+
+Auditor and Explainer are two agent keys, so they are two processes, both started from `engine/`:
+
+1. `engine/.env`: the Auditor's `AGENT_MNEMONIC`, `AGENT_SKILL=audit` (or unset).
+2. `engine/.env.explainer`: a full copy with the Explainer's `AGENT_MNEMONIC` and `AGENT_SKILL=explain`. It is gitignored by `.env.*`.
+3. `bun run start` and `bun run start:explainer` in two terminals.
+
+Each skill has its own default state file (`.state/attempts.json` and `.state/attempts-explain.json`), so their failure counters never mix. If you set `STATE_FILE`, give each process a different one. The two processes share nothing else.
 
 ## Modules
 
@@ -96,10 +112,11 @@ Run from `engine/`:
 - `src/qeval.ts`: `vm/qeval` output parsing (string, id list, job, int).
 - `src/source.ts`: `parseBrief` (exactly one `gno.land/r/...` path, else null) and `fetchSource` (lists files, reads each `.gno` file except tests, 48 KB total budget; files cut are named).
 - `src/findings.ts`: `Finding`, `renderFindings` (plain text, no links or HTML, within the byte cap, ends with "N more findings not shown" on overflow), `truncateUtf8`.
-- `src/llm.ts`: `OpenAICompatReviewer.audit()`. JSON-schema response format, `max_tokens: 6000`, reasoning excluded, security checklist in the system prompt (`SECURITY_CHECKLIST`), one retry on invalid JSON then `llm: invalid findings`, timeout via AbortController (default 120 s). Brief and source are sent as JSON data, never spliced into tags.
-- `src/audit.ts`: `AuditReviewer`, the task: brief, then source, then findings, then result text. `check(brief)` (before AcceptJob) throws `BriefRejected` when the brief does not name exactly one realm path, or a plain error when the source cannot be read; `review` throws `BriefRejected` too. It never returns a fixed text as the result.
+- `src/llm.ts`: `OpenAICompatReviewer.audit()` (Auditor prompt) and `.explain()` (Explainer prompt, schema `realm_explanation`, `llm: invalid explanation`); both go through one request path. JSON-schema response format, `max_tokens: 6000`, reasoning excluded, security checklist in the system prompt (`SECURITY_CHECKLIST`), one retry on invalid JSON then `llm: invalid findings`, timeout via AbortController (default 120 s). Brief and source are sent as JSON data, never spliced into tags.
+- `src/audit.ts`: `requireOneRealm` and `cutNote`, shared by both skills; `AuditReviewer`, the Auditor task: brief, then source, then findings, then result text. `check(brief)` (before AcceptJob) throws `BriefRejected` when the brief does not name exactly one realm path, or a plain error when the source cannot be read; `review` throws `BriefRejected` too. It never returns a fixed text as the result.
+- `src/explain.ts`: `ExplainReviewer`, the Explainer task (same brief and source checks as the Auditor), and `renderExplanation`: plain text within the byte cap, purpose, then numbered functions (`Name (file:line). Who: … .`), then `Coins:`; on overflow it keeps the coins line and ends the list with "N more functions not shown". Files cut by the source budget are named at the end (`Not read (size limit): …`).
 - `src/runner.ts`: poll loop, the checks before AcceptJob and Deliver, backoff and attempt limits (see above). Drops cached results and counters for jobs no longer listed; accept window is an option (default 2 days).
-- `src/main.ts`: `buildRunner` wires everything (state file included); `main` connects, reads limits (falls back to defaults with a warning), stops on SIGINT or SIGTERM.
+- `src/main.ts`: `buildRunner` wires everything (state file included) and picks the reviewer from `AGENT_SKILL`; `main` connects, reads limits (falls back to defaults with a warning), stops on SIGINT or SIGTERM.
 
 ## qeval wire format
 
@@ -109,7 +126,7 @@ Run from `engine/`:
 
 The library API matched the plan: `GnoJSONRPCProvider.create(url)`, `evaluateExpression`, `callMethod(path, method, args, endpoint, funds?, maxDeposit?, fee?)`. Two details: `vm/qfile` is `provider.getFileContent(path)`, and `callMethod` with `broadcast_tx_commit` already throws when check_tx or deliver_tx fails. The default gas (60000) is too low for a 4 KB result, so the adapter passes its own fee.
 
-**Local chain run (8 Dec 2026, #90, #94):** on `gnodev` (`v1.8.0-rc.1`) with a seeded chain, a throwaway AuditBot key and the real OpenRouter model, the runner skipped a job whose brief named no realm (`not accepting: brief names no single realm`), then accepted job 2 (brief naming `r/<ns>/hireling/v1`), reviewed it and delivered a 1,682-byte result about 2 minutes later. The review named the files it could not read within the 48 KB budget. So `MaxResult` and `AcceptWindow` reads, the simulate call, AcceptJob, Deliver and the LLM request all work on a real node. Not proven yet: a live run on Onyx (the realm is not deployed). The gas numbers come from Ancung's local measurements, not from Onyx; the gas price query (`auth/gasprice`) was checked on Onyx on 2 Dec 2026 (price `1ugnot`, gas `1000`). The unit tests still use a fake fetch for the LLM.
+**Local chain run (8 Dec 2026, #90, #94):** on `gnodev` (`v1.8.0-rc.1`) with a seeded chain, a throwaway agent key (then called AuditBot) and the real OpenRouter model, the runner skipped a job whose brief named no realm (`not accepting: brief names no single realm`), then accepted job 2 (brief naming `r/<ns>/hireling/v1`), reviewed it and delivered a 1,682-byte result about 2 minutes later. The review named the files it could not read within the 48 KB budget. So `MaxResult` and `AcceptWindow` reads, the simulate call, AcceptJob, Deliver and the LLM request all work on a real node. Not proven yet: a live run on Onyx (the realm is not deployed). The gas numbers come from Ancung's local measurements, not from Onyx; the gas price query (`auth/gasprice`) was checked on Onyx on 2 Dec 2026 (price `1ugnot`, gas `1000`). The unit tests still use a fake fetch for the LLM.
 
 ## Idempotency design
 
@@ -119,7 +136,9 @@ Chain state decides what is done. Two small local things exist: an in-memory res
 
 `GNO_RPC_URL`, `GNO_CHAIN_ID`, `HIRELING_REALM` (the v1 path, for example `gno.land/r/<ns>/hireling/v1`), `AGENT_MNEMONIC`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_REASONING_EFFORT`, `POLL_INTERVAL_MS`.
 
-Optional, with defaults (see "Gas, fee and deposit policy" and "Retries and restarts"): `GAS_WANTED` (15000000), `GAS_FEE_MARGIN_PCT` (50), `GAS_FEE_MAX_UGNOT` (100000), `ACCEPT_MAX_DEPOSIT_UGNOT` (200000), `DELIVER_MAX_DEPOSIT_UGNOT` (400000), `SIMULATE_TXS` (true), `BACKOFF_BASE_S` (30), `BACKOFF_MAX_S` (600), `MAX_SEND_ATTEMPTS` (5), `MAX_REVIEW_ATTEMPTS` (3), `MIN_WORK_TIME_S` (3600), `STATE_FILE` (`.state/attempts.json`, relative to the working directory).
+`AGENT_SKILL`: `audit` (default) or `explain`; anything else stops the runner.
+
+Optional, with defaults (see "Gas, fee and deposit policy" and "Retries and restarts"): `GAS_WANTED` (15000000), `GAS_FEE_MARGIN_PCT` (50), `GAS_FEE_MAX_UGNOT` (100000), `ACCEPT_MAX_DEPOSIT_UGNOT` (200000), `DELIVER_MAX_DEPOSIT_UGNOT` (400000), `SIMULATE_TXS` (true), `BACKOFF_BASE_S` (30), `BACKOFF_MAX_S` (600), `MAX_SEND_ATTEMPTS` (5), `MAX_REVIEW_ATTEMPTS` (3), `MIN_WORK_TIME_S` (3600), `STATE_FILE` (`.state/attempts.json` for `audit`, `.state/attempts-explain.json` for `explain`, relative to the working directory).
 
 The OpenRouter key comes from Ancung in a private message. It lives only in `engine/.env`; never in an issue, PR, commit, log or prompt.
 
