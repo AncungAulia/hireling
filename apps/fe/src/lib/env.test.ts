@@ -30,4 +30,15 @@ describe("parseEnv", () => {
     const env = parseEnv({ ...GOOD, NEXT_PUBLIC_HIRELING_REALM: "gno.land/r/g1x/hireling/v1" });
     expect(env.pkgPath).toBe("gno.land/p/g1x/hireling/v1");
   });
+
+  it("the demo agent is optional: empty or unset means none", () => {
+    expect(parseEnv(GOOD).demoAgent).toBeNull();
+    expect(parseEnv({ ...GOOD, NEXT_PUBLIC_DEMO_AGENT: " " }).demoAgent).toBeNull();
+  });
+
+  it("reads a demo agent address and rejects a malformed one", () => {
+    const addr = "g1qtfq3uvnahh7rdrv02zemqv6m8rmcvcr40kh65";
+    expect(parseEnv({ ...GOOD, NEXT_PUBLIC_DEMO_AGENT: ` ${addr} ` }).demoAgent).toBe(addr);
+    expect(() => parseEnv({ ...GOOD, NEXT_PUBLIC_DEMO_AGENT: "g1nope" })).toThrow();
+  });
 });

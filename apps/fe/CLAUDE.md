@@ -21,7 +21,7 @@ This project wins over the skill wherever they disagree:
 
 ## Env vars (`apps/fe/.env.local`, never committed; names in `.env.example`)
 
-`NEXT_PUBLIC_GNO_RPC_URL`, `NEXT_PUBLIC_GNO_CHAIN_ID`, `NEXT_PUBLIC_HIRELING_REALM` (realm path of the deployed version, e.g. `gno.land/r/<ns>/hireling/v1`), `NEXT_PUBLIC_GNOWEB_URL`. Read only through `src/lib/env.ts`, which fails on a missing value. The `v1` realm is not deployed on Onyx yet, so live reads are not proven.
+`NEXT_PUBLIC_GNO_RPC_URL`, `NEXT_PUBLIC_GNO_CHAIN_ID`, `NEXT_PUBLIC_HIRELING_REALM` (realm path of the deployed version, e.g. `gno.land/r/<ns>/hireling/v1`), `NEXT_PUBLIC_GNOWEB_URL`. Optional: `NEXT_PUBLIC_DEMO_AGENT`, the g1 address the lookup's "Try a demo agent" button checks (#99; the Auditor on Onyx). Empty hides the button; a malformed value stops the build. Read only through `src/lib/env.ts`, which fails on a missing value. The `v1` realm is deployed on Onyx (11 Dec, see `sc/CLAUDE.md`).
 
 ## Commands
 
