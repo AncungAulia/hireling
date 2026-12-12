@@ -84,7 +84,7 @@ export function TrustLookup({ demoAgent = null }: { demoAgent?: string | null })
             placeholder="g1…"
             aria-invalid={error ? true : undefined}
             aria-describedby="trust-address-help"
-            className="h-13 flex-1 rounded-2xl border-white/60 bg-linear-to-b from-[#f7f8fc] to-[#dcdfeb] px-5 font-mono text-sm text-[#0b1033] shadow-sm placeholder:text-[#4a5275] aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/40 md:text-sm"
+            className="h-13 rounded-2xl border-white/60 bg-linear-to-b from-[#f7f8fc] to-[#dcdfeb] px-5 font-mono text-sm text-[#0b1033] shadow-sm placeholder:text-[#4a5275] aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger/40 sm:flex-1 md:text-sm"
             {...form.register("address")}
           />
           <Button type="submit" size="lg" disabled={isChecking} className="sm:min-w-40">
