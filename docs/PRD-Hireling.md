@@ -634,6 +634,8 @@ Features dropped in v2 have been moved to the roadmap (§18).
 ## 18. Roadmap (post-hackathon)
 
 ### Phase 1: Mainnet and Retention (Jan – Feb 2027, months 1–3)
+- Before mainnet: a security review of the realm and the pure package by a third party, and a public bug bounty paid by the team (not from the Treasury).
+- **Integrator kit**: a small `p/` helper, copy-paste gate examples (boards, DAO membership, airdrop allowlists, grant forms) and a "trusted by Hireling" badge a realm can show in its `Render`.
 - Deploy to mainnet `gnoland-1` with mainnet parameters (self-stake 100 GNOT, voucher threshold 5 GNOT).
 - Get at least one third-party realm to use `IsTrusted`, per the Retention Prize adoption requirement.
 - Build a community on X and Discord; release at least once a month.
