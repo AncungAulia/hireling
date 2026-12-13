@@ -52,6 +52,8 @@ describe("OpenAICompatReviewer.audit", () => {
     expect(body.messages[0].content).not.toContain("AuditBot");
     expect(body.messages[0].content).toContain(SECURITY_CHECKLIST);
     expect(SECURITY_CHECKLIST).toContain("cur.Previous().Address()");
+    // #135: the runtime makes a crossing function's own cur, so it needs no IsCurrent() check.
+    expect(SECURITY_CHECKLIST).toContain("own cur realm parameter needs no IsCurrent() check");
   });
 
   test("brief and source are JSON data in the user message, never spliced", async () => {
