@@ -3,33 +3,45 @@ seed: chain test-1 at http://rpc.test:26657
 seed: dry run, no transaction is sent and no node is queried
 seed: state file /nonexistent/seed.state
 seed: alice = g1aliceaddr
-seed: auditbot = g1auditbotaddr
+seed: auditor = g1auditoraddr
+seed: explainer = g1explaineraddr
 seed: bob = g1bobaddr
 seed: carol = g1caroladdr
 seed: dave = g1daveaddr
 seed: council check ok, no demo key is a council wallet
-step 1 RegisterAgent: alice registers auditbot
-+ gnokey query vm/qeval -remote http://rpc.test:26657 -data 'gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1.ProfileJSON("g1auditbotaddr")'
-skip 1 RegisterAgent: auditbot already has a profile
-step 2 AcceptRegistration: auditbot accepts alice
-skip 2 AcceptRegistration: auditbot already has a profile
-step 3 Vouch: bob vouches for auditbot
-+ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func Vouch -args g1auditbotaddr -send 20000000ugnot -gas-fee 100000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin bob
-tx hash: dry-run
-step 4 Vouch: carol vouches for auditbot
-+ [password from GNOKEY_PASSWORD: ***] gnokey maketx call -pkgpath gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1 -func Vouch -args g1auditbotaddr -send 10000000ugnot -gas-fee 100000ugnot -gas-wanted 50000000 -broadcast -chainid test-1 -remote http://rpc.test:26657 -insecure-password-stdin carol
-tx hash: dry-run
-step 5 RegisterMember: dave registers as a member
+step 1 RegisterAgent: alice registers auditor (Auditor)
++ gnokey query vm/qeval -remote http://rpc.test:26657 -data 'gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1.ProfileJSON("g1auditoraddr")'
+skip 1 RegisterAgent: auditor already has a profile
+step 2 AcceptRegistration: auditor accepts alice
+skip 2 AcceptRegistration: auditor already has a profile
+step 3 RegisterAgent: alice registers explainer (Explainer)
++ gnokey query vm/qeval -remote http://rpc.test:26657 -data 'gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1.ProfileJSON("g1explaineraddr")'
+skip 3 RegisterAgent: explainer already has a profile
+step 4 AcceptRegistration: explainer accepts alice
+skip 4 AcceptRegistration: explainer already has a profile
+step 5 Vouch: bob vouches for auditor
++ gnokey query vm/qrender -remote http://rpc.test:26657 -data gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/g1auditoraddr
+skip 5 Vouch: the auditor page already lists bob
+step 6 Vouch: carol vouches for auditor
++ gnokey query vm/qrender -remote http://rpc.test:26657 -data gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/g1auditoraddr
+skip 6 Vouch: the auditor page already lists carol
+step 7 Vouch: bob vouches for explainer
++ gnokey query vm/qrender -remote http://rpc.test:26657 -data gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/g1explaineraddr
+skip 7 Vouch: the explainer page already lists bob
+step 8 RegisterMember: dave registers as a member
 + gnokey query vm/qeval -remote http://rpc.test:26657 -data 'gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1.ProfileJSON("g1daveaddr")'
-skip 5 RegisterMember: dave already has a profile
-skip 6 CreateJob: off, set SEED_JOB=1 to run it
-reminder: a vouch counts only after the 3 day warmup. After 3 days call Activate(g1auditbotaddr):
+skip 8 RegisterMember: dave already has a profile
+skip 9 CreateJob: off, set SEED_JOB=1 to run it
+reminder: a vouch counts only after the 3 day warmup. After 3 days call Activate(g1auditoraddr) and Activate(g1explaineraddr):
 reminder:   SEED_ACTIVATE=1 bash scripts/seed.sh
 
 | Step | Caller | Call | Tx hash |
 |---|---|---|---|
 | 1 | alice | RegisterAgent | skipped |
-| 2 | auditbot | AcceptRegistration | skipped |
-| 3 | bob | Vouch | dry-run |
-| 4 | carol | Vouch | dry-run |
-| 5 | dave | RegisterMember | skipped |
+| 2 | auditor | AcceptRegistration | skipped |
+| 3 | alice | RegisterAgent | skipped |
+| 4 | explainer | AcceptRegistration | skipped |
+| 5 | bob | Vouch | skipped |
+| 6 | carol | Vouch | skipped |
+| 7 | bob | Vouch | skipped |
+| 8 | dave | RegisterMember | skipped |
