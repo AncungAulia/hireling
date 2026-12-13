@@ -51,7 +51,7 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 
 GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/LandingMotion.tsx`. Sections opt in with data attributes (`data-words`, `data-reveal`, `data-clip`, `data-grow`, `data-draw`, `data-parallax`, `data-hero*`); the component explains each one. Pure maths (eases, reveal point, draw direction) lives in `src/lib/motion.ts` with tests.
 
-- Only `transform`, `opacity` and `clip-path` animate.
+- Only `transform`, `opacity` and `clip-path` animate. clip-path reveals run only with a fine pointer; on touch screens they repaint every frame (#132).
 - No `backdrop-filter` on section-sized layers (the flutes): it is re-run over the screen on every scroll frame (#119). Glass blur stays on small elements (cards, chips, the header pill).
 - Lenis runs first in the GSAP ticker (`gsap.ticker.add(tick, false, true)`), so it scrolls before GSAP writes the frame's transforms; the other order forces a style recalculation every frame (#119).
 - Eases: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering, `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for moving across. Never `ease-in`.
@@ -67,12 +67,12 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 | Moment | How often | Motion |
 |---|---|---|
 | Intro | Every load | A coin morphs into the mark, "Hireling" rises, then the dark splits into flutes that thin out from the centre while the hero plays (`src/modules/landing/intro`) |
-| Hero on load | Once per visit | Words rise, text fades up, cards rise with a stagger |
+| Hero on load | Once per visit | Words rise, text fades up, cards rise with a stagger. On touch screens the cards show on load, under the intro, so the largest image is not held back (#132) |
 | Header after 20 px | Every scroll | A glass pill fades in behind the row (350 ms ease-out in, 450 ms `ease` out so it does not vanish at once); nothing moves |
-| Section enters | Once per section | Heading words rise; cards fade in with a 30 px rise |
-| Coin image | Once | Opens with a clip-path (1.6 s, ease-out) |
-| Hire path | Once | Draws itself (clip-path, 2.4 s, ease-out) |
-| Collateral pillars | Once | Rise from their base (clip-path, 1.6 s, staggered) |
+| Section enters | Once per section | As soon as its top is on screen (`top 95%`): heading words rise (0.6 s), cards fade in with a 16 px rise (0.5 s) (#132) |
+| Coin image | Once, fine pointer only | Opens with a clip-path (1.6 s, ease-out); on touch screens it just shows |
+| Hire path | Once, fine pointer only | Draws itself (clip-path, 2.4 s, ease-out); on touch screens it just shows |
+| Collateral pillars | Once, fine pointer only | Rise from their base (clip-path, 1.6 s, staggered); on touch screens they just show |
 | Decorative glows and coins | Scrubbed | Parallax |
-| Theme switch | On click | The new theme fills the screen rib by rib (16.36 px ribs, each opening from its centre with ease-out), starting at the toggle, 900 ms. View Transitions plus a clip-path from `ribWipe` in `src/lib/motion.ts` (`ThemeToggle.tsx`); switches at once without View Transitions or with reduced motion |
+| Theme switch | On click | The new theme fills the screen rib by rib (16.36 px ribs, each opening from its centre with ease-out), starting at the toggle, 900 ms. View Transitions plus a clip-path from `ribWipe` in `src/lib/motion.ts` (`ThemeToggle.tsx`); switches at once without View Transitions, with reduced motion, or on a touch screen (`pointer: coarse`, #132) |
 | Fluted glass (hero, sections, 404) | While the cursor moves | The ribs bow around the cursor and drag a little with its speed, then straighten once it rests. WebGL in `FluteField.tsx`; only with a fine pointer and motion allowed, otherwise the CSS ribs stay. Draws only while something changes and the field is on screen |

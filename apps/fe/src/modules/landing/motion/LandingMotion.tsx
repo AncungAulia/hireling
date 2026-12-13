@@ -18,6 +18,11 @@ import { INTRO_DONE } from "../intro/events";
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
+/** Where scroll reveals start: as soon as the top of the block is on screen (#132). */
+const REVEAL_START = "top 95%";
+/** Reveal length: short enough that a thumb flick does not outrun it (#132). */
+const REVEAL_S = 0.5;
+
 /** Space kept above a section when a link scrolls to it, for the fixed header. */
 const HEADER_OFFSET = 88;
 /** Set by the boot script in the root layout when the address named a section. */
@@ -34,13 +39,19 @@ const shown = (el: Element) => el.getClientRects().length > 0;
  * The landing's motion, driven by data attributes in the section markup:
  * - `data-hero`: the page-load sequence (heading words, `data-hero-in` text, `data-hero-card` cards).
  * - `data-words`: heading words rise from behind a mask.
- * - `data-reveal`: fades in with a 30 px rise the first time it enters.
- * - `data-clip`: opens once with a clip-path when it comes into view.
- * - `data-grow`: collateral pillars rise from their base once, when they come into view.
- * - `data-draw`: the hire path draws itself once when its section comes into view.
+ * - `data-reveal`: fades in with a short rise as soon as it enters.
+ * - `data-clip`: opens once with a clip-path when it comes into view (fine pointer only).
+ * - `data-grow`: collateral pillars rise from their base once, when they come into view (fine
+ *   pointer only).
+ * - `data-draw`: the hire path draws itself once when its section comes into view (fine pointer
+ *   only).
  * - `data-parallax="n"`: a decorative layer drifts n px either way.
  * Everything sits inside `prefers-reduced-motion: no-preference`; with reduced motion content
  * simply shows. Blocks already past their trigger on load show at once.
+ *
+ * On a touch screen (`pointer: coarse`, #132) a flick outruns long reveals, and clip-path is not
+ * reliably composited, so each frame repaints: the clip-path reveals are skipped (the content just
+ * shows) and the hero cards do not wait for the intro, so the largest image paints on load.
  */
 export function LandingMotion() {
   useEffect(() => {
@@ -105,6 +116,7 @@ export function LandingMotion() {
       gsap.ticker.lagSmoothing(0);
 
       const vh = window.innerHeight;
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
       const past = (el: Element) => isPastReveal(el.getBoundingClientRect().top, vh);
 
       // Hero: once per visit, on load.
@@ -112,6 +124,9 @@ export function LandingMotion() {
       if (hero) {
         // When an intro is playing (data-intro on <html>), the hero waits for its end.
         const waiting = root.dataset.intro === "playing";
+        // On touch screens the cards are not part of the entrance: they show on load, under the
+        // intro, so the largest image paints without waiting for it (#132).
+        const cards = coarse ? [] : all("[data-hero-card]", hero);
         const heroIn = gsap
           .timeline({ defaults: { ease: OUT }, paused: waiting })
           .from(all("[data-word]", hero), { yPercent: 110, duration: 1.1, stagger: 0.06 })
@@ -120,11 +135,7 @@ export function LandingMotion() {
             { y: 24, opacity: 0, duration: 0.9, stagger: 0.1 },
             0.35,
           )
-          .from(
-            all("[data-hero-card]", hero),
-            { y: 120, opacity: 0, duration: 1.4, stagger: 0.08 },
-            0.45,
-          );
+          .from(cards, { y: 120, opacity: 0, duration: 1.4, stagger: 0.08 }, 0.45);
         if (waiting) {
           window.addEventListener(INTRO_DONE, () => heroIn.play(), { once: true });
         }
@@ -149,28 +160,28 @@ export function LandingMotion() {
         if (hero?.contains(group) || past(group)) return;
         gsap.from(all("[data-word]", group), {
           yPercent: 110,
-          duration: 1.1,
+          duration: 0.6,
           ease: OUT,
-          stagger: 0.06,
-          scrollTrigger: { trigger: group, start: "top 85%", once: true },
+          stagger: 0.04,
+          scrollTrigger: { trigger: group, start: REVEAL_START, once: true },
         });
       });
 
       all("[data-reveal]").forEach((el) => {
         if (past(el)) return;
         gsap.from(el, {
-          y: 30,
+          y: 16,
           opacity: 0,
-          duration: 1.1,
+          duration: REVEAL_S,
           ease: OUT,
           clearProps: "transform,opacity",
-          scrollTrigger: { trigger: el, start: "top 85%", once: true },
+          scrollTrigger: { trigger: el, start: REVEAL_START, once: true },
         });
       });
 
       // The coin image opens once, in time, when it comes into view.
       all("[data-clip]").forEach((el) => {
-        if (past(el)) return;
+        if (coarse || past(el)) return;
         gsap.fromTo(
           el,
           { clipPath: "inset(14% 14% 14% 14% round 24px)" },
@@ -187,7 +198,7 @@ export function LandingMotion() {
       // Pillars rise from their base once, in time rather than tied to the scroll, so they do not
       // follow a fast flick. A clip-path reveal keeps their corners and fill undistorted.
       const pillars = all("[data-grow]");
-      if (pillars.length && !past(pillars[0])) {
+      if (!coarse && pillars.length && !past(pillars[0])) {
         gsap.fromTo(
           pillars,
           { clipPath: "inset(100% 0% 0% 0%)" },
@@ -208,7 +219,7 @@ export function LandingMotion() {
 
       // The hire path draws itself once, in time, when its section comes into view.
       all<SVGSVGElement>("[data-draw]").forEach((svg) => {
-        if (!shown(svg)) return;
+        if (coarse || !shown(svg)) return;
         const section = svg.closest("section") ?? svg;
         if (past(section)) return;
         gsap.fromTo(
