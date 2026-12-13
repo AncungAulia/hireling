@@ -37,7 +37,7 @@ export interface Auditor {
 
 // Short form of the security checklist in docs/gno-notes.md section 11.
 export const SECURITY_CHECKLIST = [
-  "1. Auth must use cur.Previous().Address(), never an address or pkgPath parameter. Check IsCurrent() on any realm value received from a caller.",
+  "1. Auth must use cur.Previous().Address(), never an address or pkgPath parameter. Check IsCurrent() on any realm value received from a caller as an extra argument. A crossing function's own cur realm parameter needs no IsCurrent() check: the runtime makes it, so it is always current.",
   '2. Payment guard: cur.Previous().IsUserCall() plus unsafe.OriginSend().AmountOf("ugnot"), not IsUser().',
   "3. Never return pointers to internal state (slices, maps, *avl.Tree, struct pointers); return values or primitives.",
   "4. Do not call caller-supplied callbacks or interfaces while holding the realm's authority.",
