@@ -296,7 +296,12 @@
 /* Landing motion (see src/modules/landing/motion/LandingMotion.tsx). */
 @media (prefers-reduced-motion: no-preference) {
   .motion-pending [data-hero] [data-word],
-  .motion-pending [data-hero-in],
+  .motion-pending [data-hero-in] {
+    opacity: 0;
+  }
+}
+/* On touch screens the hero cards show on load, so the largest image is not held back (#132). */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
   .motion-pending [data-hero-card] {
     opacity: 0;
   }

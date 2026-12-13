@@ -15,9 +15,10 @@ const FRAMES = 48;
  * Switches between dark (default) and light. Both icons are in the markup and CSS shows the right
  * one from data-theme, so the server and the first browser render match.
  *
- * Where the browser has View Transitions and motion is allowed, the new theme fills the screen rib
- * by rib (the same 16.36 px ribs as the flutes), starting at the button. Otherwise it switches at
- * once.
+ * Where the browser has View Transitions, motion is allowed and the pointer is fine, the new theme
+ * fills the screen rib by rib (the same 16.36 px ribs as the flutes), starting at the button.
+ * Otherwise it switches at once: on a touch screen the page snapshot and the clip-path wipe took
+ * about a second (#132).
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -27,7 +28,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     const root = document.documentElement;
     if (
       typeof document.startViewTransition !== "function" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      matchMedia("(pointer: coarse)").matches
     ) {
       setTheme(next);
       return;
