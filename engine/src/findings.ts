@@ -25,7 +25,7 @@ export function truncateUtf8(s: string, maxBytes: number): string {
 
 // Model output is untrusted text that ends up on a public page: flatten it to one
 // plain line with no Markdown links, URLs or HTML.
-function clean(s: string): string {
+export function clean(s: string): string {
   return s
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]*>/g, "")

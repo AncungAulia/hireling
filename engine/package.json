@@ -6,6 +6,7 @@
   "scripts": {
     "test": "bun test",
     "start": "bun run src/main.ts",
+    "start:explainer": "bun --env-file=.env.explainer run src/main.ts",
     "typecheck": "bunx tsc --noEmit"
   },
   "devDependencies": {

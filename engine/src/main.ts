@@ -3,8 +3,9 @@ import { Attempts, FileAttemptStore } from "./backoff";
 import type { HirelingChain } from "./chain";
 import { loadConfig, type Config } from "./config";
 import { MAX_RESULT_BYTES } from "./findings";
+import { ExplainReviewer } from "./explain";
 import { GnoChain, type ChainLimits } from "./gnoChain";
-import { OpenAICompatReviewer } from "./llm";
+import { OpenAICompatReviewer, type Reviewer } from "./llm";
 import { ACCEPT_WINDOW_S, Runner, type Logger } from "./runner";
 import { fetchSource, type QFile } from "./source";
 
@@ -27,11 +28,13 @@ export function buildRunner(deps: {
     reasoningEffort: cfg.llmReasoningEffort,
     fetch: deps.fetch,
   });
-  const reviewer = new AuditReviewer({
+  // AGENT_SKILL picks the task (#123). Both read the brief and the source the same way.
+  const task = {
     llm,
-    fetchSource: (realmPath) => fetchSource(realmPath, deps.qfile),
+    fetchSource: (realmPath: string) => fetchSource(realmPath, deps.qfile),
     maxResultBytes: deps.limits.maxResultBytes,
-  });
+  };
+  const reviewer: Reviewer = cfg.agentSkill === "explain" ? new ExplainReviewer(task) : new AuditReviewer(task);
   return new Runner({
     chain: deps.chain,
     reviewer,
@@ -68,7 +71,7 @@ async function main(): Promise<void> {
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 
-  log.info("started", { realm: cfg.realm, address: await chain.agentAddress() });
+  log.info("started", { realm: cfg.realm, skill: cfg.agentSkill, address: await chain.agentAddress() });
   await runner.run(cfg.pollIntervalMs, ac.signal);
   log.info("stopped");
 }
