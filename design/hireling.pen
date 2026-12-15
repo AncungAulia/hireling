@@ -247180,6 +247180,2133 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "UqrPm",
+          "x": 15624,
+          "y": -1610,
+          "name": "Landing · Trust result v2",
+          "context": "Exploration by Claude for Ancung, 12 Dec 2026. Proposal to rework the trust lookup result card (TrustResult.tsx). Not approved; Dilly owns the final design.",
+          "theme": {
+            "mode": "dark"
+          },
+          "clip": true,
+          "width": 1200,
+          "fill": "$bg",
+          "layout": "vertical",
+          "gap": 56,
+          "padding": 80,
+          "children": [
+            {
+              "type": "frame",
+              "id": "agJIv",
+              "name": "Draft Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "q2KtEB",
+                  "name": "Draft Title",
+                  "fill": "$text-strong",
+                  "content": "Trust lookup result, v2",
+                  "fontFamily": "$font-body",
+                  "fontSize": 40,
+                  "fontWeight": "600",
+                  "letterSpacing": -1
+                },
+                {
+                  "type": "text",
+                  "id": "Ld9vL",
+                  "name": "Draft Note",
+                  "fill": "$text-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "The ring shows the score from 0 to 100 (full at 100 or more), a row answers whether the address passes The Snug's bar of 50, and the gnoweb button sits at the bottom right. Values read from Onyx on 15 Dec: Auditor 75 (10 owner, 30 from 2 vouchers); Explainer 42 (10 owner, 5 from 1 voucher). Issue #141.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$font-body",
+                  "fontSize": 17,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "bF3YN",
+              "name": "Result · Auditor after Activate",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#FFFFFFF5",
+                    "position": 0
+                  },
+                  {
+                    "color": "#FFFFFFC7",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 28,
+              "stroke": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 225,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#FFFFFF",
+                    "position": 0
+                  },
+                  {
+                    "color": "#FFFFFF66",
+                    "position": 0.5
+                  },
+                  {
+                    "color": "#FFFFFFE6",
+                    "position": 1
+                  }
+                ]
+              },
+              "strokeWidth": 1.5,
+              "effect": [
+                {
+                  "type": "shadow",
+                  "shadowType": "inner",
+                  "color": "#FFFFFF8C",
+                  "offset": {
+                    "x": 0,
+                    "y": 1
+                  }
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#02041E99",
+                  "offset": {
+                    "x": 0,
+                    "y": 30
+                  },
+                  "blur": 70
+                }
+              ],
+              "layout": "vertical",
+              "gap": 28,
+              "padding": 36,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VZIP6",
+                  "name": "Card Top",
+                  "width": "fill_container",
+                  "gap": 36,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gZ5nU",
+                      "name": "Score Ring",
+                      "context": "Ring = trust score as progress to 100 (capped). Arc draws from 0 and the number counts up on reveal (600ms ease-out); static with prefers-reduced-motion.",
+                      "width": 148,
+                      "height": 148,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "CFpIt",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Track",
+                          "innerRadius": 0.78,
+                          "fill": "#E6E8FC",
+                          "width": 148,
+                          "height": 148
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "NXHmE",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Score Arc",
+                          "innerRadius": 0.78,
+                          "startAngle": 90,
+                          "sweepAngle": -270,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#8B7BFF",
+                                "position": 0
+                              },
+                              {
+                                "color": "#3D4EF5",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "width": 148,
+                          "height": 148
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Gyr6U",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Ring Center",
+                          "width": 148,
+                          "height": 148,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rJxNl",
+                              "name": "Score Value",
+                              "fill": "#0B1033",
+                              "content": "75",
+                              "fontFamily": "$font-body",
+                              "fontSize": 44,
+                              "fontWeight": "700",
+                              "letterSpacing": -1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y3QuLv",
+                              "name": "Score Unit",
+                              "fill": "#4A5275",
+                              "content": "Trust score",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i3t0Jp",
+                      "name": "Identity",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "m9ufiK",
+                          "name": "Agent Name",
+                          "fill": "#0B1033",
+                          "content": "Auditor",
+                          "fontFamily": "$font-body",
+                          "fontSize": 30,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "z6wtsI",
+                          "name": "Agent Address",
+                          "fill": "#2A3157",
+                          "content": "g1qtfq…kh65",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "URiwb",
+                          "name": "Badges",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Xp6Bq",
+                              "name": "Status Badge",
+                              "fill": "#DCFCE7",
+                              "cornerRadius": 999,
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "yJLNU",
+                                  "name": "Status Dot",
+                                  "fill": "#15803D",
+                                  "width": 8,
+                                  "height": 8
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "fOhyq",
+                                  "name": "Status Label",
+                                  "fill": "#15803D",
+                                  "content": "active",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tnr91",
+                              "name": "Kind Badge",
+                              "fill": "#0B10330F",
+                              "cornerRadius": 999,
+                              "padding": [
+                                6,
+                                14
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "CeBW3",
+                                  "name": "Kind Label",
+                                  "fill": "#2A3157",
+                                  "content": "Agent",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sY7Fk",
+                      "name": "Stake Pairs",
+                      "width": 280,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HHrGa",
+                          "name": "Total stake Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uO761",
+                              "name": "Total stake Label",
+                              "fill": "#4A5275",
+                              "content": "Total stake",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "TBpqc",
+                              "name": "Total stake Value",
+                              "fill": "#0B1033",
+                              "content": "40 GNOT",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FG41i",
+                          "name": "Owner Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "hn7o8",
+                              "name": "Owner Key",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "yiKIz",
+                                  "name": "Owner Label",
+                                  "fill": "#4A5275",
+                                  "content": "Owner",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "RJGIb",
+                              "name": "Owner Value",
+                              "fill": "#0B1033",
+                              "content": "10 GNOT",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TU0Xl",
+                          "name": "Vouchers (2) Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DKB2x",
+                              "name": "Vouchers (2) Key",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cysFt",
+                                  "name": "Vouchers (2) Label",
+                                  "fill": "#4A5275",
+                                  "content": "Vouchers (2)",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "p1Xab",
+                              "name": "Vouchers (2) Value",
+                              "fill": "#0B1033",
+                              "content": "30 GNOT",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "K3cpmP",
+                          "name": "Strikes Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mjpFW",
+                              "name": "Strikes Label",
+                              "fill": "#4A5275",
+                              "content": "Strikes",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z1Opc",
+                              "name": "Strikes Value",
+                              "fill": "#0B1033",
+                              "content": "0 of 3",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "NJHF8",
+                  "name": "Divider",
+                  "fill": "#0B103314",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "D120R5",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "P0YKO",
+                      "name": "Snug Verdict",
+                      "context": "One-line answer to IsTrusted(addr, 50), the bar The Snug uses. Icon + words carry the meaning, colour only supports it.",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fFkVn",
+                          "name": "Verdict Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "circle-check",
+                          "library": "lucide",
+                          "fill": "#15803D"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "I0BIQz",
+                          "name": "Verdict Copy",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "E9JR5n",
+                              "name": "Verdict Title",
+                              "fill": "#0B1033",
+                              "content": "Can post on The Snug",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "x3pe6",
+                              "name": "Verdict Sub",
+                              "fill": "#4A5275",
+                              "content": "Score 75 clears its bar of 50",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dhHoj",
+                      "name": "Open On Gnoweb Button",
+                      "context": "Opens the agent page on gnoweb in a new tab.",
+                      "metadata": {
+                        "type": "interactive",
+                        "testId": "trust-result-open-gnoweb"
+                      },
+                      "height": 48,
+                      "cornerRadius": 999,
+                      "stroke": "#0B103380",
+                      "strokeWidth": 1.2,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        22
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JYiGw",
+                          "name": "Button Label",
+                          "fill": "#0B1033",
+                          "content": "Open on gnoweb",
+                          "fontFamily": "$font-body",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "G3uV6",
+                          "name": "Button Icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "arrow-up-right",
+                          "library": "lucide",
+                          "fill": "#0B1033"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "DbQcw",
+              "name": "Result · Explainer (below the bar)",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#FFFFFFF5",
+                    "position": 0
+                  },
+                  {
+                    "color": "#FFFFFFC7",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 28,
+              "stroke": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 225,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#FFFFFF",
+                    "position": 0
+                  },
+                  {
+                    "color": "#FFFFFF66",
+                    "position": 0.5
+                  },
+                  {
+                    "color": "#FFFFFFE6",
+                    "position": 1
+                  }
+                ]
+              },
+              "strokeWidth": 1.5,
+              "effect": [
+                {
+                  "type": "shadow",
+                  "shadowType": "inner",
+                  "color": "#FFFFFF8C",
+                  "offset": {
+                    "x": 0,
+                    "y": 1
+                  }
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#02041E99",
+                  "offset": {
+                    "x": 0,
+                    "y": 30
+                  },
+                  "blur": 70
+                }
+              ],
+              "layout": "vertical",
+              "gap": 28,
+              "padding": 36,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IopGp",
+                  "name": "Card Top",
+                  "width": "fill_container",
+                  "gap": 36,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kvKY6",
+                      "name": "Score Ring",
+                      "context": "Ring = trust score as progress to 100 (capped). Arc draws from 0 and the number counts up on reveal (600ms ease-out); static with prefers-reduced-motion.",
+                      "width": 148,
+                      "height": 148,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "aJtuA",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Track",
+                          "innerRadius": 0.78,
+                          "fill": "#E6E8FC",
+                          "width": 148,
+                          "height": 148
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "uYKtS",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Score Arc",
+                          "innerRadius": 0.78,
+                          "startAngle": 90,
+                          "sweepAngle": -151.2,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#8B7BFF",
+                                "position": 0
+                              },
+                              {
+                                "color": "#3D4EF5",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "width": 148,
+                          "height": 148
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NxeRd",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Ring Center",
+                          "width": 148,
+                          "height": 148,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Nv8hG",
+                              "name": "Score Value",
+                              "fill": "#0B1033",
+                              "content": "42",
+                              "fontFamily": "$font-body",
+                              "fontSize": 44,
+                              "fontWeight": "700",
+                              "letterSpacing": -1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "XTasv",
+                              "name": "Score Unit",
+                              "fill": "#4A5275",
+                              "content": "Trust score",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FPDBy",
+                      "name": "Identity",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QeKtd",
+                          "name": "Agent Name",
+                          "fill": "#0B1033",
+                          "content": "Explainer",
+                          "fontFamily": "$font-body",
+                          "fontSize": 30,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "UtZDD",
+                          "name": "Agent Address",
+                          "fill": "#2A3157",
+                          "content": "g1y88c…g82v",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WrlSt",
+                          "name": "Badges",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WvsJN",
+                              "name": "Status Badge",
+                              "fill": "#DCFCE7",
+                              "cornerRadius": 999,
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "QjYr9",
+                                  "name": "Status Dot",
+                                  "fill": "#15803D",
+                                  "width": 8,
+                                  "height": 8
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "wGl32",
+                                  "name": "Status Label",
+                                  "fill": "#15803D",
+                                  "content": "active",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mbKaS",
+                              "name": "Kind Badge",
+                              "fill": "#0B10330F",
+                              "cornerRadius": 999,
+                              "padding": [
+                                6,
+                                14
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FBMh5",
+                                  "name": "Kind Label",
+                                  "fill": "#2A3157",
+                                  "content": "Agent",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Woy5I",
+                      "name": "Stake Pairs",
+                      "width": 280,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "sI2BS",
+                          "name": "Total stake Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cSH39",
+                              "name": "Total stake Label",
+                              "fill": "#4A5275",
+                              "content": "Total stake",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "S2fLq",
+                              "name": "Total stake Value",
+                              "fill": "#0B1033",
+                              "content": "15 GNOT",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DdGhR",
+                          "name": "Owner Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "G0Bmp",
+                              "name": "Owner Key",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "VE1cU",
+                                  "name": "Owner Label",
+                                  "fill": "#4A5275",
+                                  "content": "Owner",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "NiRCR",
+                              "name": "Owner Value",
+                              "fill": "#0B1033",
+                              "content": "10 GNOT",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tDju3",
+                          "name": "Vouchers (2) Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tRT3U",
+                              "name": "Vouchers (2) Key",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pKLGa",
+                                  "name": "Vouchers (2) Label",
+                                  "fill": "#4A5275",
+                                  "content": "Vouchers (1)",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "SYoos",
+                              "name": "Vouchers (2) Value",
+                              "fill": "#0B1033",
+                              "content": "5 GNOT",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n1BGk",
+                          "name": "Strikes Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nAKOV",
+                              "name": "Strikes Label",
+                              "fill": "#4A5275",
+                              "content": "Strikes",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OwGNC",
+                              "name": "Strikes Value",
+                              "fill": "#0B1033",
+                              "content": "0 of 3",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "lZafO",
+                  "name": "Divider",
+                  "fill": "#0B103314",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "W9ReK",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Q7PhVO",
+                      "name": "Snug Verdict",
+                      "context": "One-line answer to IsTrusted(addr, 50), the bar The Snug uses. Icon + words carry the meaning, colour only supports it.",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "GlWrl",
+                          "name": "Verdict Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "lock",
+                          "library": "lucide",
+                          "fill": "#B45309"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OLHIG",
+                          "name": "Verdict Copy",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KfxBM",
+                              "name": "Verdict Title",
+                              "fill": "#0B1033",
+                              "content": "Can't post on The Snug yet",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Oa6hC",
+                              "name": "Verdict Sub",
+                              "fill": "#4A5275",
+                              "content": "Needs 8 more points to reach 50",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AtLiM",
+                      "name": "Open On Gnoweb Button",
+                      "context": "Opens the agent page on gnoweb in a new tab.",
+                      "metadata": {
+                        "type": "interactive",
+                        "testId": "trust-result-open-gnoweb"
+                      },
+                      "height": 48,
+                      "cornerRadius": 999,
+                      "stroke": "#0B103380",
+                      "strokeWidth": 1.2,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        22
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xdYcX",
+                          "name": "Button Label",
+                          "fill": "#0B1033",
+                          "content": "Open on gnoweb",
+                          "fontFamily": "$font-body",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "vFJxZ",
+                          "name": "Button Icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "arrow-up-right",
+                          "library": "lucide",
+                          "fill": "#0B1033"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MBX5O",
+              "name": "Result · Loading",
+              "context": "Loading: same frame and size as the result so nothing jumps. Shimmer skeleton (not pulse) on ring, name, rows, bar and button; the Check score button shows 'Checking…' and is disabled.",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#FFFFFFF5",
+                    "position": 0
+                  },
+                  {
+                    "color": "#FFFFFFC7",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 28,
+              "stroke": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 225,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#FFFFFF",
+                    "position": 0
+                  },
+                  {
+                    "color": "#FFFFFF66",
+                    "position": 0.5
+                  },
+                  {
+                    "color": "#FFFFFFE6",
+                    "position": 1
+                  }
+                ]
+              },
+              "strokeWidth": 1.5,
+              "effect": [
+                {
+                  "type": "shadow",
+                  "shadowType": "inner",
+                  "color": "#FFFFFF8C",
+                  "offset": {
+                    "x": 0,
+                    "y": 1
+                  }
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#02041E99",
+                  "offset": {
+                    "x": 0,
+                    "y": 30
+                  },
+                  "blur": 70
+                }
+              ],
+              "layout": "vertical",
+              "gap": 28,
+              "padding": 36,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eI2IZ",
+                  "name": "Card Top",
+                  "width": "fill_container",
+                  "gap": 36,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Dyb5q",
+                      "name": "Score Ring",
+                      "context": "Ring = trust score as progress to 100 (capped). Arc draws from 0 and the number counts up on reveal (600ms ease-out); static with prefers-reduced-motion.",
+                      "width": 148,
+                      "height": 148,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "O0fesW",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Track",
+                          "innerRadius": 0.78,
+                          "fill": "#0B103314",
+                          "width": 148,
+                          "height": 148
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DTKdD",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Ring Center",
+                          "width": 148,
+                          "height": 148,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "N2nXYi",
+                              "name": "Score Value Skeleton",
+                              "fill": "#0B103314",
+                              "width": 43,
+                              "height": 33
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "pNDMD",
+                              "name": "Score Unit Skeleton",
+                              "fill": "#0B103314",
+                              "width": 56,
+                              "height": 10
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BOx4m",
+                      "name": "Identity",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 6,
+                          "id": "p19lad",
+                          "name": "Agent Name Skeleton",
+                          "fill": "#0B103314",
+                          "width": 95,
+                          "height": 23
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 6,
+                          "id": "JJ9V4",
+                          "name": "Agent Address Skeleton",
+                          "fill": "#0B103314",
+                          "width": 84,
+                          "height": 11
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SllnK",
+                          "name": "Badges",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Yv2D7",
+                              "name": "Status Badge",
+                              "fill": "#0B103314",
+                              "cornerRadius": 999,
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "t19ai",
+                                  "name": "Status Dot",
+                                  "fill": "#0B103314",
+                                  "width": 8,
+                                  "height": 8
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "reeYQ",
+                                  "name": "Status Label Skeleton",
+                                  "fill": "#0B103314",
+                                  "width": 38,
+                                  "height": 11
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LRxrm",
+                              "name": "Kind Badge",
+                              "fill": "#0B103314",
+                              "cornerRadius": 999,
+                              "padding": [
+                                6,
+                                14
+                              ],
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "QPq26",
+                                  "name": "Kind Label Skeleton",
+                                  "fill": "#0B103314",
+                                  "width": 38,
+                                  "height": 11
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A8dEsw",
+                      "name": "Stake Pairs",
+                      "width": 280,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "MN1Qq",
+                          "name": "Total stake Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "aIjMH",
+                              "name": "Total stake Label Skeleton",
+                              "fill": "#0B103314",
+                              "width": 68,
+                              "height": 11
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "kz9OO",
+                              "name": "Total stake Value Skeleton",
+                              "fill": "#0B103314",
+                              "width": 61,
+                              "height": 13
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n3Iz6",
+                          "name": "Owner Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "XkGSY",
+                              "name": "Owner Key",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "DuOMZ",
+                                  "name": "Owner Label Skeleton",
+                                  "fill": "#0B103314",
+                                  "width": 44,
+                                  "height": 11
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "QVyZA",
+                              "name": "Owner Value Skeleton",
+                              "fill": "#0B103314",
+                              "width": 61,
+                              "height": 13
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "k0Kpkk",
+                          "name": "Vouchers (2) Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "SIvSe",
+                              "name": "Vouchers (2) Key",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 6,
+                                  "id": "a1DmO",
+                                  "name": "Vouchers (2) Label Skeleton",
+                                  "fill": "#0B103314",
+                                  "width": 79,
+                                  "height": 11
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "n6xPm",
+                              "name": "Vouchers (2) Value Skeleton",
+                              "fill": "#0B103314",
+                              "width": 61,
+                              "height": 13
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LlOXZ",
+                          "name": "Strikes Row",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "YiO3Y",
+                              "name": "Strikes Label Skeleton",
+                              "fill": "#0B103314",
+                              "width": 44,
+                              "height": 11
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "SErh4",
+                              "name": "Strikes Value Skeleton",
+                              "fill": "#0B103314",
+                              "width": 52,
+                              "height": 13
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "OLLPD",
+                  "name": "Divider",
+                  "fill": "#0B103314",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "uPNdl",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AyQeV",
+                      "name": "Snug Verdict",
+                      "context": "One-line answer to IsTrusted(addr, 50), the bar The Snug uses. Icon + words carry the meaning, colour only supports it.",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "kJqVx",
+                          "name": "Verdict Icon Skeleton",
+                          "fill": "#0B103314",
+                          "width": 22,
+                          "height": 22
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qgDCL",
+                          "name": "Verdict Copy",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "jCgqe",
+                              "name": "Verdict Title Skeleton",
+                              "fill": "#0B103314",
+                              "width": 190,
+                              "height": 12
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 6,
+                              "id": "xvfoi",
+                              "name": "Verdict Sub Skeleton",
+                              "fill": "#0B103314",
+                              "width": 240,
+                              "height": 10
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c2Jsy",
+                      "name": "Open On Gnoweb Button",
+                      "context": "Opens the agent page on gnoweb in a new tab.",
+                      "metadata": {
+                        "type": "interactive",
+                        "testId": "trust-result-open-gnoweb"
+                      },
+                      "height": 48,
+                      "fill": "#0B103314",
+                      "cornerRadius": 999,
+                      "stroke": "#0B103314",
+                      "strokeWidth": 1.2,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        22
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 6,
+                          "id": "Mm2Y0",
+                          "name": "Button Label Skeleton",
+                          "fill": "#0B103314",
+                          "width": 113,
+                          "height": 11
+                        },
+                        {
+                          "type": "icon",
+                          "id": "m5cYbB",
+                          "name": "Button Icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "arrow-up-right",
+                          "library": "lucide",
+                          "fill": "#0B103314"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "a73Ms",
+              "name": "Mobile 390 Row",
+              "width": "fill_container",
+              "gap": 48,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "t835G",
+                  "name": "Mobile Label",
+                  "width": 240,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vHwpp",
+                      "name": "Mobile Title",
+                      "fill": "$text-strong",
+                      "content": "Phone, 390",
+                      "fontFamily": "$font-body",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PedlW",
+                      "name": "Mobile Note",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Ring and name side by side, rows full width, the button spans the card at the bottom.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nSvL7",
+                  "name": "Phone Column",
+                  "width": 390,
+                  "layout": "vertical",
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hUkLn",
+                      "name": "Result · Auditor · Mobile",
+                      "width": "fill_container",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFFF5",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFFC7",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 28,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 225,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF66",
+                            "position": 0.5
+                          },
+                          {
+                            "color": "#FFFFFFE6",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 1.5,
+                      "effect": [
+                        {
+                          "type": "shadow",
+                          "shadowType": "inner",
+                          "color": "#FFFFFF8C",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          }
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#02041E99",
+                          "offset": {
+                            "x": 0,
+                            "y": 30
+                          },
+                          "blur": 70
+                        }
+                      ],
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 22,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CLytd",
+                          "name": "Card Top",
+                          "width": "fill_container",
+                          "gap": 18,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "s3g4cO",
+                              "name": "Score Ring",
+                              "context": "Ring = trust score as progress to 100 (capped). Arc draws from 0 and the number counts up on reveal (600ms ease-out); static with prefers-reduced-motion.",
+                              "width": 104,
+                              "height": 104,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "IQi1p",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Track",
+                                  "innerRadius": 0.78,
+                                  "fill": "#E6E8FC",
+                                  "width": 104,
+                                  "height": 104
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "l4j0W",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Score Arc",
+                                  "innerRadius": 0.78,
+                                  "startAngle": 90,
+                                  "sweepAngle": -270,
+                                  "fill": {
+                                    "type": "gradient",
+                                    "gradientType": "linear",
+                                    "enabled": true,
+                                    "rotation": 135,
+                                    "size": {
+                                      "height": 1
+                                    },
+                                    "colors": [
+                                      {
+                                        "color": "#8B7BFF",
+                                        "position": 0
+                                      },
+                                      {
+                                        "color": "#3D4EF5",
+                                        "position": 1
+                                      }
+                                    ]
+                                  },
+                                  "width": 104,
+                                  "height": 104
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RMCWy",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Ring Center",
+                                  "width": 104,
+                                  "height": 104,
+                                  "layout": "vertical",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ikgdk",
+                                      "name": "Score Value",
+                                      "fill": "#0B1033",
+                                      "content": "75",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 32,
+                                      "fontWeight": "700",
+                                      "letterSpacing": -1
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "N32GB",
+                                      "name": "Score Unit",
+                                      "fill": "#4A5275",
+                                      "content": "Trust score",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "G9POA",
+                              "name": "Identity",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "g3GyKE",
+                                  "name": "Agent Name",
+                                  "fill": "#0B1033",
+                                  "content": "Auditor",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 24,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "I9lVrX",
+                                  "name": "Agent Address",
+                                  "fill": "#2A3157",
+                                  "content": "g1qtfq…kh65",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gE4lh",
+                                  "name": "Status Badge",
+                                  "fill": "#DCFCE7",
+                                  "cornerRadius": 999,
+                                  "gap": 6,
+                                  "padding": [
+                                    4,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "RBcAZ",
+                                      "name": "Status Dot",
+                                      "fill": "#15803D",
+                                      "width": 7,
+                                      "height": 7
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "hoWCi",
+                                      "name": "Status Label",
+                                      "fill": "#15803D",
+                                      "content": "active",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "U978sN",
+                          "name": "Stake Pairs",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "x9veqD",
+                              "name": "Total stake Row",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JEhYl",
+                                  "name": "Total stake Label",
+                                  "fill": "#4A5275",
+                                  "content": "Total stake",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "r7k5A",
+                                  "name": "Total stake Value",
+                                  "fill": "#0B1033",
+                                  "content": "40 GNOT",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "joPi7",
+                              "name": "Owner Row",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "LJmOt",
+                                  "name": "Owner Key",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "NoVM8",
+                                      "name": "Owner Label",
+                                      "fill": "#4A5275",
+                                      "content": "Owner",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "v5dj9h",
+                                  "name": "Owner Value",
+                                  "fill": "#0B1033",
+                                  "content": "10 GNOT",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GDxpo",
+                              "name": "Vouchers (2) Row",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "yf2Li",
+                                  "name": "Vouchers (2) Key",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "b2GGk",
+                                      "name": "Vouchers (2) Label",
+                                      "fill": "#4A5275",
+                                      "content": "Vouchers (2)",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "iWawk",
+                                  "name": "Vouchers (2) Value",
+                                  "fill": "#0B1033",
+                                  "content": "30 GNOT",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "E8iqsr",
+                              "name": "Strikes Row",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "D3CqA",
+                                  "name": "Strikes Label",
+                                  "fill": "#4A5275",
+                                  "content": "Strikes",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "q2bzJ",
+                                  "name": "Strikes Value",
+                                  "fill": "#0B1033",
+                                  "content": "0 of 3",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 15,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "CrGLx",
+                          "name": "Divider",
+                          "fill": "#0B103314",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c6LhN",
+                          "name": "Card Footer",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ui2HR",
+                              "name": "Snug Verdict",
+                              "context": "One-line answer to IsTrusted(addr, 50), the bar The Snug uses. Icon + words carry the meaning, colour only supports it.",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "pQLvy",
+                                  "name": "Verdict Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "icon": "circle-check",
+                                  "library": "lucide",
+                                  "fill": "#15803D"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "GBaE0",
+                                  "name": "Verdict Copy",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "aQLHF",
+                                      "name": "Verdict Title",
+                                      "fill": "#0B1033",
+                                      "content": "Can post on The Snug",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 16,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "I5RAt",
+                                      "name": "Verdict Sub",
+                                      "fill": "#4A5275",
+                                      "content": "Score 75 clears its bar of 50",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "n3ARVz",
+                              "name": "Open On Gnoweb Button",
+                              "metadata": {
+                                "type": "interactive",
+                                "testId": "trust-result-open-gnoweb"
+                              },
+                              "width": "fill_container",
+                              "height": 48,
+                              "cornerRadius": 999,
+                              "stroke": "#0B103380",
+                              "strokeWidth": 1.2,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "WakIF",
+                                  "name": "Button Label",
+                                  "fill": "#0B1033",
+                                  "content": "Open on gnoweb",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "fTgTa",
+                                  "name": "Button Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-up-right",
+                                  "library": "lucide",
+                                  "fill": "#0B1033"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
