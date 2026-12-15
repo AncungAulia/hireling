@@ -80,8 +80,8 @@ describe("loadConfig: gas, deposits, backoff and state", () => {
       gasWanted: 15_000_000n,
       gasFeeMarginPct: 50,
       gasFeeMaxUgnot: 100_000n,
-      acceptMaxDepositUgnot: 200_000n,
-      deliverMaxDepositUgnot: 400_000n,
+      acceptMaxDepositUgnot: 400_000n,
+      deliverMaxDepositUgnot: 600_000n,
       simulate: true,
     });
     expect(c.backoff).toEqual({ baseS: 30, maxS: 600 });
