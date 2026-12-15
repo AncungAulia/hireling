@@ -6,7 +6,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatAddress, formatGnot, formatNumber } from "@/lib/format";
 import { agentUrl, realmUrl } from "@/lib/gnoweb";
-import { EASE_OUT } from "@/lib/motion";
 import { cn, linkProps } from "@/lib/utils";
 import type { Profile } from "../schemas/profile.schema";
 import { ringPercent, snugVerdict, STRIKE_LIMIT } from "./verdict";
@@ -37,7 +36,11 @@ const CARD =
 const INK_SOFT = "text-[#4a5275]";
 const BONE = "bg-[#0b1033]/8";
 
-/** Count-up and arc draw on reveal, about 600 ms. Static with reduced motion. */
+/**
+ * Arc draw and count-up on reveal, 600 ms. One rAF clock and one curve drive both, so the number
+ * and the arc stay together; both are DOM writes, no re-render per frame. Static with reduced
+ * motion.
+ */
 function useReveal(score: number) {
   const arcRef = useRef<SVGCircleElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
@@ -47,21 +50,21 @@ function useReveal(score: number) {
     if (!arc || !number) return;
     if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
     const target = ringPercent(score);
-    arc.style.transition = "none";
-    arc.style.strokeDasharray = "0 100";
-    number.textContent = "0";
-    void arc.getBoundingClientRect();
-    arc.style.transition = `stroke-dasharray 600ms cubic-bezier(${EASE_OUT})`;
-    arc.style.strokeDasharray = `${target} 100`;
-    const start = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      const t = Math.min((now - start) / 600, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
+    const draw = (eased: number) => {
+      arc.style.strokeDasharray = `${target * eased} 100`;
       number.textContent = String(Math.round(score * eased));
+    };
+    draw(0);
+    let start: number | undefined;
+    let frame = requestAnimationFrame(function tick(now) {
+      start ??= now;
+      const t = Math.min((now - start) / 600, 1);
+      draw(1 - Math.pow(1 - t, 3));
       if (t < 1) frame = requestAnimationFrame(tick);
     });
     return () => {
       cancelAnimationFrame(frame);
+      arc.style.strokeDasharray = `${target} 100`;
       number.textContent = String(score);
     };
   }, [score]);
@@ -77,8 +80,10 @@ function ScoreRing({ score }: { score: number }) {
       <svg viewBox="0 0 148 148" className="size-full -rotate-90" aria-hidden>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#8b7bff" />
-            <stop offset="1" stopColor="#3d4ef5" />
+            {/* The svg is rotated -90deg, which rotates the gradient too: blue first puts lavender
+                at the top right and blue at the bottom left on screen, as in the design. */}
+            <stop offset="0" stopColor="#3d4ef5" />
+            <stop offset="1" stopColor="#8b7bff" />
           </linearGradient>
         </defs>
         <circle cx="74" cy="74" r="65.86" fill="none" stroke="#e6e8fc" strokeWidth="16.28" />
@@ -139,7 +144,7 @@ function FoundCard({ profile }: { profile: Profile }) {
                 <span className="size-2 rounded-full bg-current" aria-hidden />
                 {profile.status}
               </span>
-              <span className="rounded-full bg-[#0b1033]/6 px-3.5 py-1.5 text-sm font-semibold text-[#2a3157] capitalize">
+              <span className="hidden rounded-full bg-[#0b1033]/6 px-3.5 py-1.5 text-sm font-semibold text-[#2a3157] capitalize md:inline-block">
                 {profile.kind}
               </span>
             </div>
