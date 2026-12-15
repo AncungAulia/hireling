@@ -143,6 +143,31 @@ describe("GnoChain reads", () => {
 });
 
 describe("GnoChain writes", () => {
+  // Format from keeper.go:2529 at gno fc79041 (Onyx), wrapped as "storage deposit processing encountered one or more errors: ...".
+  const depositErr = (n: number) =>
+    new Error(`storage deposit processing encountered one or more errors: not enough deposit to cover the storage usage: requires ${n}ugnot for ${n / 100} bytes`);
+
+  test("AcceptJob over the deposit cap names ACCEPT_MAX_DEPOSIT_UGNOT", async () => {
+    const s = setup();
+    s.state.callError = depositErr(450_000);
+    const err = (await s.chain.acceptJob(5n).catch((e: Error) => e)) as Error;
+    expect(err.message).toBe("chain: AcceptJob failed: storage deposit 450000 ugnot is above the cap 400000 ugnot; raise ACCEPT_MAX_DEPOSIT_UGNOT");
+  });
+
+  test("Deliver over the deposit cap names DELIVER_MAX_DEPOSIT_UGNOT", async () => {
+    const s = setup();
+    s.state.callError = depositErr(650_000);
+    const err = (await s.chain.deliver(5n, "r").catch((e: Error) => e)) as Error;
+    expect(err.message).toBe("chain: Deliver failed: storage deposit 650000 ugnot is above the cap 600000 ugnot; raise DELIVER_MAX_DEPOSIT_UGNOT");
+  });
+
+  test("a non-deposit error keeps the plain message", async () => {
+    const s = setup();
+    s.state.callError = new Error("out of gas");
+    const err = (await s.chain.acceptJob(5n).catch((e: Error) => e)) as Error;
+    expect(err.message).toBe("chain: AcceptJob failed: out of gas");
+  });
+
   test("acceptJob and deliver call the realm and wait for commit, returning the hash", async () => {
     const s = setup();
     expect(await s.chain.acceptJob(5n)).toBe("HASH123");
@@ -217,8 +242,8 @@ describe("GnoChain: gas, fee and deposit policy", () => {
     await s.chain.deliver(5n, "r");
     expect(s.calls[0]!.fee).toEqual({ gas_wanted: 15_000_000n, gas_fee: "22500ugnot" });
     expect(s.calls[1]!.fee).toEqual({ gas_wanted: 15_000_000n, gas_fee: "22500ugnot" });
-    expect(s.calls[0]!.maxDeposit).toEqual(new Map([["ugnot", 200_000]]));
-    expect(s.calls[1]!.maxDeposit).toEqual(new Map([["ugnot", 400_000]]));
+    expect(s.calls[0]!.maxDeposit).toEqual(new Map([["ugnot", 400_000]]));
+    expect(s.calls[1]!.maxDeposit).toEqual(new Map([["ugnot", 600_000]]));
   });
 
   test("the fee follows a changed gas price", async () => {
@@ -267,8 +292,8 @@ describe("GnoChain: gas, fee and deposit policy", () => {
 
   test("requiredBalance covers both fees and both max deposits, plus a 25% margin", async () => {
     const s = setup();
-    // (2 * 22,500 + 200,000 + 400,000) * 1.25
-    expect(await s.chain.requiredBalance()).toBe(806_250n);
+    // (2 * 22,500 + 400,000 + 600,000) * 1.25
+    expect(await s.chain.requiredBalance()).toBe(1_306_250n);
   });
 });
 

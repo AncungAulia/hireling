@@ -1,3 +1,5 @@
+import { DEFAULT_ACCEPT_MAX_DEPOSIT_UGNOT, DEFAULT_DELIVER_MAX_DEPOSIT_UGNOT } from "./gnoChain";
+
 export type ReasoningEffort = "low" | "medium" | "high";
 
 /** What the agent does with a brief (#123): `audit` (Auditor) or `explain` (Explainer). */
@@ -108,8 +110,8 @@ export function loadConfig(env: Env): Config {
       gasWanted: BigInt(int(env, "GAS_WANTED", 15_000_000, 1)),
       gasFeeMarginPct: int(env, "GAS_FEE_MARGIN_PCT", 50),
       gasFeeMaxUgnot: BigInt(int(env, "GAS_FEE_MAX_UGNOT", 100_000, 1)),
-      acceptMaxDepositUgnot: BigInt(int(env, "ACCEPT_MAX_DEPOSIT_UGNOT", 200_000)),
-      deliverMaxDepositUgnot: BigInt(int(env, "DELIVER_MAX_DEPOSIT_UGNOT", 400_000)),
+      acceptMaxDepositUgnot: BigInt(int(env, "ACCEPT_MAX_DEPOSIT_UGNOT", Number(DEFAULT_ACCEPT_MAX_DEPOSIT_UGNOT))),
+      deliverMaxDepositUgnot: BigInt(int(env, "DELIVER_MAX_DEPOSIT_UGNOT", Number(DEFAULT_DELIVER_MAX_DEPOSIT_UGNOT))),
       simulate: rawSim !== "false",
     },
     backoff: { baseS, maxS },

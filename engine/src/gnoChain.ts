@@ -65,20 +65,24 @@ export interface TxPolicy {
   gasFeeMarginPct: number;
   /** Hard maximum of the gas fee. A computed fee above it is not sent. */
   gasFeeMaxUgnot: bigint;
-  /** `maxDeposit` of AcceptJob (measured about 0.106 GNOT). */
+  /** `maxDeposit` of AcceptJob. Needed 205,800 ugnot on Onyx on 15 Dec (#147); see DEFAULT_ACCEPT_MAX_DEPOSIT_UGNOT. */
   acceptMaxDepositUgnot: bigint;
-  /** `maxDeposit` of Deliver (4 KB result measured about 0.204 GNOT). */
+  /** `maxDeposit` of Deliver (a 4 KB result needs about 204,000 ugnot or more); see DEFAULT_DELIVER_MAX_DEPOSIT_UGNOT. */
   deliverMaxDepositUgnot: bigint;
   /** Dry-run every call before sending it. */
   simulate: boolean;
 }
 
+/** Storage deposit caps (ugnot). The deposit grows with the data a tx stores; AcceptJob needed 205,800 on Onyx on 15 Dec (#147). Same values on mainnet. */
+export const DEFAULT_ACCEPT_MAX_DEPOSIT_UGNOT = 400_000n;
+export const DEFAULT_DELIVER_MAX_DEPOSIT_UGNOT = 600_000n;
+
 export const DEFAULT_TX_POLICY: TxPolicy = {
   gasWanted: 15_000_000n,
   gasFeeMarginPct: 50,
   gasFeeMaxUgnot: 100_000n,
-  acceptMaxDepositUgnot: 200_000n,
-  deliverMaxDepositUgnot: 400_000n,
+  acceptMaxDepositUgnot: DEFAULT_ACCEPT_MAX_DEPOSIT_UGNOT,
+  deliverMaxDepositUgnot: DEFAULT_DELIVER_MAX_DEPOSIT_UGNOT,
   simulate: true,
 };
 
@@ -288,6 +292,12 @@ export class GnoChain implements HirelingChain {
       const raw = this.redact(err instanceof Error ? err.message : String(err));
       const reason = /hireling: [^\n"\\]{0,200}/.exec(raw)?.[0];
       if (reason) throw new Error(`chain: ${method} failed: ${reason.trim()}`);
+      // Chain text: keeper.go:2529 at gno fc79041 (Onyx): "not enough deposit to cover the storage usage: requires 205800ugnot for ...".
+      const need = /not enough deposit to cover the storage usage: requires (\d+)ugnot/.exec(raw)?.[1];
+      const capVar = method === "AcceptJob" ? "ACCEPT_MAX_DEPOSIT_UGNOT" : method === "Deliver" ? "DELIVER_MAX_DEPOSIT_UGNOT" : undefined;
+      if (need && capVar) {
+        throw new Error(`chain: ${method} failed: storage deposit ${need} ugnot is above the cap ${maxDepositUgnot} ugnot; raise ${capVar}`);
+      }
       throw new Error(`chain: ${method} failed: ${raw.replace(/\s+/g, " ").slice(0, 200)}`);
     }
   }
