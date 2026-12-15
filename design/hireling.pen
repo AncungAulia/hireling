@@ -32011,7 +32011,7 @@
                   "type": "frame",
                   "id": "PigXL",
                   "x": 120,
-                  "y": 350,
+                  "y": 306,
                   "name": "Legend",
                   "width": 300,
                   "fill": {
@@ -32261,6 +32261,87 @@
                               "name": "Note",
                               "fill": "#DCE2FA",
                               "content": "Counts after 3 days",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J1lGx5",
+                      "name": "Legend Warming up",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nMOC7",
+                          "name": "Symbol",
+                          "width": 30,
+                          "height": 24,
+                          "gap": 3,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "x1JVtu",
+                              "name": "Warming up dot",
+                              "opacity": 0.8,
+                              "fill": "#8FA2FF",
+                              "width": 8,
+                              "height": 8
+                            },
+                            {
+                              "type": "path",
+                              "id": "zPJa0",
+                              "name": "Warming up dash",
+                              "geometry": "M0 1h14",
+                              "viewBox": [
+                                0,
+                                0,
+                                14,
+                                2
+                              ],
+                              "width": 14,
+                              "height": 2,
+                              "stroke": "#8FA2FF",
+                              "strokeWidth": 2,
+                              "strokeDash": [
+                                3,
+                                3
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cHE1N",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hc5De",
+                              "name": "Name",
+                              "fill": "#FFFFFF",
+                              "content": "Warming up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uQxTQ",
+                              "name": "Note",
+                              "fill": "#DCE2FA",
+                              "content": "Not counted yet",
                               "fontFamily": "$font-body",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -32758,6 +32839,74 @@
                       },
                       "strokeWidth": 4,
                       "strokeLinecap": "round"
+                    },
+                    {
+                      "type": "path",
+                      "id": "CtSxM",
+                      "x": 1270,
+                      "y": 250,
+                      "name": "Edge glow warming up",
+                      "geometry": "M0 0l80 110",
+                      "viewBox": [
+                        0,
+                        0,
+                        80,
+                        110
+                      ],
+                      "width": 80,
+                      "height": 110,
+                      "stroke": "#3FE0FF4D",
+                      "strokeWidth": 10,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ],
+                      "effect": {
+                        "type": "blur",
+                        "radius": 6
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "Ap50K",
+                      "x": 1270,
+                      "y": 250,
+                      "name": "Edge warming up",
+                      "geometry": "M0 0l80 110",
+                      "viewBox": [
+                        0,
+                        0,
+                        80,
+                        110
+                      ],
+                      "width": 80,
+                      "height": 110,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#4A5BFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#3FE0FF",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 4,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ]
                     },
                     {
                       "type": "ellipse",
@@ -33694,8 +33843,8 @@
                     {
                       "type": "ellipse",
                       "id": "NuHBh",
-                      "x": 1299.5,
-                      "y": 390.5,
+                      "x": 1395,
+                      "y": 300,
                       "name": "Particle",
                       "fill": "#8FA2FF33",
                       "width": 5,
@@ -33808,6 +33957,136 @@
                       "height": 96,
                       "stroke": "#8FA2FF26",
                       "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "vt405",
+                      "x": 1330,
+                      "y": 340,
+                      "name": "Voucher C glow",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF4D",
+                      "width": 40,
+                      "height": 40,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 10
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "XZgKK",
+                      "x": 1337,
+                      "y": 347,
+                      "name": "Voucher C coin",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF",
+                      "width": 26,
+                      "height": 26
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HEUTB",
+                      "x": 1250,
+                      "y": 386,
+                      "name": "Chip Voucher C",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF29",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF0D",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 10,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 225,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFFCC",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF1A",
+                            "position": 0.5
+                          },
+                          {
+                            "color": "#FFFFFF66",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 1,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "inner",
+                          "color": "#FFFFFF8C",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          }
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#02041E8C",
+                          "offset": {
+                            "x": 0,
+                            "y": 20
+                          },
+                          "blur": 50
+                        }
+                      ],
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UdXYJ",
+                          "name": "Name",
+                          "fill": "#FFFFFF",
+                          "content": "Voucher",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "u6oIU",
+                          "name": "Detail",
+                          "fill": "#DCE2FA",
+                          "content": "g1lgpd…2p5a, warming up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -74713,7 +74992,7 @@
                   "type": "frame",
                   "id": "vq1tU",
                   "x": 120,
-                  "y": 350,
+                  "y": 306,
                   "name": "Legend",
                   "width": 300,
                   "fill": {
@@ -74965,6 +75244,87 @@
                               "name": "Note",
                               "fill": "#4A5275",
                               "content": "Counts after 3 days",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b4h1Us",
+                      "name": "Legend Warming up",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kw3jR",
+                          "name": "Symbol",
+                          "width": 30,
+                          "height": 24,
+                          "gap": 3,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "BvFW9",
+                              "name": "Warming up dot",
+                              "opacity": 0.8,
+                              "fill": "#8FA2FF",
+                              "width": 8,
+                              "height": 8
+                            },
+                            {
+                              "type": "path",
+                              "id": "WwDl2",
+                              "name": "Warming up dash",
+                              "geometry": "M0 1h14",
+                              "viewBox": [
+                                0,
+                                0,
+                                14,
+                                2
+                              ],
+                              "width": 14,
+                              "height": 2,
+                              "stroke": "#8FA2FF",
+                              "strokeWidth": 2,
+                              "strokeDash": [
+                                3,
+                                3
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KnVE9",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kkcGJ",
+                              "name": "Name",
+                              "fill": "#0B1033",
+                              "content": "Warming up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "H7MWq4",
+                              "name": "Note",
+                              "fill": "#4A5275",
+                              "content": "Not counted yet",
                               "fontFamily": "$font-body",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -75462,6 +75822,74 @@
                       },
                       "strokeWidth": 4,
                       "strokeLinecap": "round"
+                    },
+                    {
+                      "type": "path",
+                      "id": "A70pv",
+                      "x": 1270,
+                      "y": 250,
+                      "name": "Edge glow warming up",
+                      "geometry": "M0 0l80 110",
+                      "viewBox": [
+                        0,
+                        0,
+                        80,
+                        110
+                      ],
+                      "width": 80,
+                      "height": 110,
+                      "stroke": "#3FE0FF33",
+                      "strokeWidth": 10,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ],
+                      "effect": {
+                        "type": "blur",
+                        "radius": 6
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "yt2A4",
+                      "x": 1270,
+                      "y": 250,
+                      "name": "Edge warming up",
+                      "geometry": "M0 0l80 110",
+                      "viewBox": [
+                        0,
+                        0,
+                        80,
+                        110
+                      ],
+                      "width": 80,
+                      "height": 110,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#4A5BFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#3FE0FF",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 4,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ]
                     },
                     {
                       "type": "ellipse",
@@ -76514,6 +76942,136 @@
                       "height": 96,
                       "stroke": "#4A5BFF26",
                       "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "YdJiz",
+                      "x": 1330,
+                      "y": 340,
+                      "name": "Voucher C glow",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF33",
+                      "width": 40,
+                      "height": 40,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 10
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "nZxCP",
+                      "x": 1337,
+                      "y": 347,
+                      "name": "Voucher C coin",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF",
+                      "width": 26,
+                      "height": 26
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O9gqz",
+                      "x": 1250,
+                      "y": 386,
+                      "name": "Chip Voucher C",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFFB3",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF59",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 10,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 225,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF4D",
+                            "position": 0.5
+                          },
+                          {
+                            "color": "#FFFFFFCC",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 1,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "inner",
+                          "color": "#FFFFFFE6",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          }
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#2233D91F",
+                          "offset": {
+                            "x": 0,
+                            "y": 24
+                          },
+                          "blur": 60
+                        }
+                      ],
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v8QhIo",
+                          "name": "Name",
+                          "fill": "#0B1033",
+                          "content": "Voucher",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XA4oP",
+                          "name": "Detail",
+                          "fill": "#4A5275",
+                          "content": "g1lgpd…2p5a, warming up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -115506,6 +116064,74 @@
                       "strokeLinecap": "round"
                     },
                     {
+                      "type": "path",
+                      "id": "QtnvC",
+                      "x": 645,
+                      "y": 90,
+                      "name": "Edge glow warming up",
+                      "geometry": "M0 0l35 85",
+                      "viewBox": [
+                        0,
+                        0,
+                        35,
+                        85
+                      ],
+                      "width": 35,
+                      "height": 85,
+                      "stroke": "#3FE0FF4D",
+                      "strokeWidth": 10,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ],
+                      "effect": {
+                        "type": "blur",
+                        "radius": 6
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "QAhl3",
+                      "x": 645,
+                      "y": 90,
+                      "name": "Edge warming up",
+                      "geometry": "M0 0l35 85",
+                      "viewBox": [
+                        0,
+                        0,
+                        35,
+                        85
+                      ],
+                      "width": 35,
+                      "height": 85,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#4A5BFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#3FE0FF",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 4,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ]
+                    },
+                    {
                       "type": "ellipse",
                       "id": "shsIB",
                       "x": 274.55,
@@ -116544,6 +117170,136 @@
                       "height": 91.19999999999999,
                       "stroke": "#8FA2FF26",
                       "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "DvNye",
+                      "x": 661,
+                      "y": 156,
+                      "name": "Voucher C glow",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF4D",
+                      "width": 38,
+                      "height": 38,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 10
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "a8Iz8Y",
+                      "x": 668,
+                      "y": 163,
+                      "name": "Voucher C coin",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF",
+                      "width": 24,
+                      "height": 24
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v1PWtB",
+                      "x": 578,
+                      "y": 196,
+                      "name": "Chip Voucher C",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF29",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF0D",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 10,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 225,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFFCC",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF1A",
+                            "position": 0.5
+                          },
+                          {
+                            "color": "#FFFFFF66",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 1,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "inner",
+                          "color": "#FFFFFF8C",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          }
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#02041E8C",
+                          "offset": {
+                            "x": 0,
+                            "y": 20
+                          },
+                          "blur": 50
+                        }
+                      ],
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bqYE2",
+                          "name": "Name",
+                          "fill": "#FFFFFF",
+                          "content": "Voucher",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "c4tvi",
+                          "name": "Detail",
+                          "fill": "#DCE2FA",
+                          "content": "g1lgpd…2p5a, warming up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -116806,6 +117562,87 @@
                                   "name": "Note",
                                   "fill": "#DCE2FA",
                                   "content": "Counts after 3 days",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ikd3h",
+                          "name": "Legend Warming up",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vpXaR",
+                              "name": "Symbol",
+                              "width": 30,
+                              "height": 24,
+                              "gap": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "JwTDF",
+                                  "name": "Warming up dot",
+                                  "opacity": 0.8,
+                                  "fill": "#8FA2FF",
+                                  "width": 8,
+                                  "height": 8
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "cckr0",
+                                  "name": "Warming up dash",
+                                  "geometry": "M0 1h14",
+                                  "viewBox": [
+                                    0,
+                                    0,
+                                    14,
+                                    2
+                                  ],
+                                  "width": 14,
+                                  "height": 2,
+                                  "stroke": "#8FA2FF",
+                                  "strokeWidth": 2,
+                                  "strokeDash": [
+                                    3,
+                                    3
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AKChI",
+                              "name": "Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "T8f2C",
+                                  "name": "Name",
+                                  "fill": "#FFFFFF",
+                                  "content": "Warming up",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ztYWh",
+                                  "name": "Note",
+                                  "fill": "#DCE2FA",
+                                  "content": "Not counted yet",
                                   "fontFamily": "$font-body",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -138700,6 +139537,74 @@
                       "strokeLinecap": "round"
                     },
                     {
+                      "type": "path",
+                      "id": "etbSr",
+                      "x": 328.5,
+                      "y": 82.5,
+                      "name": "Edge glow warming up",
+                      "geometry": "M0 0l7.5 82.5",
+                      "viewBox": [
+                        0,
+                        0,
+                        7.5,
+                        82.5
+                      ],
+                      "width": 7.5,
+                      "height": 82.5,
+                      "stroke": "#3FE0FF4D",
+                      "strokeWidth": 10,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ],
+                      "effect": {
+                        "type": "blur",
+                        "radius": 6
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "D89FP",
+                      "x": 328.5,
+                      "y": 82.5,
+                      "name": "Edge warming up",
+                      "geometry": "M0 0l7.5 82.5",
+                      "viewBox": [
+                        0,
+                        0,
+                        7.5,
+                        82.5
+                      ],
+                      "width": 7.5,
+                      "height": 82.5,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#4A5BFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#3FE0FF",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 4,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ]
+                    },
+                    {
                       "type": "ellipse",
                       "id": "u0bRw",
                       "x": 56.2,
@@ -139258,6 +140163,32 @@
                       "height": 64.32000000000001,
                       "stroke": "#8FA2FF26",
                       "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "BeWZW",
+                      "x": 319,
+                      "y": 148,
+                      "name": "Voucher C glow",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF4D",
+                      "width": 34,
+                      "height": 34,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 10
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "ReHtU",
+                      "x": 326,
+                      "y": 155,
+                      "name": "Voucher C coin",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF",
+                      "width": 20,
+                      "height": 20
                     }
                   ]
                 },
@@ -139513,6 +140444,87 @@
                               "name": "Note",
                               "fill": "#DCE2FA",
                               "content": "Counts after 3 days",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YCSpe",
+                      "name": "Legend Warming up",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L0NX95",
+                          "name": "Symbol",
+                          "width": 30,
+                          "height": 24,
+                          "gap": 3,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "qneUY",
+                              "name": "Warming up dot",
+                              "opacity": 0.8,
+                              "fill": "#8FA2FF",
+                              "width": 8,
+                              "height": 8
+                            },
+                            {
+                              "type": "path",
+                              "id": "aWM3C",
+                              "name": "Warming up dash",
+                              "geometry": "M0 1h14",
+                              "viewBox": [
+                                0,
+                                0,
+                                14,
+                                2
+                              ],
+                              "width": 14,
+                              "height": 2,
+                              "stroke": "#8FA2FF",
+                              "strokeWidth": 2,
+                              "strokeDash": [
+                                3,
+                                3
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O4zlN",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "N98UAN",
+                              "name": "Name",
+                              "fill": "#FFFFFF",
+                              "content": "Warming up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "g3aCO",
+                              "name": "Note",
+                              "fill": "#DCE2FA",
+                              "content": "Not counted yet",
                               "fontFamily": "$font-body",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -146119,7 +147131,7 @@
                                   "id": "BLTNE",
                                   "name": "Score",
                                   "fill": "#FFFFFF",
-                                  "content": "200",
+                                  "content": "300",
                                   "lineHeight": 1.4,
                                   "textAlign": "right",
                                   "fontFamily": "$font-mono",
@@ -146135,7 +147147,7 @@
                               "fill": "#DCE2FA",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "400 GNOT, 0 vouchers counted",
+                              "content": "400 GNOT, 5 vouchers counted",
                               "lineHeight": 1.4,
                               "fontFamily": "$font-mono",
                               "fontSize": 13,
@@ -159996,6 +161008,74 @@
                       "strokeLinecap": "round"
                     },
                     {
+                      "type": "path",
+                      "id": "xMPOx",
+                      "x": 645,
+                      "y": 90,
+                      "name": "Edge glow warming up",
+                      "geometry": "M0 0l35 85",
+                      "viewBox": [
+                        0,
+                        0,
+                        35,
+                        85
+                      ],
+                      "width": 35,
+                      "height": 85,
+                      "stroke": "#3FE0FF33",
+                      "strokeWidth": 10,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ],
+                      "effect": {
+                        "type": "blur",
+                        "radius": 6
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "JbrwM",
+                      "x": 645,
+                      "y": 90,
+                      "name": "Edge warming up",
+                      "geometry": "M0 0l35 85",
+                      "viewBox": [
+                        0,
+                        0,
+                        35,
+                        85
+                      ],
+                      "width": 35,
+                      "height": 85,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#4A5BFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#3FE0FF",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 4,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ]
+                    },
+                    {
                       "type": "ellipse",
                       "id": "IzQTi",
                       "x": 274.55,
@@ -161036,6 +162116,136 @@
                       "height": 91.19999999999999,
                       "stroke": "#4A5BFF26",
                       "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "WV7zb",
+                      "x": 661,
+                      "y": 156,
+                      "name": "Voucher C glow",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF33",
+                      "width": 38,
+                      "height": 38,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 10
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "ddTOj",
+                      "x": 668,
+                      "y": 163,
+                      "name": "Voucher C coin",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF",
+                      "width": 24,
+                      "height": 24
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Na12K",
+                      "x": 578,
+                      "y": 196,
+                      "name": "Chip Voucher C",
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 180,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFFB3",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF59",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "cornerRadius": 10,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 225,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#FFFFFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#FFFFFF4D",
+                            "position": 0.5
+                          },
+                          {
+                            "color": "#FFFFFFCC",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 1,
+                      "effect": [
+                        {
+                          "type": "background_blur",
+                          "radius": 40
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "inner",
+                          "color": "#FFFFFFE6",
+                          "offset": {
+                            "x": 0,
+                            "y": 1
+                          }
+                        },
+                        {
+                          "type": "shadow",
+                          "shadowType": "outer",
+                          "color": "#2233D91F",
+                          "offset": {
+                            "x": 0,
+                            "y": 24
+                          },
+                          "blur": 60
+                        }
+                      ],
+                      "layout": "vertical",
+                      "gap": 2,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Vcr8U",
+                          "name": "Name",
+                          "fill": "#0B1033",
+                          "content": "Voucher",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "h51eS",
+                          "name": "Detail",
+                          "fill": "#4A5275",
+                          "content": "g1lgpd…2p5a, warming up",
+                          "fontFamily": "$font-body",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -161300,6 +162510,87 @@
                                   "name": "Note",
                                   "fill": "#4A5275",
                                   "content": "Counts after 3 days",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bjYqx",
+                          "name": "Legend Warming up",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "e0U1tu",
+                              "name": "Symbol",
+                              "width": 30,
+                              "height": 24,
+                              "gap": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "NbhkM",
+                                  "name": "Warming up dot",
+                                  "opacity": 0.8,
+                                  "fill": "#8FA2FF",
+                                  "width": 8,
+                                  "height": 8
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "Zs5Ji",
+                                  "name": "Warming up dash",
+                                  "geometry": "M0 1h14",
+                                  "viewBox": [
+                                    0,
+                                    0,
+                                    14,
+                                    2
+                                  ],
+                                  "width": 14,
+                                  "height": 2,
+                                  "stroke": "#8FA2FF",
+                                  "strokeWidth": 2,
+                                  "strokeDash": [
+                                    3,
+                                    3
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "H1e1T0",
+                              "name": "Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 1,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "WK66R",
+                                  "name": "Name",
+                                  "fill": "#0B1033",
+                                  "content": "Warming up",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "t9zPv",
+                                  "name": "Note",
+                                  "fill": "#4A5275",
+                                  "content": "Not counted yet",
                                   "fontFamily": "$font-body",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -184457,6 +185748,74 @@
                       "strokeLinecap": "round"
                     },
                     {
+                      "type": "path",
+                      "id": "BoSCb",
+                      "x": 328.5,
+                      "y": 82.5,
+                      "name": "Edge glow warming up",
+                      "geometry": "M0 0l7.5 82.5",
+                      "viewBox": [
+                        0,
+                        0,
+                        7.5,
+                        82.5
+                      ],
+                      "width": 7.5,
+                      "height": 82.5,
+                      "stroke": "#3FE0FF33",
+                      "strokeWidth": 10,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ],
+                      "effect": {
+                        "type": "blur",
+                        "radius": 6
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "SDndR",
+                      "x": 328.5,
+                      "y": 82.5,
+                      "name": "Edge warming up",
+                      "geometry": "M0 0l7.5 82.5",
+                      "viewBox": [
+                        0,
+                        0,
+                        7.5,
+                        82.5
+                      ],
+                      "width": 7.5,
+                      "height": 82.5,
+                      "stroke": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#4A5BFF",
+                            "position": 0
+                          },
+                          {
+                            "color": "#3FE0FF",
+                            "position": 1
+                          }
+                        ]
+                      },
+                      "strokeWidth": 4,
+                      "strokeLinecap": "round",
+                      "strokeDash": [
+                        6,
+                        6
+                      ]
+                    },
+                    {
                       "type": "ellipse",
                       "id": "fKEfr",
                       "x": 56.2,
@@ -185017,6 +186376,32 @@
                       "height": 64.32000000000001,
                       "stroke": "#4A5BFF26",
                       "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "O94Zi",
+                      "x": 319,
+                      "y": 148,
+                      "name": "Voucher C glow",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF33",
+                      "width": 34,
+                      "height": 34,
+                      "effect": {
+                        "type": "blur",
+                        "radius": 10
+                      }
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "GwXox",
+                      "x": 326,
+                      "y": 155,
+                      "name": "Voucher C coin",
+                      "opacity": 0.7,
+                      "fill": "#8FA2FF",
+                      "width": 20,
+                      "height": 20
                     }
                   ]
                 },
@@ -185274,6 +186659,87 @@
                               "name": "Note",
                               "fill": "#4A5275",
                               "content": "Counts after 3 days",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MlhqU",
+                      "name": "Legend Warming up",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hVG6k",
+                          "name": "Symbol",
+                          "width": 30,
+                          "height": 24,
+                          "gap": 3,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "RTPjM",
+                              "name": "Warming up dot",
+                              "opacity": 0.8,
+                              "fill": "#8FA2FF",
+                              "width": 8,
+                              "height": 8
+                            },
+                            {
+                              "type": "path",
+                              "id": "JGVET",
+                              "name": "Warming up dash",
+                              "geometry": "M0 1h14",
+                              "viewBox": [
+                                0,
+                                0,
+                                14,
+                                2
+                              ],
+                              "width": 14,
+                              "height": 2,
+                              "stroke": "#8FA2FF",
+                              "strokeWidth": 2,
+                              "strokeDash": [
+                                3,
+                                3
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XC2nP",
+                          "name": "Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uUVhG",
+                              "name": "Name",
+                              "fill": "#0B1033",
+                              "content": "Warming up",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "aO3RE",
+                              "name": "Note",
+                              "fill": "#4A5275",
+                              "content": "Not counted yet",
                               "fontFamily": "$font-body",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -192328,7 +193794,7 @@
                                   "id": "MXPKM",
                                   "name": "Score",
                                   "fill": "#0B1033",
-                                  "content": "200",
+                                  "content": "300",
                                   "lineHeight": 1.4,
                                   "textAlign": "right",
                                   "fontFamily": "$font-mono",
@@ -192344,7 +193810,7 @@
                               "fill": "#2A3157",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "400 GNOT, 0 vouchers counted",
+                              "content": "400 GNOT, 5 vouchers counted",
                               "lineHeight": 1.4,
                               "fontFamily": "$font-mono",
                               "fontSize": 13,
@@ -245832,6 +247298,16 @@
               ]
             }
           ]
+        },
+        {
+          "type": "note",
+          "id": "nPCaR",
+          "x": 2504,
+          "y": 4299,
+          "name": "Code note Trust travels",
+          "width": 240,
+          "height": 260,
+          "content": "Code note (Trust travels): the voucher list is fixed text (no read function for vouches). g1lgpd…2p5a → Explainer is drawn dashed (warming up) while Explainer's diverseVouchers from ProfileJSON is below 2. Once it reaches 2 (after Activate, ~18 Dec) draw it solid like the others. Scores and stake stay live from ProfileJSON."
         }
       ]
     }
