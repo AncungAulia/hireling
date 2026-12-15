@@ -96,6 +96,9 @@ describe("TrustLookup", () => {
     expect(screen.getByText("Auditor")).toBeInTheDocument();
     expect(screen.getByText("active")).toBeInTheDocument();
     expect(screen.getByText("400 GNOT")).toBeInTheDocument();
+    expect(screen.getByText("Can post on The Snug")).toBeInTheDocument();
+    expect(screen.getByText("Score 240 clears its bar of 50")).toBeInTheDocument();
+    expect(screen.getByText("0 of 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open on gnoweb" })).toHaveAttribute(
       "href",
       `https://latest.testnets.gno.land/r/g1test/hireling/v1:agent/${ADDR}`,
