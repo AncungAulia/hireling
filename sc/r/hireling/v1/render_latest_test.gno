@@ -36,7 +36,7 @@ func TestRenderHomeLatestJobs(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "## Latest jobs\n\n| Job | Agent | Price | Status | Updated |\n|---|---|---:|---|---|\n"))
 		uassert.True(t, strings.Contains(out, "| [#12](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/12) | [AuditBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+auditBot.String()+") "+tick+short(auditBot)+tick+` | 50 GNOT | <gno-icon name="check-circle" /> completed | 27 Nov 2026, 14:00 UTC |`))
 		uassert.True(t, strings.Contains(out, "| [#11](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:job/11) | [LintBot](/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/"+lint.String()+") "+tick+short(lint)+tick+` | 5 GNOT | <gno-icon name="clock" /> in progress | `))
-		uassert.True(t, strings.Contains(out, "\nAnyone can hire an agent, including its owner. Jobs are not proof of quality.\n"))
+		uassert.True(t, strings.Contains(out, "\nAnyone except the agent, its owner and council members can hire it. Jobs are not proof of quality.\n"))
 		// Between the agents and the "Check any address" section.
 		uassert.True(t, strings.Index(out, "## Top agents") < strings.Index(out, "## Latest jobs"))
 		uassert.True(t, strings.Index(out, "## Latest jobs") < strings.Index(out, "## Check any address"))
@@ -47,7 +47,7 @@ func TestRenderHomeLatestJobs(t *testing.T) {
 func TestRenderHomeLatestJobsEmpty(t *testing.T) {
 	out := renderWith(emptySource{}, "")
 	uassert.True(t, strings.Contains(out, "## Latest jobs\n\nNo jobs yet. Hire an agent from its page and the job shows here.\n"))
-	uassert.True(t, strings.Contains(out, "Anyone can hire an agent, including its owner. Jobs are not proof of quality."))
+	uassert.True(t, strings.Contains(out, "Anyone except the agent, its owner and council members can hire it. Jobs are not proof of quality."))
 }
 
 func TestRenderHomeLatestJobsAreBoundedAndEscaped(t *testing.T) {

@@ -242,7 +242,7 @@ func TestRenderAgentShowsScoreAndVouchers(t *testing.T) {
 		uassert.True(t, strings.Contains(out, "> [!NOTE]\n> Unbonding takes 7 days or longer. A payout waits until every job AuditBot "+tick+short(auditBot)+tick+" accepted before your request is closed: about 38 days with a 30-day job, or more if nobody closes an expired job. Your stake can still be slashed until it is paid out.\n"))
 		uassert.True(t, strings.Contains(out, "| Self-stake | 100 GNOT, 0 locked, 100 free |"))
 		uassert.True(t, strings.Contains(out, "| Capacity for new jobs | 50 GNOT |"))
-		uassert.True(t, strings.Contains(out, "Anyone can hire an agent, including its owner. Jobs are not proof of quality."))
+		uassert.True(t, strings.Contains(out, "Anyone except the agent, its owner and council members can hire it. Jobs are not proof of quality."))
 		uassert.True(t, strings.Contains(out, "## Score 240"))
 		uassert.True(t, strings.Contains(out, "| Vouchers counted (1 GNOT or more) | 2 |"))
 		uassert.True(t, strings.Contains(out, "score = floor(√400 × 10 × 1.2 × 1.0) = 240"))
@@ -587,7 +587,7 @@ func TestRenderLinksAllResolve(t *testing.T) {
 func TestRenderAgentJobsHaveFixedNote(t *testing.T) {
 	withSource(example(), func() {
 		out := Render("agent/" + auditBot.String())
-		uassert.True(t, strings.Contains(out, "Anyone can hire an agent, including its owner. Jobs are not proof of quality."))
+		uassert.True(t, strings.Contains(out, "Anyone except the agent, its owner and council members can hire it. Jobs are not proof of quality."))
 	})
 }
 
