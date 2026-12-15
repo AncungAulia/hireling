@@ -706,7 +706,7 @@ func statusLine(v profileView) string {
 	return kind + ", " + v.Status + "."
 }
 
-const jobsNote = "Anyone can hire an agent, including its owner. Jobs are not proof of quality."
+const jobsNote = "Anyone except the agent, its owner and council members can hire it. Jobs are not proof of quality."
 
 // slashText says who loses what after a guilty verdict (#26, #40).
 func slashText(p paramsView) string {
