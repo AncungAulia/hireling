@@ -21,7 +21,7 @@ This project wins over the skill wherever they disagree:
 
 ## Env vars (`apps/fe/.env.local`, never committed; names in `.env.example`)
 
-`NEXT_PUBLIC_GNO_RPC_URL`, `NEXT_PUBLIC_GNO_CHAIN_ID`, `NEXT_PUBLIC_HIRELING_REALM` (realm path of the deployed version, e.g. `gno.land/r/<ns>/hireling/v1`), `NEXT_PUBLIC_GNOWEB_URL`. Optional: `NEXT_PUBLIC_DEMO_AGENT`, the g1 address the lookup's "Try a demo agent" button checks (#99; the Auditor on Onyx). Empty hides the button; a malformed value stops the build. Read only through `src/lib/env.ts`, which fails on a missing value. The `v1` realm is deployed on Onyx (11 Dec, see `sc/CLAUDE.md`).
+`NEXT_PUBLIC_GNO_RPC_URL`, `NEXT_PUBLIC_GNO_CHAIN_ID`, `NEXT_PUBLIC_HIRELING_REALM` (realm path of the deployed version, e.g. `gno.land/r/<ns>/hireling/v1`), `NEXT_PUBLIC_GNOWEB_URL`. Optional: `NEXT_PUBLIC_DEMO_AGENT`, the g1 address the lookup's "Try a demo agent" button checks (#99; the Auditor on Onyx). The landing's Collateral section reads the same address (#124). Empty hides the button and makes Collateral show its error state; a malformed value stops the build. Read only through `src/lib/env.ts`, which fails on a missing value. The `v1` realm is deployed on Onyx (11 Dec, see `sc/CLAUDE.md`).
 
 ## Commands
 
@@ -44,6 +44,7 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 - UI profile (language, theme, number and date format, glossary): `docs/ui-profile.md` in this folder, not in `/docs/` (that is Ancung's folder).
 - Design tokens: `src/app/tokens.css` is a byte-for-byte copy of `design/tokens.css` (pinned by `src/app/tokens.test.ts`). Change the variable in `design/hireling.pen` first, then the CSS, then copy. The shadcn variable names are mapped onto these tokens in `src/app/globals.css`.
 - Dark is the default theme; light applies under `[data-theme="light"]` (`next-themes`, attribute `data-theme`).
+- **Live figures on the landing (#124):** Why money reads `SolvencyJSON().held` and `TreasuryBalance()` (`src/modules/realm`), Collateral reads `ProfileJSON(NEXT_PUBLIC_DEMO_AGENT)`. Each shows skeletons while it reads and a "could not be read" card with Try again on failure (`ChainError` in `landing/components/layout.tsx`). Never a sample number. Trust travels still shows labelled Example figures until its design lands.
 - The site is a static export (`output: "export"`): no server code, no route handlers.
 - Routes: `/` (the landing) and the 404 page (`src/app/not-found.tsx` → `out/404.html`, design: the `404 ·` frames). Tab titles use the template `<page> | Hireling`.
 

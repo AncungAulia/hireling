@@ -25,6 +25,11 @@ export function formatGnot(ugnot: bigint): string {
   return `${negative ? "-" : ""}${whole}${fraction ? `.${fraction}` : ""} GNOT`;
 }
 
+/** 40_000_000n gives "40": formatGnot without the unit, for a figure whose label names it. */
+export function formatGnotAmount(ugnot: bigint): string {
+  return formatGnot(ugnot).replace(/ GNOT$/, "");
+}
+
 const GNOT_INPUT = /^(\d+)(?:\.(\d{1,6}))?$/;
 
 /** "0.1" gives 100000n. Returns null for anything that is not a plain amount with up to 6 decimals. */

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatAddress, formatDate, formatGnot, formatNumber, parseGnot } from "./format";
+import {
+  formatAddress,
+  formatDate,
+  formatGnot,
+  formatGnotAmount,
+  formatNumber,
+  parseGnot,
+} from "./format";
 
 describe("parseGnot", () => {
   it("parses plain amounts without floats", () => {
@@ -44,5 +51,13 @@ describe("formatAddress and formatNumber", () => {
 describe("formatDate", () => {
   it("prints Unix seconds in UTC and en-US", () => {
     expect(formatDate(0)).toBe("Jan 1, 1970, 12:00 AM UTC");
+  });
+});
+
+describe("formatGnotAmount", () => {
+  it("drops the unit and keeps grouping and decimals", () => {
+    expect(formatGnotAmount(40_000_000n)).toBe("40");
+    expect(formatGnotAmount(1_234_500_000n)).toBe("1,234.5");
+    expect(formatGnotAmount(0n)).toBe("0");
   });
 });

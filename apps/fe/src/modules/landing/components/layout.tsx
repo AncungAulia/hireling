@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { splitWords } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { FluteField } from "./FluteField";
@@ -48,6 +49,38 @@ export function ExampleTag({ className }: { className?: string }) {
     <span className={cn("text-[0.6875rem] font-semibold tracking-[0.6px] text-subtle", className)}>
       Example
     </span>
+  );
+}
+
+/**
+ * A live figure that could not be read (design: Landing · Live figures states, "Chain error"). The
+ * section says so and offers a retry; it never shows a sample number instead.
+ */
+export function ChainError({ onRetry, className }: { onRetry?: () => void; className?: string }) {
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex flex-col gap-4 rounded-[22px] border border-(--tile-line) bg-(--tile-bg) p-5 sm:flex-row sm:items-center md:rounded-[28px] md:p-6",
+        className,
+      )}
+    >
+      <span
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger/15 font-bold text-danger"
+        aria-hidden
+      >
+        !
+      </span>
+      <div className="flex flex-1 flex-col gap-0.5">
+        <p className="text-lg text-strong">These figures could not be read from the chain.</p>
+        <p className="text-sm text-body">Check your connection, then try again.</p>
+      </div>
+      {onRetry && (
+        <Button size="lg" onClick={onRetry} className="self-start sm:self-auto">
+          Try again
+        </Button>
+      )}
+    </div>
   );
 }
 
