@@ -52,7 +52,7 @@ A commit passes `bun run typecheck && bun run lint && bun run test && bun run bu
 
 GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/LandingMotion.tsx`. Sections opt in with data attributes (`data-words`, `data-reveal`, `data-clip`, `data-grow`, `data-draw`, `data-parallax`, `data-hero*`); the component explains each one. Pure maths (eases, reveal point, draw direction) lives in `src/lib/motion.ts` with tests.
 
-- Only `transform`, `opacity` and `clip-path` animate.
+- Only `transform`, `opacity` and `clip-path` animate, except the trust card's score ring, which writes `stroke-dasharray` (#141).
 - No `backdrop-filter` on section-sized layers (the flutes): it is re-run over the screen on every scroll frame (#119). Glass blur stays on small elements (cards, chips, the header pill).
 - Lenis runs first in the GSAP ticker (`gsap.ticker.add(tick, false, true)`), so it scrolls before GSAP writes the frame's transforms; the other order forces a style recalculation every frame (#119).
 - Eases: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering, `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for moving across. Never `ease-in`.
@@ -60,7 +60,7 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 - A block already past its trigger on load shows at once.
 - Hover effects (`.lift`) only for `(hover: hover) and (pointer: fine)`.
 - Headings render through `MaskWords`, which keeps an `sr-only` copy of the full sentence.
-- Important numbers do not count up.
+- Important numbers do not count up, except the trust card's score (#141), which counts up with its ring.
 - Every load starts at the top with no `#hash` (inline script in `src/app/layout.tsx`). In-page links (`#section`) scroll without writing the hash; links that leave the site open in a new tab (`linkProps` in `src/lib/utils.ts`). An address that names a section (`/#lookup`, used by the 404 page's header) skips the intro and jumps to that section.
 - The intro and the hero's motion-pending state apply only on `/`.
 - Check motion in a production build (`bun run build`, then serve `out/`), not in dev.
@@ -75,5 +75,6 @@ GSAP 3 (ScrollTrigger, CustomEase) and Lenis, in `src/modules/landing/motion/Lan
 | Hire path | Once | Draws itself (clip-path, 2.4 s, ease-out) |
 | Collateral pillars | Once | Rise from their base (clip-path, 1.6 s, staggered) |
 | Decorative glows and coins | Scrubbed | Parallax |
+| Trust card (`TrustResult.tsx`) | Each result | The score ring draws from 0 and the number counts up with it, 600 ms, ease-out cubic, one rAF loop writing the DOM (`useReveal`); static with reduced motion |
 | Theme switch | On click | The new theme fills the screen rib by rib (16.36 px ribs, each opening from its centre with ease-out), starting at the toggle, 900 ms. View Transitions plus a clip-path from `ribWipe` in `src/lib/motion.ts` (`ThemeToggle.tsx`); switches at once without View Transitions or with reduced motion |
 | Fluted glass (hero, sections, 404) | While the cursor moves | The ribs bow around the cursor and drag a little with its speed, then straighten once it rests. WebGL in `FluteField.tsx`; only with a fine pointer and motion allowed, otherwise the CSS ribs stay. Draws only while something changes and the field is on screen |
