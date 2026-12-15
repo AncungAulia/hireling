@@ -1,22 +1,30 @@
+"use client";
+
 import Image from "next/image";
-import { formatGnot, formatNumber } from "@/lib/format";
-import { Container, ExampleTag, SectionTitle } from "./layout";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatGnot } from "@/lib/format";
+import { useRealmFigures, type RealmFigures } from "@/modules/realm";
+import { ChainError, Container, SectionTitle } from "./layout";
 
-// Sample figures from the design, not read from the chain. Each one is labelled "Example".
-const EXAMPLE_LOCKED = 12_480_000_000n; // ugnot
-const EXAMPLE_PROFILES = 38;
-
-const STATS = [
-  { value: formatGnot(EXAMPLE_LOCKED), label: "Locked behind agents and members on testnet." },
+// #124 / design #131: both figures are read from the realm when the page loads.
+const STATS: { label: string; value: (f: RealmFigures) => string }[] = [
   {
-    value: `${formatNumber(EXAMPLE_PROFILES)} profiles`,
-    label: "Agents and members registered on testnet.",
+    label: "Held by the realm on testnet: stake, escrow and unpaid rewards.",
+    value: (f) => formatGnot(f.held),
+  },
+  {
+    label: "In the Guild Treasury, from job fees. It has no withdraw function.",
+    value: (f) => formatGnot(f.treasury),
   },
 ];
+
+const CELL =
+  "flex flex-col gap-2 border-b border-(--tile-cell-line) p-[22px] md:h-[140px] md:border-r md:p-6 xl:h-[155px] xl:p-7";
 
 // The About frame: a 320 / 540 / 340 grid, 500 px tall on desktop (240 / 274 / 240, 460 px on a
 // tablet); on a phone the three parts stack.
 export function WhyMoney() {
+  const figures = useRealmFigures();
   return (
     <section className="bg-background pt-18 pb-22 md:pt-24 md:pb-28 xl:pt-30 xl:pb-35">
       <Container className="flex flex-col items-center gap-8 md:gap-11 xl:gap-14">
@@ -34,20 +42,30 @@ export function WhyMoney() {
           className="grid w-full overflow-hidden rounded-[22px] border border-(--tile-line) bg-(--tile-bg) md:h-[460px] md:grid-cols-[240fr_274fr_240fr] md:rounded-[28px] xl:h-[500px] xl:grid-cols-[320fr_540fr_340fr]"
         >
           <div className="flex flex-col">
-            {STATS.map((stat) => (
-              <div
-                key={stat.label}
-                className="flex flex-col gap-2 border-b border-(--tile-cell-line) p-[22px] md:h-[140px] md:border-r md:p-6 xl:h-[155px] xl:p-7"
-              >
-                <ExampleTag />
-                <p className="text-[1.875rem] leading-tight tracking-[-0.8px] text-strong xl:text-4xl">
-                  {stat.value}
-                </p>
-                <p className="text-[0.9375rem] leading-normal text-body">{stat.label}</p>
+            {figures.isError ? (
+              <div className="border-b border-(--tile-cell-line) p-[22px] md:border-r md:p-6 xl:p-7">
+                <ChainError
+                  onRetry={() => void figures.refetch()}
+                  className="rounded-none border-0 bg-transparent p-0 sm:flex-col sm:items-start md:rounded-none md:p-0"
+                />
               </div>
-            ))}
+            ) : (
+              STATS.map((stat) => (
+                <div key={stat.label} className={CELL} aria-busy={figures.isPending || undefined}>
+                  {figures.data ? (
+                    <p className="text-[1.875rem] leading-tight tracking-[-0.8px] text-strong xl:text-4xl">
+                      {stat.value(figures.data)}
+                    </p>
+                  ) : (
+                    // Keeps the figure's size while it is read, so nothing jumps.
+                    <Skeleton className="h-9 w-40 bg-white/10 xl:h-10" />
+                  )}
+                  <p className="text-[0.9375rem] leading-normal text-body">{stat.label}</p>
+                </div>
+              ))
+            )}
             <p className="flex flex-1 items-end border-b border-(--tile-cell-line) p-[22px] text-[0.9375rem] leading-normal text-body md:border-r md:border-b-0 md:p-6 xl:p-7">
-              Live numbers are read from the chain. Figures marked Example are sample data.
+              Read from the chain when the page loads.
             </p>
           </div>
           <div
