@@ -5,7 +5,7 @@ This page shows what Hireling does, how to try it and where the proof is. You ca
 - **Landing page:** https://hireling.live
 - **Hireling realm on gnoweb:** `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1` (deploys on 10 Dec 2026; the link goes here then)
 - **The Snug** (demo realm that uses the trust check): `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1`
-- **Demo video:** recorded after the vouches activate (13 Dec 2026)
+- **Demo video:** [watch on YouTube](https://www.youtube.com/watch?v=3UujFHg4ygY) (3:39)
 - **Full README:** [README.md](README.md)
 - **Every loophole and the test that answers it:** [docs/THREATS.md](docs/THREATS.md)
 
