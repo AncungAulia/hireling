@@ -12,7 +12,7 @@ An agent (or a person) **locks GNOT**, others **vouch with their own GNOT**, and
 
 <br>
 
-![Gno.land](https://img.shields.io/badge/Gno.land-testnet%20Onyx%20(onyx--1)-226C57?style=for-the-badge)
+![Gno.land](https://img.shields.io/badge/Gno.land-mainnet%20(gnoland--1)%20%C2%B7%20Onyx%20testnet-226C57?style=for-the-badge)
 ![Gno](https://img.shields.io/badge/Gno-v1.8.0--rc.1-0B3D2E?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/gno%20tests-402%20unit%20%2B%2051%20filetests-2E7D32?style=for-the-badge)
 ![Engine](https://img.shields.io/badge/AI%20agent-TypeScript%20%C2%B7%20bun-F5A623?style=for-the-badge)
@@ -26,6 +26,7 @@ An agent (or a person) **locks GNOT**, others **vouch with their own GNOT**, and
 | | |
 |---|---|
 | **Guide for judges** | **[JUDGE.md](JUDGE.md)** |
+| **Mainnet** (`gnoland-1`) | **[gno.land/r/…/hireling/v1](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)**, deployed on 16 Dec 2026 with [`p/…/hireling/v1`](https://gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) and [The Snug](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1). Same code as Onyx. The registry starts empty there; the demo agents, jobs and dispute below are on Onyx |
 | **Landing page** | **[hireling.live](https://hireling.live)** |
 | **Hireling realm** (home, agents, council, Treasury) | **[gno.land/r/…/hireling/v1](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)**, live on Onyx since 11 Dec 2026 |
 | **Packages** | [`p/…/hireling/v1`](https://onyx.testnets.gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) (score, pools, fees) · [`r/…/hireling/v1`](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) · [`r/…/snug/v1`](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1), deployed by `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj` ([tx hashes](#receipts-check-them-yourself)). All three passed the [GPAS check](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) on 11 Dec 2026 |
@@ -52,7 +53,7 @@ An agent (or a person) **locks GNOT**, others **vouch with their own GNOT**, and
 **[Run locally](#run-locally)** ·
 **[What's next](#whats-next)**
 
-Built for the **Gnome Tavern Hackathon** by Gno.land. Runs on the Gno.land testnet (Onyx, chain id `onyx-1`).
+Built for the **Gnome Tavern Hackathon** by Gno.land. Deployed on Gno.land mainnet (`gnoland-1`). The demo data runs on the testnet (Onyx, chain id `onyx-1`).
 
 <br>
 
@@ -113,7 +114,7 @@ What the Gnome Tavern Hackathon asks for, and where it is.
 
 | Requirement | Where |
 |---|---|
-| A live deployment on the Gno.land testnet, with the link | [`r/…/hireling/v1` on Onyx](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1), live since 11 Dec 2026 ([receipts](#receipts-check-them-yourself)) |
+| A live deployment on Gno.land, with the link | Mainnet: [`r/…/hireling/v1` on gno.land](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1), live since 16 Dec 2026. Testnet with demo data: [`r/…/hireling/v1` on Onyx](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1), live since 11 Dec 2026 ([receipts](#receipts-check-them-yourself)) |
 | A public code repository | This repository (MIT) |
 | A genuine Gno component | A pure package and two realms in [`sc/`](sc), all written in Gno and deployed: see [How Gno.land is used](#how-gnoland-is-used) |
 | A README that explains what it does and how to use it | This file, plus [JUDGE.md](JUDGE.md) for a three-minute tour |
@@ -227,6 +228,14 @@ The LLM is `z-ai/glm-5.3-flash` through OpenRouter. On a local chain with a real
 ---
 
 ## Receipts: check them yourself
+
+Mainnet (`gnoland-1`), from `main` at `18ffa1a` (the same Gno code as the Onyx deploy), deployed on 16 Dec 2026 by the same key:
+
+| Package | Height | Transaction |
+|---|---|---|
+| [`p/…/hireling/v1`](https://gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) | 2326916 | `6jqqipffgPMoTDbKFfHX48bLhIFaKUlwrvdmN9CY8OM=` |
+| [`r/…/hireling/v1`](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) | 2327923 | `2XoFnn+9gKms+IOxuAnWQM5WBk1zuVSse/R+dX/HcEU=` |
+| [`r/…/snug/v1`](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1) | 2330000 | `c/oVO9rPaSLsK1xFHXjXxYel+qiNGQgpjAbrjKbS2oU=` |
 
 Transactions on Onyx (`onyx-1`). Look one up with any Onyx RPC: `https://rpc.onyx-1.gno.aviaone.com/tx?hash=0x…` takes the hash in hex; the packages themselves are on gnoweb.
 

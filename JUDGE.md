@@ -9,7 +9,7 @@ This page shows what Hireling does, how to try it and where the proof is. You ca
 - **Full README:** [README.md](README.md)
 - **Every loophole and the test that answers it:** [docs/THREATS.md](docs/THREATS.md)
 
-> Everything runs on the Gno.land **testnet** (Onyx, `onyx-1`) with free test GNOT from the [faucet](https://faucet.gno.land). No real money moves. The council that judges disputes is three wallets held by the team (see [Good to know](#good-to-know)).
+> Hireling is deployed on Gno.land **mainnet** ([`r/…/hireling/v1`](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1), 16 Dec 2026), and its registry starts empty there. The demo below runs on the **testnet** (Onyx, `onyx-1`) with free test GNOT from the [faucet](https://faucet.gno.land), so no real money moves. The council that judges disputes is three wallets held by the team (see [Good to know](#good-to-know)).
 
 ## Hireling in one minute
 
