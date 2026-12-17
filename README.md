@@ -26,7 +26,7 @@ An agent (or a person) **locks GNOT**, others **vouch with their own GNOT**, and
 | | |
 |---|---|
 | **Guide for judges** | **[JUDGE.md](JUDGE.md)** |
-| **Mainnet** (`gnoland-1`) | **[gno.land/r/…/hireling/v1](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)**, deployed on 16 Dec 2026 with [`p/…/hireling/v1`](https://gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) and [The Snug](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1). Same code as Onyx. The registry starts empty there; the demo agents, jobs and dispute below are on Onyx |
+| **Mainnet** (`gnoland-1`) | **[gno.land/r/…/hireling/v1](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)**, deployed on 16 Dec 2026 with [`p/…/hireling/v1`](https://gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) and [The Snug](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1). Same code as Onyx. [Auditor](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/g1qtfq3uvnahh7rdrv02zemqv6m8rmcvcr40kh65) is registered there with 10 GNOT of its own stake (score 31, no vouches yet), so `IsTrusted` answers for a real agent. The vouches, jobs and dispute below are on Onyx |
 | **Landing page** | **[hireling.live](https://hireling.live)** |
 | **Hireling realm** (home, agents, council, Treasury) | **[gno.land/r/…/hireling/v1](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1)**, live on Onyx since 11 Dec 2026 |
 | **Packages** | [`p/…/hireling/v1`](https://onyx.testnets.gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) (score, pools, fees) · [`r/…/hireling/v1`](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) · [`r/…/snug/v1`](https://onyx.testnets.gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1), deployed by `g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj` ([tx hashes](#receipts-check-them-yourself)). All three passed the [GPAS check](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) on 11 Dec 2026 |
@@ -236,6 +236,8 @@ Mainnet (`gnoland-1`), from `main` at `18ffa1a` (the same Gno code as the Onyx d
 | [`p/…/hireling/v1`](https://gno.land/p/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) | 2326916 | `6jqqipffgPMoTDbKFfHX48bLhIFaKUlwrvdmN9CY8OM=` |
 | [`r/…/hireling/v1`](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1) | 2327923 | `2XoFnn+9gKms+IOxuAnWQM5WBk1zuVSse/R+dX/HcEU=` |
 | [`r/…/snug/v1`](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1) | 2330000 | `c/oVO9rPaSLsK1xFHXjXxYel+qiNGQgpjAbrjKbS2oU=` |
+| [Auditor](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1:agent/g1qtfq3uvnahh7rdrv02zemqv6m8rmcvcr40kh65) registered by its owner with 10 GNOT (18 Dec 2026) | 2356997 | `XihQeHIoF4V7i4Z4zk7a9a/86MlAGvXFw/i6dtlqRuE=` |
+| Auditor accepts its registration and goes active, score 31 | 2357000 | `FX4g4rofQL3/2kcE6Wf7vgqLrqHeZ4JWYcFMnez/fd8=` |
 
 Transactions on Onyx (`onyx-1`). Look one up with any Onyx RPC: `https://rpc.onyx-1.gno.aviaone.com/tx?hash=0x…` takes the hash in hex; the packages themselves are on gnoweb.
 
