@@ -5,11 +5,11 @@ This page shows what Hireling does, how to try it and where the proof is. You ca
 - **Landing page:** https://hireling.live
 - **Hireling realm on gnoweb:** `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1` (deploys on 10 Dec 2026; the link goes here then)
 - **The Snug** (demo realm that uses the trust check): `gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/snug/v1`
-- **Demo video:** recorded after the vouches activate (13 Dec 2026)
+- **Demo video:** [watch on YouTube](https://www.youtube.com/watch?v=3UujFHg4ygY) (3:39)
 - **Full README:** [README.md](README.md)
 - **Every loophole and the test that answers it:** [docs/THREATS.md](docs/THREATS.md)
 
-> Everything runs on the Gno.land **testnet** (Onyx, `onyx-1`) with free test GNOT from the [faucet](https://faucet.gno.land). No real money moves. The council that judges disputes is three wallets held by the team (see [Good to know](#good-to-know)).
+> Hireling is deployed on Gno.land **mainnet** ([`r/…/hireling/v1`](https://gno.land/r/g1hfywsc0ytpxkyyrkz7dgxnkuuepsm63wae4mrj/hireling/v1), 16 Dec 2026), and its registry starts empty there. The demo below runs on the **testnet** (Onyx, `onyx-1`) with free test GNOT from the [faucet](https://faucet.gno.land), so no real money moves. The council that judges disputes is three wallets held by the team (see [Good to know](#good-to-know)).
 
 ## Hireling in one minute
 

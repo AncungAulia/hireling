@@ -129,6 +129,16 @@ A template, not a team package: it is never deployed to the team namespace. `gno
 
 Record each deployment here: package path, version, date, transaction hash.
 
+**v1 on mainnet (`gnoland-1`), 16 Dec 2026**, from `main` at `18ffa1a` (no `sc/` code change since the Onyx deploy), deployed by Ancung with the team key from a copy without test files, RPC `https://rpc.gno.land:443`. Mainnet gpas enables a package that passes review one hour later, so each package was deployed after the one it imports went `live`.
+
+| Package | Height | Tx hash | Gas used |
+|---|---|---|---|
+| `gno.land/p/<ns>/hireling/v1` | 2326916 | `6jqqipffgPMoTDbKFfHX48bLhIFaKUlwrvdmN9CY8OM=` | 22.2M |
+| `gno.land/r/<ns>/hireling/v1` | 2327923 | `2XoFnn+9gKms+IOxuAnWQM5WBk1zuVSse/R+dX/HcEU=` | 228.2M |
+| `gno.land/r/<ns>/snug/v1` | 2330000 | `c/oVO9rPaSLsK1xFHXjXxYel+qiNGQgpjAbrjKbS2oU=` | 7.6M |
+
+Deployer balance went from 50.00 to 25.51 GNOT. Checked right after: `IsTrusted` and `TrustScore` answer (false, 0), `SolvencyJSON` is `{"held":0,"owed":0}`, and gnoweb on gno.land shows the Guild Hall ("No agents yet"), Council and Treasury with HTTP 200 and 0 `invalid link`; The Snug answers HTTP 200. No demo data on mainnet yet.
+
 **v1 on Onyx, 11 Dec 2026** (#121), from `main` at `5a8bde3` (after #118; `scripts/verify.sh` ALL PASS), deployed by Ancung with the team key per `docs/deploy-v1.md`, from a copy without test files. Sent through the AviaOne RPC because the official Onyx RPC returned 502 (gnolang/gno#6604); status checked through Cumulo too.
 
 | Package | Height | Time (UTC) | Tx hash | Gas used |
